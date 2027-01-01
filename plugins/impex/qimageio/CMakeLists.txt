@@ -1,0 +1,29 @@
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
+set(kritaqimageioexport_SOURCES
+    kis_qimageio_export.cpp
+    )
+
+ki18n_wrap_ui(kritaqimageioexport_SOURCES kis_wdg_options_qimageio.ui)
+ki18n_wrap_ui(kritaqimageioexport_SOURCES )
+
+kis_add_library(kritaqimageioexport MODULE ${kritaqimageioexport_SOURCES})
+
+target_link_libraries(kritaqimageioexport kritaapplicationui kritaimpex)
+
+install(TARGETS kritaqimageioexport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+set(kritaqimageioimport_SOURCES
+    kis_qimageio_import.cpp
+    )
+
+
+kis_add_library(kritaqimageioimport MODULE ${kritaqimageioimport_SOURCES})
+
+target_link_libraries(kritaqimageioimport kritaapplicationui)
+
+install(TARGETS kritaqimageioimport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+kis_install_desktop_entries(librepaint_qimageio.desktop)

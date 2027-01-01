@@ -1,0 +1,77 @@
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
+if (TIFF_HAS_PSD_TAGS)
+    set(libkritatiffpsd_SRCS
+        kis_tiff_psd_layer_record.cpp
+        kis_tiff_psd_resource_record.cpp
+    )
+
+    kis_add_library(kritatiffpsd SHARED ${libkritatiffpsd_SRCS})
+    generate_export_header(kritatiffpsd)
+
+    set_target_properties(kritatiffpsd PROPERTIES
+        VERSION ${GENERIC_KRITA_LIB_VERSION} SOVERSION ${GENERIC_KRITA_LIB_SOVERSION}
+    )
+
+    target_link_libraries(kritatiffpsd kritapsd TIFF::TIFF)
+
+    install(TARGETS kritatiffpsd DESTINATION ${KRITA_INSTALL_TARGETS_DEFAULT_ARGS})
+
+    set(KRITATIFFPSD_LIBRARY kritatiffpsd)
+endif()
+
+set(kritatiffimport_SOURCES
+    kis_tiff_import.cc
+    kis_tiff_jpeg_buffer.cpp
+    kis_buffer_stream.cc
+)
+
+kis_add_library(kritatiffimport MODULE ${kritatiffimport_SOURCES})
+
+target_link_libraries(kritatiffimport
+    kritaapplicationui
+    kritaimpex
+    LibExiv2::LibExiv2
+    kritapaintingmetadata
+    kritaexifcommon
+    ${JPEG_TURBO_LIBRARIES}
+    ${KRITATIFFPSD_LIBRARY}
+    TIFF::TIFF
+    )
+
+install(TARGETS kritatiffimport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+set(kritatiffexport_SOURCES
+    kis_tiff_base_writer.cpp
+    kis_tiff_converter.cc
+    kis_tiff_writer_visitor.cpp
+    kis_tiff_export.cc
+    kis_dlg_options_tiff.cpp
+)
+
+if(TIFF_CAN_WRITE_PSD_TAGS)
+set(kritatiffexport_SOURCES
+    ${kritatiffexport_SOURCES}
+    kis_tiff_psd_writer_visitor.cpp
+)
+endif()
+
+ki18n_wrap_ui(kritatiffexport_SOURCES kis_wdg_options_tiff.ui)
+
+kis_add_library(kritatiffexport MODULE ${kritatiffexport_SOURCES})
+
+target_link_libraries(kritatiffexport
+    kritaapplication
+    kritaapplicationui
+    kritaimpex
+    LibExiv2::LibExiv2
+    kritaexifcommon
+    ${KRITATIFFPSD_LIBRARY}
+    TIFF::TIFF
+    )
+
+install(TARGETS kritatiffexport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+kis_install_desktop_entries(librepaint_tiff.desktop)

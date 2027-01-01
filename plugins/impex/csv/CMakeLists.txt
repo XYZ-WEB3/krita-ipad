@@ -1,0 +1,34 @@
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
+# import
+
+set(kritacsvimport_SOURCES
+    kis_csv_import.cpp
+    csv_loader.cpp
+    csv_read_line.cpp
+    csv_layer_record.cpp
+)
+
+kis_add_library(kritacsvimport MODULE ${kritacsvimport_SOURCES})
+
+target_link_libraries(kritacsvimport kritaapplicationui )
+
+install(TARGETS kritacsvimport ${KRITA_PLUGIN_INSTALL_ARGS})
+
+# export
+
+set(kritacsvexport_SOURCES
+    kis_csv_export.cpp
+    csv_saver.cpp
+    csv_layer_record.cpp
+)
+
+kis_add_library(kritacsvexport MODULE ${kritacsvexport_SOURCES})
+
+target_link_libraries(kritacsvexport kritaapplicationui kritaimpex)
+
+install(TARGETS kritacsvexport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+kis_install_desktop_entries(librepaint_csv.desktop)

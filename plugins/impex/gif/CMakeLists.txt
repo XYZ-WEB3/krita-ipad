@@ -1,0 +1,31 @@
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
+set(kritagifexport_SOURCES
+    kis_gif_export.cpp
+    qgiflibhandler.cpp
+    )
+
+ki18n_wrap_ui(kritagifexport_SOURCES )
+
+kis_add_library(kritagifexport MODULE ${kritagifexport_SOURCES})
+
+target_link_libraries(kritagifexport kritaapplicationui kritaimpex GIF::GIF)
+
+install(TARGETS kritagifexport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+set(kritagifimport_SOURCES
+    kis_gif_import.cpp
+    qgiflibhandler.cpp
+    )
+
+ki18n_wrap_ui(kritagifimport_SOURCES )
+
+kis_add_library(kritagifimport MODULE ${kritagifimport_SOURCES})
+
+target_link_libraries(kritagifimport kritaapplicationui GIF::GIF)
+
+install(TARGETS kritagifimport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+kis_install_desktop_entries(librepaint_gif.desktop)

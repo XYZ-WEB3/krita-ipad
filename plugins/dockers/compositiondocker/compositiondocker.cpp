@@ -1,0 +1,72 @@
+/*
+ *  SPDX-FileCopyrightText: 2011 Sven Langkamp <sven.langkamp@gmail.com>
+ *
+ *  SPDX-License-Identifier: LGPL-2.0-or-later
+ */
+
+#include "compositiondocker.h"
+
+#include <qcontainerfwd.h>
+#include <qnamespace.h>
+#include <qobject.h>
+#include <stdlib.h>
+
+
+#include <kpluginfactory.h>
+#include <klocalizedstring.h>
+
+#include <KoDockFactoryBase.h>
+
+#include "application/kis_config.h"
+
+#include "compositiondocker_dock.h"
+#include <KoDockRegistry.h>
+
+K_PLUGIN_FACTORY_WITH_JSON(CompositionDockerPluginFactory, "krita_compositiondocker.json", registerPlugin<CompositionDockerPlugin>();)
+
+class CompositionDockerDockFactory : public KoDockFactoryBase {
+public:
+    CompositionDockerDockFactory()
+    {
+    }
+
+    QString id() const override
+    {
+        return QString( "CompositionDocker" );
+    }
+
+    virtual Qt::DockWidgetArea defaultDockWidgetArea() const
+    {
+        return Qt::RightDockWidgetArea;
+    }
+
+    QDockWidget* createDockWidget() override
+    {
+        CompositionDockerDock * dockWidget = new CompositionDockerDock();
+        
+        dockWidget->setObjectName(id());
+
+        return dockWidget;
+    }
+
+    DockPosition defaultDockPosition() const override
+    {
+        return DockMinimized;
+    }
+private:
+
+
+};
+
+
+CompositionDockerPlugin::CompositionDockerPlugin(QObject *parent, const QVariantList &)
+    : QObject(parent)
+{
+    KoDockRegistry::instance()->add(new CompositionDockerDockFactory());
+}
+
+CompositionDockerPlugin::~CompositionDockerPlugin()
+{
+}
+
+#include "compositiondocker.moc"

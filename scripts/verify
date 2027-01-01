@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+if [[ "${LIBREPAINT_TEST_SHELL:-}" != "1" ]]; then
+    echo "verify must run inside: nix develop .#test" >&2
+    exit 1
+fi
+
+./scripts/verify-quick
+
+# An edit on one side of a derivation boundary must not rebuild the classes
+# that scripts/rebuild-scope.json lists for it.
+python3 "$repo_root/scripts/check-rebuild-scope.py"
+# The incremental builds compare their trees with a record of the Nix
+# configuration; this run compares the record with Nix.
+python3 "$repo_root/scripts/check-build-configuration.py" --nix
+
+case "$(uname -s)" in
+    Darwin)
+        preset="tdd-macos"
+        ;;
+    Linux)
+        preset="tdd-linux"
+        ;;
+    *)
+        echo "unsupported native test host: $(uname -s)" >&2
+        exit 1
+        ;;
+esac
+
+# The build compares the native tree with the record of the Nix configuration.
+./scripts/build-incremental native build
+# An empty CTEST_PARALLEL_LEVEL runs one test per processor (CMake 3.29+);
+# a number limits it on machines with less memory.
+export CTEST_PARALLEL_LEVEL="${CTEST_PARALLEL_LEVEL-}"
+ctest --preset "$preset"
+
+echo "verify: OK"

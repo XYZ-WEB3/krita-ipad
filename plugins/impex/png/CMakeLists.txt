@@ -1,0 +1,31 @@
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
+set(kritapngimport_SOURCES
+    kis_png_import.cc
+    )
+
+kis_add_library(kritapngimport MODULE ${kritapngimport_SOURCES})
+
+include_directories(SYSTEM ${PNG_INCLUDE_DIR})
+
+add_definitions(${PNG_DEFINITIONS})
+
+target_link_libraries(kritapngimport kritaapplicationui ${PNG_LIBRARIES} )
+
+install(TARGETS kritapngimport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+set(kritapngexport_SOURCES
+    kis_png_export.cc
+)
+
+ki18n_wrap_ui(kritapngexport_SOURCES kis_wdg_options_png.ui )
+
+kis_add_library(kritapngexport MODULE ${kritapngexport_SOURCES})
+
+target_link_libraries(kritapngexport kritaapplication kritaapplicationui kritaimpex ${PNG_LIBRARIES})
+
+install(TARGETS kritapngexport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+kis_install_desktop_entries(librepaint_png.desktop)

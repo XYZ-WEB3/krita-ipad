@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+usage() {
+    cat >&2 <<'EOF'
+usage: run-shared-test-env <command> [arguments...]
+
+Run a command for the current Git worktree with the primary worktree's cached
+test development profile. The compiler cache is shared by all worktrees.
+EOF
+    exit 2
+}
+
+(( $# > 0 )) || usage
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+primary_root="${LIBREPAINT_PRIMARY_WORKTREE:-}"
+
+if [[ -z "$primary_root" ]]; then
+    common_git_dir="$(git -C "$repo_root" rev-parse --path-format=absolute --git-common-dir)"
+    primary_root="$(cd -- "$(dirname -- "$common_git_dir")" && pwd -P)"
+else
+    primary_root="$(cd -- "$primary_root" && pwd -P)"
+fi
+
+# nix-direnv names the profile after a hash of the flake inputs; the newest
+# one is the profile of the current shell definition.
+profile=""
+for candidate in "$primary_root"/.direnv/flake-profile-*; do
+    [[ -L "$candidate" && "$candidate" != *.rc ]] || continue
+    if [[ -z "$profile" || "$candidate" -nt "$profile" ]]; then
+        profile="$candidate"
+    fi
+done
+
+if [[ -z "$profile" || ! -e "$profile" ]]; then
+    echo "primary test environment is unavailable; run direnv allow and enter: $primary_root" >&2
+    exit 1
+fi
+
+nix_command="$(command -v nix)"
+
+cd "$repo_root"
+# The inner Bash receives paths as positional arguments; its single-quoted body
+# must expand them only after the cached development profile is loaded.
+# shellcheck disable=SC2016
+exec "$BASH" -c '
+    set -euo pipefail
+    repo_root="$1"
+    primary_root="$2"
+    profile="$3"
+    nix_command="$4"
+    shift 4
+
+    cd "$repo_root"
+    export PATH="$repo_root/scripts/nix-guard:$PATH"
+    python3 "$repo_root/scripts/check-store-hygiene.py"
+    eval "$("$nix_command" print-dev-env "$profile")" >/dev/null
+    export PATH="$repo_root/scripts:$PATH"
+    build_environment="$(python3 "$repo_root/scripts/ensure-state-links.py" \
+        --print-environment native)"
+    eval "$build_environment"
+    export LIBREPAINT_REPO_ROOT="$repo_root"
+    export LIBREPAINT_BUILD_ROOT="$repo_root/build"
+    exec "$@"
+' run-shared-test-env \
+    "$repo_root" "$primary_root" "$profile" "$nix_command" "$@"

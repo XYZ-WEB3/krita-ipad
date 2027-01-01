@@ -1,0 +1,4100 @@
+{
+  "schema": 2,
+  "scope": "Static QtBase, Qt Declarative and KF6 non-code resources linked into LibrePaint for iOS",
+  "sources": {
+    "qtbase": {
+      "version": "6.12.0",
+      "flake_attr": "source-qtbase",
+      "archive_name": "qtbase-everywhere-src-6.12.0.tar.xz",
+      "archive_sha256": "a951bd163c7b80fc6b8c88d7668fb56abf91c152373e13c10666763238131307",
+      "canonical_manifest": "nix/ios/qt.nix"
+    },
+    "kcolorscheme": {
+      "version": "6.31.0",
+      "flake_attr": "source-kcolorscheme",
+      "archive_name": "kcolorscheme-6.31.0.tar.xz",
+      "archive_sha256": "41a8b12a4d9f4fdada70e4853879a2f43a7bf43e870a18c6038eebd956a1f863",
+      "canonical_manifest": "nix/cross/kf6.nix"
+    },
+    "kwidgetsaddons": {
+      "version": "6.31.0",
+      "flake_attr": "source-kwidgetsaddons",
+      "archive_name": "kwidgetsaddons-6.31.0.tar.xz",
+      "archive_sha256": "94d1a1ba334a383c38b7f4238d93895ddd2b40f3d6511b16937bc951b542b5a5",
+      "canonical_manifest": "nix/cross/kf6.nix"
+    },
+    "qtdeclarative": {
+      "version": "6.12.0",
+      "flake_attr": "source-qtdeclarative",
+      "archive_name": "qtdeclarative-everywhere-src-6.12.0.tar.xz",
+      "archive_sha256": "311f3a2603e1973bb59baef9dfa740a376de713157d4782ee043681e889c9260",
+      "canonical_manifest": "nix/ios/qt.nix"
+    }
+  },
+  "license_evidence": [
+    {
+      "id": "qt-widgets-reuse",
+      "source": "qtbase",
+      "path": "src/widgets/REUSE.toml",
+      "sha256": "6e9816140116f820d8f7dc8871e3652138d1e673c25e1009c828313c581935e2",
+      "kind": "REUSE annotation"
+    },
+    {
+      "id": "qt-shaders-reuse",
+      "source": "qtbase",
+      "path": "src/gui/painting/shaders/REUSE.toml",
+      "sha256": "aeb9636baea3fd036d21e8aa7df8794c92b4f04bd7a254acc4a50fd9b6b27f35",
+      "kind": "REUSE annotation"
+    },
+    {
+      "id": "icc-reuse",
+      "source": "qtbase",
+      "path": "src/3rdparty/icc/REUSE.toml",
+      "sha256": "c92a340ee1f5706a5424885e2360a57b6e629aee75dbb266df035bb8b48a06bf",
+      "kind": "REUSE annotation"
+    },
+    {
+      "id": "icc-license",
+      "source": "qtbase",
+      "path": "src/3rdparty/icc/LICENSE.txt",
+      "sha256": "9e34ff47b3a44814e183342e7e198d127a6740e29d20e8381fba7688dafc79dd",
+      "kind": "verbatim license notice"
+    },
+    {
+      "id": "icc-attribution",
+      "source": "qtbase",
+      "path": "src/3rdparty/icc/qt_attribution.json",
+      "sha256": "509da9bd2b3f769c730aa4627b1080d65f39b0ecd4130111c9e1122e13cd35b5",
+      "kind": "Qt attribution record"
+    },
+    {
+      "id": "breeze-dark-inline-spdx",
+      "source": "kcolorscheme",
+      "path": "src/color-schemes/BreezeDark.colors",
+      "sha256": "1beba17e90c6b441c40a73108aeaccf4c2ee13845fa06b2c7449f3e8d04e6107",
+      "kind": "in-file SPDX headers"
+    },
+    {
+      "id": "breeze-light-inline-spdx",
+      "source": "kcolorscheme",
+      "path": "src/color-schemes/BreezeLight.colors",
+      "sha256": "63ffd2c6fc0a4225a7337e55c6b666ca1517ab11365f34f0b63e3e6629febeef",
+      "kind": "in-file SPDX headers"
+    },
+    {
+      "id": "kcharselect-generator",
+      "source": "kwidgetsaddons",
+      "path": "src/kcharselect-generate-datafile.py",
+      "sha256": "8d6cc202622e0aae07b09b67be2c0a8114176e1c8f6429a673d1f2640dfbc0b5",
+      "kind": "generator LGPL header and Unicode-derived input references; insufficient distribution provenance"
+    },
+    {
+      "id": "qtdeclarative-reuse",
+      "source": "qtdeclarative",
+      "path": "REUSE.toml",
+      "sha256": "bddda54424eecda0a6e3bb68a4b9a64ac6926ec7237581faa4d4adbf7b246780",
+      "kind": "REUSE annotation"
+    },
+    {
+      "id": "qtdeclarative-vertex-shaders-reuse",
+      "source": "qtdeclarative",
+      "path": "src/REUSE.toml",
+      "sha256": "8f2733166f3a7a8f1819fb25a770f4d2bf08629f4fc812ff5dc551144b8f6255",
+      "kind": "REUSE annotation"
+    }
+  ],
+  "notice_files": [
+    {
+      "path": "LICENSES/LGPL-2.0-or-later.txt",
+      "sha256": "de588a8b1c41fe73ffe1201f9d12c718a988ed8e1302929625a6e7c2bced7461"
+    },
+    {
+      "path": "LICENSES/LGPL-3.0-only.txt",
+      "sha256": "476b03829862ab7e3ed920f87fad3de3c995f7dd93c26476eb40f0117de43fdc"
+    },
+    {
+      "path": "LICENSES/LicenseRef-ICC-License.txt",
+      "sha256": "9e34ff47b3a44814e183342e7e198d127a6740e29d20e8381fba7688dafc79dd"
+    },
+    {
+      "path": "packaging/ios/notices/qtbase-icc-attribution.json",
+      "sha256": "509da9bd2b3f769c730aa4627b1080d65f39b0ecd4130111c9e1122e13cd35b5"
+    }
+  ],
+
+  "groups": [
+    {
+      "name": "qpdf",
+      "status": "retained",
+      "source": "qtbase",
+      "declaration": {
+        "cmake_path": "src/gui/CMakeLists.txt",
+        "resource_name": "qpdf",
+        "prefix": "/qpdf/",
+        "base": "painting",
+        "file_variable": "qpdf_resource_files"
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-ICC-License",
+        "selected_distribution_license": "LicenseRef-ICC-License",
+        "evidence_ids": [
+          "icc-reuse",
+          "icc-license",
+          "icc-attribution"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Gui_resources_1/.qt/rcc/qrc_qpdf_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Gui.a",
+        "member": "qrc_qpdf.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/3rdparty/icc/sRGB2014.icc",
+          "resource_alias": "/qpdf/sRGB2014.icc",
+          "media_type": "application/vnd.iccprofile",
+          "copyright": [
+            "Copyright International Color Consortium, 2015"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gui_shaders",
+      "status": "retained",
+      "source": "qtbase",
+      "declaration": {
+        "cmake_path": "src/gui/CMakeLists.txt",
+        "resource_name": "gui_shaders",
+        "prefix": "/qt-project.org/gui",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qt-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Gui_resources_2/.qt/rcc/qrc_gui_shaders_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Gui.a",
+        "member": "qrc_gui_shaders.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/gui/painting/shaders/backingstorecompose.frag.qsb",
+          "resource_alias": "/qt-project.org/gui/painting/shaders/backingstorecompose.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/gui/painting/shaders/backingstorecompose.vert.qsb",
+          "resource_alias": "/qt-project.org/gui/painting/shaders/backingstorecompose.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qstyle",
+      "status": "retained",
+      "source": "qtbase",
+      "declaration": {
+        "cmake_path": "src/widgets/CMakeLists.txt",
+        "resource_name": "qstyle",
+        "prefix": "/qt-project.org/styles/commonstyle",
+        "base": "styles",
+        "file_variable": "qstyle_resource_files"
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qt-widgets-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Widgets_resources_1/.qt/rcc/qrc_qstyle_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Widgets.a",
+        "member": "qrc_qstyle.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/widgets/styles/images/arrow-down-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-down-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-down-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-down-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-down-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-down-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-left-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-left-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-left-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-left-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-left-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-left-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-right-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-right-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-right-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-right-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-right-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-right-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-up-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-up-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-up-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-up-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/arrow-up-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/arrow-up-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/cdr-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/cdr-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/cdr-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/cdr-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/cdr-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/cdr-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/cleartext-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/cleartext-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/cleartext-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/cleartext-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/cleartext-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/cleartext-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-10.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/closedock-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/closedock-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-20.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/closedock-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/closedock-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-48.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/closedock-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-64.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/closedock-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/computer-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/computer-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/computer-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/computer-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/critical-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/critical-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/critical-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/critical-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/critical-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/critical-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/desktop-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/desktop-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/desktop-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/desktop-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dirclosed-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/dirclosed-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dirclosed-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/dirclosed-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dirclosed-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/dirclosed-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dirlink-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/dirlink-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dirlink-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/dirlink-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dirlink-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/dirlink-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/diropen-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/diropen-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/diropen-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/diropen-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/diropen-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/diropen-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dvd-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/dvd-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dvd-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/dvd-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dvd-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/dvd-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/file-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/file-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/file-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/file-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/file-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/file-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filecontents-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filecontents-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filecontents-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filecontents-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filecontents-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filecontents-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filedialog_end-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filedialog_end-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filedialog_end-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filedialog_end-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filedialog_end-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filedialog_end-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filedialog_start-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filedialog_start-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filedialog_start-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filedialog_start-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filedialog_start-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filedialog_start-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fileinfo-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/fileinfo-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fileinfo-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/fileinfo-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fileinfo-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/fileinfo-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filelink-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filelink-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filelink-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filelink-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/filelink-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/filelink-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/floppy-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/floppy-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/floppy-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/floppy-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/floppy-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/floppy-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fontbitmap-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/fontbitmap-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fonttruetype-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/fonttruetype-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_groupbox.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/fusion_groupbox.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/harddrive-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/harddrive-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/harddrive-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/harddrive-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/harddrive-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/harddrive-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/information-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/information-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/information-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/information-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/information-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/information-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-pause-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-pause-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-pause-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-pause-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-pause-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-pause-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-play-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-play-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-play-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-play-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-play-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-play-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-seek-backward-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-seek-backward-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-seek-backward-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-seek-backward-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-seek-backward-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-seek-backward-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-seek-forward-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-seek-forward-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-seek-forward-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-seek-forward-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-seek-forward-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-seek-forward-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-skip-backward-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-skip-backward-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-skip-backward-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-skip-backward-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-skip-backward-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-skip-backward-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-skip-forward-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-skip-forward-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-skip-forward-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-skip-forward-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-skip-forward-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-skip-forward-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-stop-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-stop-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-stop-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-stop-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-stop-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-stop-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-volume-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-volume-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-volume-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-volume-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-volume-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-volume-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-volume-muted-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-volume-muted-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-volume-muted-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-volume-muted-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/media-volume-muted-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/media-volume-muted-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/networkdrive-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/networkdrive-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/networkdrive-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/networkdrive-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/networkdrive-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/networkdrive-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/newdirectory-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/newdirectory-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/newdirectory-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/newdirectory-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/newdirectory-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/newdirectory-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/normalizedockup-10.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/normalizedockup-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/normalizedockup-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/normalizedockup-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/normalizedockup-20.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/normalizedockup-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/normalizedockup-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/normalizedockup-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/normalizedockup-48.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/normalizedockup-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/normalizedockup-64.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/normalizedockup-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/parentdir-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/parentdir-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/parentdir-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/parentdir-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/parentdir-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/parentdir-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/question-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/question-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/question-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/question-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/question-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/question-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/refresh-24.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/refresh-24.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/refresh-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/refresh-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-apply-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-apply-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-apply-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-apply-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-apply-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-apply-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-cancel-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-cancel-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-cancel-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-cancel-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-cancel-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-cancel-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-clear-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-clear-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-clear-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-clear-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-clear-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-clear-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-close-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-close-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-close-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-close-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-close-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-close-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-closetab-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-closetab-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-closetab-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-closetab-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-closetab-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-closetab-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-closetab-down-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-closetab-down-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-closetab-down-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-closetab-down-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-closetab-down-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-closetab-down-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-closetab-hover-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-closetab-hover-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-closetab-hover-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-closetab-hover-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-closetab-hover-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-closetab-hover-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-delete-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-delete-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-delete-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-delete-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-delete-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-delete-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-help-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-help-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-help-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-help-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-help-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-help-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-no-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-no-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-no-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-no-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-no-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-no-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-ok-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-ok-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-ok-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-ok-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-ok-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-ok-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-open-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-open-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-open-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-open-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-open-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-open-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-save-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-save-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-save-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-save-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-save-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-save-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-yes-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-yes-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-yes-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-yes-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/standardbutton-yes-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/standardbutton-yes-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/stop-24.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/stop-24.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/stop-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/stop-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-contexthelp-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-contexthelp-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-contexthelp-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-contexthelp-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-contexthelp-48.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-contexthelp-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-max-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-max-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-max-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-max-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-max-48.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-max-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-min-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-min-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-min-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-min-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-min-48.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-min-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-shade-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-shade-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-shade-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-shade-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-shade-48.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-shade-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-unshade-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-unshade-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-unshade-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-unshade-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/titlebar-unshade-48.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/titlebar-unshade-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-h-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-h-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-h-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-h-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-h-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-h-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-h-8.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-h-8.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-h-rtl-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-h-rtl-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-h-rtl-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-h-rtl-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-h-rtl-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-h-rtl-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-h-rtl-8.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-h-rtl-8.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-v-10.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-v-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-v-20.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-v-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-v-5.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-v-5.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-v-80.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/toolbar-ext-v-80.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/trash-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/trash-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/trash-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/trash-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/trash-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/trash-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/viewdetailed-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/viewdetailed-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/viewdetailed-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/viewdetailed-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/viewdetailed-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/viewdetailed-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/viewlist-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/viewlist-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/viewlist-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/viewlist-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/viewlist-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/viewlist-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/warning-128.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/warning-128.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/warning-16.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/warning-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/warning-32.png",
+          "resource_alias": "/qt-project.org/styles/commonstyle/images/warning-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qstyle1",
+      "status": "retained",
+      "source": "qtbase",
+      "declaration": {
+        "cmake_path": "src/widgets/CMakeLists.txt",
+        "resource_name": "qstyle1",
+        "prefix": "/qt-project.org/styles/macstyle",
+        "base": "styles",
+        "file_variable": "qstyle1_resource_files"
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qt-widgets-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Widgets_resources_2/.qt/rcc/qrc_qstyle1_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Widgets.a",
+        "member": "qrc_qstyle1.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/widgets/styles/images/closedock-down-macstyle-10.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-down-macstyle-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-down-macstyle-16.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-down-macstyle-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-down-macstyle-20.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-down-macstyle-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-down-macstyle-32.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-down-macstyle-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-down-macstyle-48.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-down-macstyle-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-down-macstyle-64.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-down-macstyle-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-macstyle-10.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-macstyle-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-macstyle-16.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-macstyle-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-macstyle-20.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-macstyle-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-macstyle-32.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-macstyle-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-macstyle-48.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-macstyle-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/closedock-macstyle-64.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/closedock-macstyle-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-down-macstyle-10.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-down-macstyle-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-down-macstyle-16.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-down-macstyle-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-down-macstyle-20.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-down-macstyle-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-down-macstyle-32.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-down-macstyle-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-down-macstyle-48.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-down-macstyle-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-down-macstyle-64.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-down-macstyle-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-macstyle-10.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-macstyle-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-macstyle-16.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-macstyle-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-macstyle-20.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-macstyle-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-macstyle-32.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-macstyle-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-macstyle-48.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-macstyle-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/dockdock-macstyle-64.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/dockdock-macstyle-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-macstyle.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/toolbar-ext-macstyle.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/toolbar-ext-macstyle@2x.png",
+          "resource_alias": "/qt-project.org/styles/macstyle/images/toolbar-ext-macstyle@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qstyle_fusion",
+      "status": "retained",
+      "source": "qtbase",
+      "declaration": {
+        "cmake_path": "src/widgets/CMakeLists.txt",
+        "resource_name": "qstyle_fusion",
+        "prefix": "/qt-project.org/styles/fusionstyle",
+        "base": "styles",
+        "file_variable": "qstyle_resource_fusion_files"
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qt-widgets-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Widgets_resources_3/.qt/rcc/qrc_qstyle_fusion_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Widgets.a",
+        "member": "qrc_qstyle_fusion.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/widgets/styles/images/fusion_closedock-10.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_closedock-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_closedock-16.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_closedock-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_closedock-20.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_closedock-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_closedock-32.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_closedock-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_closedock-48.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_closedock-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_closedock-64.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_closedock-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_normalizedockup-10.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_normalizedockup-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_normalizedockup-16.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_normalizedockup-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_normalizedockup-20.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_normalizedockup-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_normalizedockup-32.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_normalizedockup-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_normalizedockup-48.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_normalizedockup-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_normalizedockup-64.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_normalizedockup-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_titlebar-min-10.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_titlebar-min-10.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_titlebar-min-16.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_titlebar-min-16.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_titlebar-min-20.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_titlebar-min-20.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_titlebar-min-32.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_titlebar-min-32.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_titlebar-min-48.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_titlebar-min-48.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/widgets/styles/images/fusion_titlebar-min-64.png",
+          "resource_alias": "/qt-project.org/styles/fusionstyle/images/fusion_titlebar-min-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qmessagebox",
+      "status": "retained",
+      "source": "qtbase",
+      "declaration": {
+        "cmake_path": "src/widgets/CMakeLists.txt",
+        "resource_name": "qmessagebox",
+        "prefix": "/qt-project.org/qmessagebox",
+        "base": "dialogs",
+        "file_variable": "qmessagebox_resource_files"
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qt-widgets-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Widgets_resources_4/.qt/rcc/qrc_qmessagebox_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Widgets.a",
+        "member": "qrc_qmessagebox.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/widgets/dialogs/images/qtlogo-64.png",
+          "resource_alias": "/qt-project.org/qmessagebox/images/qtlogo-64.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "color_schemes",
+      "status": "retained",
+      "source": "kcolorscheme",
+      "declaration": {
+        "cmake_path": "src/CMakeLists.txt",
+        "resource_name": "color_schemes",
+        "prefix": "/org.kde.kcolorscheme",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LGPL-2.0-or-later",
+        "selected_distribution_license": "LGPL-2.0-or-later",
+        "evidence_ids": [
+          "breeze-dark-inline-spdx",
+          "breeze-light-inline-spdx"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/KF6ColorScheme_resources_1/.qt/rcc/qrc_color_schemes_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libKF6ColorScheme.a",
+        "member": "qrc_color_schemes.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/color-schemes/BreezeDark.colors",
+          "resource_alias": "/org.kde.kcolorscheme/color-schemes/BreezeDark.colors",
+          "media_type": "text/x-kde-colorscheme",
+          "copyright": [
+            "Andrew Lake <jamboarder@gmail.com>",
+            "Marco Martin <notmart@gmail.com>",
+            "Nate Graham <nate@kde.org>",
+            "Noah Davis <noahadvs@gmail.com>",
+            "Neal Gompa <ngompa@kde.org>",
+            "David Redondo <kde@david-redondo.de>",
+            "Thomas Duckworth <tduck973564@gmail.com>"
+          ]
+        },
+        {
+          "source_path": "src/color-schemes/BreezeLight.colors",
+          "resource_alias": "/org.kde.kcolorscheme/color-schemes/BreezeLight.colors",
+          "media_type": "text/x-kde-colorscheme",
+          "copyright": [
+            "Andrew Lake <jamboarder@gmail.com>",
+            "Marco Martin <notmart@gmail.com>",
+            "Nate Graham <nate@kde.org>",
+            "Noah Davis <noahadvs@gmail.com>",
+            "Neal Gompa <ngompa@kde.org>",
+            "David Redondo <kde@david-redondo.de>"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qtquickcontrols2basicstyle",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quickcontrols/basic/CMakeLists.txt",
+        "resource_name": "qtquickcontrols2basicstyle",
+        "prefix": "/qt-project.org/imports/QtQuick/Controls/Basic",
+        "base": null,
+        "file_variable": "qtquickcontrols2basicstyle_resource_files"
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/QuickControls2Basic_resources_3/.qt/rcc/qrc_qtquickcontrols2basicstyle_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6QuickControls2Basic.a",
+        "member": "qrc_qtquickcontrols2basicstyle.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quickcontrols/basic/images/arrow-indicator.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/arrow-indicator.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/arrow-indicator@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/arrow-indicator@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/arrow-indicator@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/arrow-indicator@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/arrow-indicator@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/arrow-indicator@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/check.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/check.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/check@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/check@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/check@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/check@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/check@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/check@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/close_circle.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/close_circle.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/close_circle@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/close_circle@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/close_circle@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/close_circle@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/close_circle@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/close_circle@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/dial-indicator.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/dial-indicator.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/dial-indicator@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/dial-indicator@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/dial-indicator@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/dial-indicator@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/dial-indicator@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/dial-indicator@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/double-arrow.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/double-arrow.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/double-arrow@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/double-arrow@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/double-arrow@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/double-arrow@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/double-arrow@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/double-arrow@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/drop-indicator.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/drop-indicator.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/drop-indicator@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/drop-indicator@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/drop-indicator@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/drop-indicator@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/drop-indicator@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/drop-indicator@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/search-magnifier.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/search-magnifier.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/search-magnifier@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/search-magnifier@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/search-magnifier@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/search-magnifier@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/basic/images/search-magnifier@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Basic/images/search-magnifier@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qtquickcontrols2fusionstyle",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quickcontrols/fusion/CMakeLists.txt",
+        "resource_name": "qtquickcontrols2fusionstyle",
+        "prefix": "/qt-project.org/imports/QtQuick/Controls/Fusion",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/QuickControls2Fusion_resources_3/.qt/rcc/qrc_qtquickcontrols2fusionstyle_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6QuickControls2Fusion.a",
+        "member": "qrc_qtquickcontrols2fusionstyle.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quickcontrols/fusion/images/arrow.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/arrow.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/arrow@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/arrow@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/arrow@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/arrow@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/arrow@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/arrow@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/checkmark.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/checkmark.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/checkmark@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/checkmark@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/checkmark@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/checkmark@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/checkmark@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/checkmark@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/close_circle.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/close_circle.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/close_circle@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/close_circle@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/close_circle@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/close_circle@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/close_circle@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/close_circle@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/progressmask.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/progressmask.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/progressmask@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/progressmask@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/progressmask@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/progressmask@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/progressmask@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/progressmask@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/search-magnifier.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/search-magnifier.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/search-magnifier@2x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/search-magnifier@2x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/search-magnifier@3x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/search-magnifier@3x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickcontrols/fusion/images/search-magnifier@4x.png",
+          "resource_alias": "/qt-project.org/imports/QtQuick/Controls/Fusion/images/search-magnifier@4x.png",
+          "media_type": "image/png",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_3/.qt/rcc/qrc_scenegraph_curve_shaders_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke_wireframe.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_wireframe.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke_wireframe.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_wireframe.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_cg",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_cg",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_13/.qt/rcc/qrc_scenegraph_curve_shaders_cg_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_cg.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_cg.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_cg.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_cg.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_cg.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_cg_derivatives",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_cg_derivatives",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_14/.qt/rcc/qrc_scenegraph_curve_shaders_cg_derivatives_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_cg_derivatives.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_cg_derivatives.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_cg_derivatives.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_cg_derivatives.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_cg_expanding",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_cg_expanding",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_8/.qt/rcc/qrc_scenegraph_curve_shaders_cg_expanding_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_cg_expanding.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_cg_expanding.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_derivatives",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_derivatives",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_4/.qt/rcc/qrc_scenegraph_curve_shaders_derivatives_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_derivatives.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_derivatives.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_derivatives.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_derivatives.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_derivatives.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_expanding",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_expanding",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_5/.qt/rcc/qrc_scenegraph_curve_shaders_expanding_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_expanding.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_expanding.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_lg",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_lg",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_9/.qt/rcc/qrc_scenegraph_curve_shaders_lg_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_lg.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_lg.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_lg.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_lg.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_lg.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_lg_derivatives",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_lg_derivatives",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_10/.qt/rcc/qrc_scenegraph_curve_shaders_lg_derivatives_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_lg_derivatives.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_lg_derivatives.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_lg_derivatives.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_lg_derivatives.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_lg_expanding",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_lg_expanding",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_6/.qt/rcc/qrc_scenegraph_curve_shaders_lg_expanding_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_lg_expanding.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_lg_expanding.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_rg",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_rg",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_11/.qt/rcc/qrc_scenegraph_curve_shaders_rg_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_rg.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_rg.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_rg.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_rg.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_rg.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_rg_derivatives",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_rg_derivatives",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_12/.qt/rcc/qrc_scenegraph_curve_shaders_rg_derivatives_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_rg_derivatives.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_rg_derivatives.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_rg_derivatives.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_rg_derivatives.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_rg_expanding",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_rg_expanding",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_7/.qt/rcc/qrc_scenegraph_curve_shaders_rg_expanding_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_rg_expanding.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapestroke.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapestroke_rg_expanding.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_tf",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_tf",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_15/.qt/rcc/qrc_scenegraph_curve_shaders_tf_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_tf.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_tf.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_tf.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_curve_shaders_tf_derivatives",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_curve_shaders_tf_derivatives",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_16/.qt/rcc/qrc_scenegraph_curve_shaders_tf_derivatives_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_curve_shaders_tf_derivatives.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_tf_derivatives.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shapecurve.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shapecurve_tf_derivatives.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scenegraph_shaders",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quick/CMakeLists.txt",
+        "resource_name": "scenegraph_shaders",
+        "prefix": "/qt-project.org",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/Quick_resources_2/.qt/rcc/qrc_scenegraph_shaders_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6Quick.a",
+        "member": "qrc_scenegraph_shaders.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/24bittextmask.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/24bittextmask.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/32bitcolortext.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/32bitcolortext.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/8bittextmask.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/8bittextmask.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/8bittextmask_a.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/8bittextmask_a.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldoutlinetext.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldoutlinetext.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldoutlinetext.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldoutlinetext.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldoutlinetext_a.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldoutlinetext_a.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldoutlinetext_a_fwidth.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldoutlinetext_a_fwidth.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldoutlinetext_fwidth.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldoutlinetext_fwidth.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldshiftedtext.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldshiftedtext.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldshiftedtext.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldshiftedtext.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldshiftedtext_a.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldshiftedtext_a.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldshiftedtext_a_fwidth.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldshiftedtext_a_fwidth.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldshiftedtext_fwidth.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldshiftedtext_fwidth.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldtext.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldtext.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldtext.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldtext.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldtext_a.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldtext_a.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldtext_a_fwidth.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldtext_a_fwidth.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/distancefieldtext_fwidth.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/distancefieldtext_fwidth.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/flatcolor.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/flatcolor.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/flatcolor.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/flatcolor.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/hiqsubpixeldistancefieldtext.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/hiqsubpixeldistancefieldtext.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/hiqsubpixeldistancefieldtext.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/hiqsubpixeldistancefieldtext.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/hiqsubpixeldistancefieldtext_a.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/hiqsubpixeldistancefieldtext_a.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/loqsubpixeldistancefieldtext.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/loqsubpixeldistancefieldtext.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/loqsubpixeldistancefieldtext.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/loqsubpixeldistancefieldtext.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/loqsubpixeldistancefieldtext_a.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/loqsubpixeldistancefieldtext_a.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/opaquetexture.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/opaquetexture.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/opaquetexture.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/opaquetexture.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/outlinedtext.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/outlinedtext.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/outlinedtext.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/outlinedtext.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/outlinedtext_a.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/outlinedtext_a.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shadereffect.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shadereffect.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/shadereffect.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/shadereffect.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/smoothcolor.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/smoothcolor.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/smoothcolor.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/smoothcolor.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/smoothtexture.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/smoothtexture.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/smoothtexture.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/smoothtexture.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/sprite.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/sprite.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/sprite.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/sprite.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/stencilclip.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/stencilclip.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/stencilclip.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/stencilclip.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/styledtext.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/styledtext.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/styledtext.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/styledtext.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/styledtext_a.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/styledtext_a.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/textmask.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/textmask.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/textmask.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/textmask.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/texture.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/texture.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/texture.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/texture.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/vertexcolor.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/vertexcolor.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/vertexcolor.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/vertexcolor.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/visualization.frag",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/visualization.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quick/scenegraph/shaders_ng/visualization.vert",
+          "resource_alias": "/qt-project.org/scenegraph/shaders_ng/visualization.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qtquickshapes_shaders",
+      "status": "retained",
+      "source": "qtdeclarative",
+      "declaration": {
+        "cmake_path": "src/quickshapes/CMakeLists.txt",
+        "resource_name": "qtquickshapes_shaders",
+        "prefix": "/qt-project.org/shapes",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+        "selected_distribution_license": "LGPL-3.0-only",
+        "evidence_ids": [
+          "qtdeclarative-vertex-shaders-reuse"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/QuickShapes_resources_2/.qt/rcc/qrc_qtquickshapes_shaders_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libQt6QuickShapes.a",
+        "member": "qrc_qtquickshapes_shaders.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/quickshapes/shaders_ng/lineargradient.vert",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/lineargradient.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickshapes/shaders_ng/lineargradient.frag",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/lineargradient.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickshapes/shaders_ng/radialgradient.vert",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/radialgradient.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickshapes/shaders_ng/radialgradient.frag",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/radialgradient.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickshapes/shaders_ng/conicalgradient.vert",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/conicalgradient.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickshapes/shaders_ng/conicalgradient.frag",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/conicalgradient.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickshapes/shaders_ng/texturefill.vert",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/texturefill.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickshapes/shaders_ng/texturefill.frag",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/texturefill.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickshapes/shaders_ng/wireframe.frag",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/wireframe.frag.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        },
+        {
+          "source_path": "src/quickshapes/shaders_ng/wireframe.vert",
+          "resource_alias": "/qt-project.org/shapes/shaders_ng/wireframe.vert.qsb",
+          "media_type": "application/vnd.qt.qsb",
+          "copyright": [
+            "Copyright (C) The Qt Company Ltd."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "kcharselect_data",
+      "status": "excluded",
+      "source": "kwidgetsaddons",
+      "declaration": {
+        "cmake_path": "src/CMakeLists.txt",
+        "resource_name": "kcharselect-data",
+        "prefix": "/kf6/kcharselect/",
+        "base": null,
+        "file_variable": null
+      },
+      "license": {
+        "upstream_expression": null,
+        "selected_distribution_license": null,
+        "evidence_ids": [
+          "kcharselect-generator"
+        ]
+      },
+      "init_wrapper": {
+        "relative_path": "lib/objects-Release/KF6WidgetsAddons_resources_1/.qt/rcc/qrc_kcharselect-data_init.cpp.o"
+      },
+      "payload": {
+        "archive_relative_path": "lib/libKF6WidgetsAddons.a",
+        "member": "qrc_kcharselect-data.cpp.o"
+      },
+      "files": [
+        {
+          "source_path": "src/kcharselect-data",
+          "resource_alias": "/kf6/kcharselect/kcharselect-data",
+          "media_type": "application/octet-stream",
+          "copyright": []
+        }
+      ],
+      "exclusion_reason": "Unused KCharSelect payload; the pinned archive does not carry a self-contained license mapping for its generated Unicode data."
+    }
+  ]
+}

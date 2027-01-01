@@ -1,0 +1,4 @@
+set(kritaposterize_SOURCES posterize.cpp )
+kis_add_library(kritaposterize MODULE ${kritaposterize_SOURCES})
+target_link_libraries(kritaposterize kritaapplicationui)
+install(TARGETS kritaposterize  ${KRITA_PLUGIN_INSTALL_ARGS})

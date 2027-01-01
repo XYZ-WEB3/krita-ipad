@@ -1,0 +1,30 @@
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
+add_library(kritargbeimportutils STATIC RGBEImportUtils.cpp)
+target_link_libraries(kritargbeimportutils PUBLIC kritaimage)
+
+set(kritargbeimport_SOURCES
+    RGBEImport.cpp
+)
+
+kis_add_library(kritargbeimport MODULE ${kritargbeimport_SOURCES})
+target_link_libraries(kritargbeimport kritaapplicationui kritargbeimportutils)
+
+install(TARGETS kritargbeimport ${KRITA_PLUGIN_INSTALL_ARGS})
+
+set(kritargbeexport_SOURCES
+    RGBEExport.cpp
+    kis_wdg_options_rgbe.cpp
+)
+
+ki18n_wrap_ui(kritargbeexport_SOURCES kis_wdg_options_rgbe.ui )
+
+kis_add_library(kritargbeexport MODULE ${kritargbeexport_SOURCES})
+
+target_link_libraries(kritargbeexport kritaapplicationui kritalibkra kritaimpex)
+
+install(TARGETS kritargbeexport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+kis_install_desktop_entries(librepaint_rgbe.desktop)

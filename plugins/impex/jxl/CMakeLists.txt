@@ -1,0 +1,29 @@
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
+set(kritajxlimport_SOURCES
+    JPEGXLImport.cpp
+)
+
+kis_add_library(kritajxlimport MODULE ${kritajxlimport_SOURCES})
+
+target_link_libraries(kritajxlimport kritaapplicationui kritalibkra kritapaintingmetadata ${JPEGXL_LIBRARIES})
+
+install(TARGETS kritajxlimport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+set(kritajxlexport_SOURCES
+    JPEGXLExport.cpp
+    kis_wdg_options_jpegxl.cpp
+    kis_jpegxl_export_tools.h
+)
+
+ki18n_wrap_ui(kritajxlexport_SOURCES kis_wdg_options_jpegxl.ui )
+
+kis_add_library(kritajxlexport MODULE ${kritajxlexport_SOURCES})
+
+target_link_libraries(kritajxlexport kritaapplicationui kritalibkra kritaimpex ${JPEGXL_LIBRARIES})
+
+install(TARGETS kritajxlexport  ${KRITA_PLUGIN_INSTALL_ARGS})
+
+kis_install_desktop_entries(librepaint_jxl.desktop)

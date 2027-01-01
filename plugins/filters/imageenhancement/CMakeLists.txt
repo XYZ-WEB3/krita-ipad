@@ -1,0 +1,8 @@
+set(kritaimageenhancement_SOURCES
+    imageenhancement.cpp
+    kis_simple_noise_reducer.cpp
+    kis_wavelet_noise_reduction.cpp
+    )
+kis_add_library(kritaimageenhancement MODULE ${kritaimageenhancement_SOURCES})
+target_link_libraries(kritaimageenhancement kritaapplicationui)
+install(TARGETS kritaimageenhancement  ${KRITA_PLUGIN_INSTALL_ARGS})

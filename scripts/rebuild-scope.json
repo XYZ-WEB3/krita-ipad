@@ -1,0 +1,83 @@
+{
+  "derivations": {
+    "compile": [
+      "packages.x86_64-linux.librepaint-linux.librepaintUnwrapped",
+      "packages.x86_64-linux.librepaint-windows-unwrapped",
+      "packages.x86_64-linux.librepaint-android-native",
+      "packages.x86_64-linux.librepaint-android-x86_64-native",
+      "packages.aarch64-darwin.librepaint-macos-unwrapped",
+      "packages.aarch64-darwin.librepaint-ios-app"
+    ],
+    "package": [
+      "packages.x86_64-linux.librepaint-linux",
+      "packages.x86_64-linux.librepaint-linux-appimage",
+      "packages.x86_64-linux.librepaint-windows",
+      "packages.x86_64-linux.librepaint-windows-archive",
+      "packages.x86_64-linux.librepaint-android",
+      "packages.x86_64-linux.librepaint-android-x86_64",
+      "packages.aarch64-darwin.librepaint-macos",
+      "packages.aarch64-darwin.librepaint-macos-standalone",
+      "packages.aarch64-darwin.librepaint-ios-ipa"
+    ],
+    "dependencies": [
+      "packages.x86_64-linux.linux-dependencies",
+      "packages.x86_64-linux.windows-dependencies",
+      "packages.x86_64-linux.android-dependencies",
+      "packages.x86_64-linux.android-x86_64-dependencies",
+      "packages.aarch64-darwin.macos-dependencies",
+      "packages.aarch64-darwin.ios-dependencies"
+    ],
+    "shell": [
+      "devShells.x86_64-linux.test",
+      "devShells.x86_64-linux.librepaint-linux",
+      "devShells.x86_64-linux.librepaint-windows",
+      "devShells.x86_64-linux.librepaint-android",
+      "devShells.x86_64-linux.librepaint-android-x86_64",
+      "devShells.aarch64-darwin.test",
+      "devShells.aarch64-darwin.librepaint-macos",
+      "devShells.aarch64-darwin.librepaint-ios-incremental"
+    ]
+  },
+  "probes": [
+    {
+      "path": "libs/image/kis_image.cc",
+      "unchanged": ["dependencies", "shell"]
+    },
+    {
+      "path": "libs/image/tests/CMakeLists.txt",
+      "unchanged": ["compile", "package", "dependencies", "shell"]
+    },
+    {
+      "path": "docs/architecture/DEVELOPMENT.md",
+      "unchanged": ["compile", "package", "dependencies", "shell"]
+    },
+    {
+      "path": "scripts/verify-quick",
+      "unchanged": ["compile", "package", "dependencies", "shell"]
+    },
+    {
+      "path": "rebuild-scope-probe.txt",
+      "unchanged": ["compile", "package", "dependencies", "shell"]
+    },
+    {
+      "path": "scripts/platform/audit-linux-appimage.py",
+      "unchanged": ["compile", "dependencies", "shell"]
+    },
+    {
+      "path": "scripts/platform/audit-windows-package.py",
+      "unchanged": ["compile", "dependencies", "shell"]
+    },
+    {
+      "path": "packaging/android/apk/build.gradle",
+      "unchanged": ["compile", "dependencies", "shell"]
+    },
+    {
+      "path": "packaging/macos/macos-deploy.py",
+      "unchanged": ["compile", "dependencies", "shell"]
+    },
+    {
+      "path": "packaging/ios/scripts/inspect-runtime-data.sh",
+      "unchanged": ["compile", "dependencies", "shell"]
+    }
+  ]
+}

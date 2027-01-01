@@ -1,0 +1,63 @@
+{
+  "SPDX-License-Identifier": "CC0-1.0",
+  "schema": 2,
+  "archive": "krita/data/bundles/Krita_4_Default_Resources.bundle",
+  "license_groups": [
+    {
+      "id": "brush-tips",
+      "patterns": [
+        "brushes/*.gbr",
+        "brushes/*.gih"
+      ],
+      "license_expression": "CC-BY-3.0",
+      "basis": "krita/data/README",
+      "attribution": "krita/data/README and meta.xml creator fields",
+      "notice_paths": [
+        "krita/data/README",
+        "LICENSES/CC-BY-3.0.txt"
+      ]
+    },
+    {
+      "id": "librepaint-preview",
+      "paths": [
+        "preview.png"
+      ],
+      "license_expression": "CC0-1.0",
+      "basis": "LibrePaint brand asset",
+      "attribution": "serika12345",
+      "notice_paths": [
+        "packaging/ios/notices/librepaint-brand-assets.md",
+        "LICENSES/CC0-1.0.txt"
+      ]
+    },
+    {
+      "id": "bundle-default",
+      "default": true,
+      "license_expression": "CC0-1.0",
+      "basis": "meta.xml bundle license",
+      "attribution": "meta.xml creator fields",
+      "notice_paths": [
+        "LICENSES/CC0-1.0.txt"
+      ]
+    }
+  ],
+  "expected_license_counts": {
+    "CC0-1.0": 244,
+    "CC-BY-3.0": 37
+  },
+  "bundle_metadata": {
+    "license": "CC-0",
+    "attribution_elements": {
+      "dc:author": "Deevad with derivations of the brushes of Ramon Miranda, Razvanc, Radian, Wolthera, Storm, Scottyp and other.",
+      "dc:description": "This is the Resource Bundle containing all the standard brushes and resource of Krita 4.",
+      "meta:initial-creator": "Deevad with derivations of the brushes of Ramon Miranda, Razvanc, Radian, Wolthera, Storm, Scottyp and other.",
+      "dc:creator": "Deevad with derivations of the brushes of Ramon Miranda, Razvanc, Radian, Wolthera, Storm, Scottyp and other."
+    }
+  },
+  "embedded_attribution": {
+    "brushes/rake_dotted.png": "David Revoy",
+    "brushes/rake_flat.png": "David Revoy",
+    "brushes/random_particles.png": "David Revoy",
+    "brushes/square_rough.png": "Scott Petrovic"
+  }
+}

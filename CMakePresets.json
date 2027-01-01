@@ -1,0 +1,86 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "tdd-common",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "CMAKE_C_COMPILER_LAUNCHER": "ccache",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "KRITA_ENABLE_BROKEN_TESTS": "OFF",
+        "LIMIT_LONG_TESTS": "ON"
+      }
+    },
+    {
+      "name": "tdd-macos",
+      "displayName": "LibrePaint macOS TDD",
+      "inherits": "tdd-common",
+      "binaryDir": "${sourceDir}/build/tdd-macos",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    },
+    {
+      "name": "tdd-linux",
+      "displayName": "LibrePaint Linux TDD",
+      "inherits": "tdd-common",
+      "binaryDir": "${sourceDir}/build/tdd-linux",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "tdd-macos",
+      "configurePreset": "tdd-macos"
+    },
+    {
+      "name": "tdd-linux",
+      "configurePreset": "tdd-linux"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "tdd-macos",
+      "configurePreset": "tdd-macos",
+      "environment": {
+        "KIS_TEST_PREFIX_PATH": "${sourceDir}/build/tdd-macos",
+        "QT_QPA_PLATFORM": "offscreen",
+        "KRITA_CRASH_ON_SAFE_ASSERTS": "1"
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "stopOnFailure": false
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "tdd-linux",
+      "configurePreset": "tdd-linux",
+      "environment": {
+        "KIS_TEST_PREFIX_PATH": "${sourceDir}/build/tdd-linux",
+        "QT_QPA_PLATFORM": "offscreen",
+        "DISPLAY": "",
+        "WAYLAND_DISPLAY": "",
+        "KRITA_CRASH_ON_SAFE_ASSERTS": "1"
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "stopOnFailure": false
+      },
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

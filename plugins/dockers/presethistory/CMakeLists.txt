@@ -1,0 +1,8 @@
+set(KRITA_PRESETHISTORY_SOURCES 
+    presethistory.cpp 
+    presethistory_dock.cpp 
+)
+
+kis_add_library(kritapresethistory MODULE ${KRITA_PRESETHISTORY_SOURCES})
+target_link_libraries(kritapresethistory kritaapplication kritaapplicationui)
+install(TARGETS kritapresethistory  ${KRITA_PLUGIN_INSTALL_ARGS})

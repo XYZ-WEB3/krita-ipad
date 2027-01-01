@@ -1,0 +1,17 @@
+set(kritaiptc_SOURCES
+    kis_iptc_io.cpp
+    kis_iptc_plugin.cpp
+)
+
+kis_add_library(kritaiptc MODULE ${kritaiptc_SOURCES})
+
+generate_export_header(kritaiptc)
+
+target_link_libraries(kritaiptc
+    PRIVATE
+        kritapaintingmetadata
+        KF${KF_MAJOR}::CoreAddons
+        LibExiv2::LibExiv2
+)
+
+install(TARGETS kritaiptc ${KRITA_PLUGIN_INSTALL_ARGS})

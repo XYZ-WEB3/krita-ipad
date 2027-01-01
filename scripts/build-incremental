@@ -1,0 +1,279 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+usage() {
+    cat >&2 <<'EOF'
+usage: build-incremental <platform> <operation> [target]
+
+platforms: native, macos, linux, ios, android, android-x86_64, windows
+
+native, macos, linux operations:
+  path                 Print the persistent Ninja build tree.
+  configure            Synchronize the CMake configuration.
+  plan [target]        Print the Ninja work plan for all or one target.
+  build [target]       Incrementally build all or one target.
+  bootstrap [target]   Establish a complete baseline in the same build tree.
+  verify               Run the complete native verification cycle.
+  cache-stats          Print compiler-cache statistics.
+
+ios operations:
+  path, configure, plan, build, bootstrap, deploy
+
+android, android-x86_64 operations:
+  path, configure, plan, build, bootstrap, cache-stats
+  package-test <target>             Build a reusable Qt Test APK.
+  run-test <target> [adb-serial]    Run the APK through QtActivity and collect XML.
+
+windows operations:
+  path, configure, plan, build, bootstrap, cache-stats
+EOF
+    exit 2
+}
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+export PATH="$repo_root/scripts/nix-guard:$PATH"
+python3 "$repo_root/scripts/check-store-hygiene.py"
+cd "$repo_root"
+platform="${1:-}"
+operation="${2:-}"
+
+[[ -n "$platform" && -n "$operation" ]] || usage
+shift 2
+
+host_system="$(uname -s)"
+case "$platform" in
+    native)
+        case "$host_system" in
+            Darwin) platform="macos" ;;
+            Linux) platform="linux" ;;
+            *)
+                echo "native platform mapping is unavailable for: $host_system" >&2
+                exit 1
+                ;;
+        esac
+        ;;
+    macos | linux | ios | android | android-x86_64 | windows)
+        ;;
+    *)
+        echo "supported platforms: native, macos, linux, ios, android, android-x86_64, windows" >&2
+        exit 2
+        ;;
+esac
+
+case "$platform" in
+    macos)
+        [[ "$host_system" == "Darwin" ]] || {
+            echo "macOS incremental builds run on a Darwin host" >&2
+            exit 1
+        }
+        preset="tdd-macos"
+        ;;
+    linux)
+        [[ "$host_system" == "Linux" ]] || {
+            echo "Linux incremental builds run on a Linux host" >&2
+            exit 1
+        }
+        preset="tdd-linux"
+        ;;
+    ios)
+        exec "$repo_root/packaging/ios/scripts/build-librepaint-incremental.sh" \
+            "$operation" "$@"
+        ;;
+    android)
+        exec env LIBREPAINT_ANDROID_REQUESTED_PROFILE=arm64-v8a \
+            "$repo_root/scripts/platform/build-android-incremental" \
+            "$operation" "$@"
+        ;;
+    android-x86_64)
+        exec env LIBREPAINT_ANDROID_REQUESTED_PROFILE=x86_64 \
+            "$repo_root/scripts/platform/build-android-incremental" \
+            "$operation" "$@"
+        ;;
+    windows)
+        exec "$repo_root/scripts/platform/build-windows-incremental" \
+            "$operation" "$@"
+        ;;
+esac
+
+# The compiler cache and the source path that all worktrees share; CMake reads
+# the sources through the worktree's state directory.
+build_environment="$(python3 "$repo_root/scripts/ensure-state-links.py" \
+    --print-environment native)"
+eval "$build_environment"
+# shellcheck source=platform/build-tree-lock.sh
+source "$repo_root/scripts/platform/build-tree-lock.sh"
+
+build_dir="${LIBREPAINT_NATIVE_BUILD_DIR:-$repo_root/build/$preset}"
+marker_path="${LIBREPAINT_NATIVE_MARKER_PATH:-$build_dir/.librepaint-incremental-config}"
+compile_commands_link_path="${LIBREPAINT_COMPILE_COMMANDS_LINK_PATH:-$repo_root/compile_commands.json}"
+boundary_checker="$repo_root/scripts/architecture/check_package_boundaries.py"
+native_plan_manifest=""
+native_config_fingerprint="$({
+    printf 'schema=4\n'
+    printf 'preset=%s\n' "$preset"
+    printf 'source=%s\n' "$LIBREPAINT_SOURCE_LINK"
+    printf 'buildInputs=%s\n' "${buildInputs:-}"
+    printf 'nativeBuildInputs=%s\n' "${nativeBuildInputs:-}"
+    sha256sum "$repo_root/CMakePresets.json"
+    printf 'flags=%s\n' "${LIBREPAINT_NATIVE_CMAKE_FLAGS_FILE:-}"
+    printf 'cmake=%s\n' "$(command -v cmake || true)"
+    printf 'ninja=%s\n' "$(command -v ninja || true)"
+    printf 'ccache=%s\n' "$(command -v ccache || true)"
+    printf 'prefix=%s\n' "${CMAKE_PREFIX_PATH:-}"
+} | sha256sum | awk '{print $1}')"
+
+sync_native_compile_commands() {
+    if [[ ( -e "$compile_commands_link_path" || -L "$compile_commands_link_path" ) \
+        && ! -L "$compile_commands_link_path" ]]; then
+        echo "clangd compilation database path is not a symbolic link: $compile_commands_link_path" >&2
+        exit 1
+    fi
+
+    mkdir -p "$(dirname -- "$compile_commands_link_path")"
+    ln -sfn "$build_dir/compile_commands.json" "$compile_commands_link_path"
+}
+
+prepare_boundary_query() {
+    python3 "$boundary_checker" --prepare-query "$build_dir"
+}
+
+check_native_boundaries() {
+    python3 "$boundary_checker" \
+        --reply-directory "$build_dir/.cmake/api/v1/reply" \
+        --platform "$platform" \
+        --build-profile "$preset"
+}
+
+# The tree must resolve the configuration of the Nix package; the comparison
+# reads files of the tree and takes under a second.
+check_native_configuration() {
+    python3 "$repo_root/scripts/check-build-configuration.py" \
+        --platform "$platform" --build-tree "$build_dir"
+}
+
+configure_native() {
+    if [[ "${LIBREPAINT_TEST_SHELL:-}" != "1" ]]; then
+        echo "native configuration uses the direnv or nix develop .#test environment" >&2
+        exit 1
+    fi
+    : "${LIBREPAINT_NATIVE_CMAKE_FLAGS_FILE:?the development shell provides the product CMake flags}"
+    # The package and this tree share the product flags; the preset adds the
+    # tests and the tools of the development build.
+    local product_flags
+    mapfile -t product_flags <"$LIBREPAINT_NATIVE_CMAKE_FLAGS_FILE"
+    prepare_boundary_query
+    # build/ is a symbolic link into the state root. AUTOMOC writes moc include
+    # paths relative to the logical build directory, which the compiler resolves
+    # through the link; configuring with the physical path keeps them valid.
+    # --fresh drops the cached compiler, Qt and KDE Frameworks paths of an earlier
+    # development shell, which a plain re-configure keeps.
+    # The source link sits next to the build tree in the state directory, so
+    # the compiler arguments relative to CCACHE_BASEDIR are the same in every
+    # worktree.
+    cmake -S "$LIBREPAINT_SOURCE_LINK" --preset "$preset" --fresh \
+        "${product_flags[@]}" \
+        -B "$(realpath -m -- "$build_dir")"
+    check_native_boundaries
+    check_native_configuration
+    mkdir -p "$(dirname -- "$marker_path")"
+    {
+        printf 'schema=1\n'
+        printf 'platform=%s\n' "$platform"
+        printf 'config=%s\n' "$native_config_fingerprint"
+    } >"$marker_path.tmp"
+    mv "$marker_path.tmp" "$marker_path"
+    sync_native_compile_commands
+}
+
+ensure_native_tree() {
+    if [[ ! -f "$build_dir/build.ninja" ]] \
+        || [[ ! -f "$marker_path" ]] \
+        || ! grep -Fxq "config=$native_config_fingerprint" "$marker_path"; then
+        configure_native
+    else
+        sync_native_compile_commands
+    fi
+}
+
+plan_native() {
+    local target="${1:-all}"
+    local plan_manifest_name
+
+    prepare_boundary_query
+    ninja -C "$build_dir" build.ninja
+    check_native_boundaries
+    check_native_configuration
+
+    native_plan_manifest="$(mktemp "$build_dir/.librepaint-plan.XXXXXX")"
+    plan_manifest_name="${native_plan_manifest##*/}"
+    cleanup_native_plan() {
+        if [[ -n "$native_plan_manifest" ]]; then
+            rm -f -- "$native_plan_manifest"
+        fi
+    }
+    trap cleanup_native_plan EXIT
+
+    rm -- "$native_plan_manifest"
+    ln -- "$build_dir/build.ninja" "$native_plan_manifest"
+    ninja -C "$build_dir" -f "$plan_manifest_name" -n "$target"
+
+    cleanup_native_plan
+    native_plan_manifest=""
+    trap - EXIT
+}
+
+case "$operation" in
+    configure | plan | build | bootstrap)
+        lock_build_tree "$build_dir"
+        ;;
+esac
+
+case "$operation" in
+    path)
+        (( $# == 0 )) || usage
+        printf '%s\n' "$build_dir"
+        ;;
+    configure)
+        (( $# == 0 )) || usage
+        configure_native
+        ;;
+    plan)
+        (( $# <= 1 )) || usage
+        ensure_native_tree
+        plan_native "${1:-all}"
+        ;;
+    build)
+        (( $# <= 1 )) || usage
+        ensure_native_tree
+        if (( $# == 1 )); then
+            cmake --build --preset "$preset" --target "$1"
+        else
+            cmake --build --preset "$preset"
+        fi
+        check_native_boundaries
+        check_native_configuration
+        ;;
+    bootstrap)
+        (( $# <= 1 )) || usage
+        configure_native
+        if (( $# == 1 )); then
+            cmake --build --preset "$preset" --target "$1"
+        else
+            cmake --build --preset "$preset"
+        fi
+        check_native_boundaries
+        check_native_configuration
+        ;;
+    verify)
+        (( $# == 0 )) || usage
+        exec "$repo_root/scripts/verify"
+        ;;
+    cache-stats)
+        (( $# == 0 )) || usage
+        ccache --show-stats
+        ;;
+    *)
+        usage
+        ;;
+esac

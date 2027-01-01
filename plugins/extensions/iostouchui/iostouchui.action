@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="LibrePaint">
+  <Actions category="View">
+    <text>View</text>
+    <Action name="view_show_ios_touch_ui">
+      <icon>visible</icon>
+      <text>Show Drawing Controls</text>
+      <whatsThis>Show the drawing controls in Canvas-only mode</whatsThis>
+      <toolTip>Show the drawing controls in Canvas-only mode</toolTip>
+      <iconText>Show Drawing Controls</iconText>
+      <activationFlags>1</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>true</isCheckable>
+      <statusTip></statusTip>
+    </Action>
+  </Actions>
+</ActionCollection>

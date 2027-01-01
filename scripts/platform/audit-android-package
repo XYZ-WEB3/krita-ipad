@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# usage: audit-android-package <apk> <abi> <readelf> <product-or-test>
+
+set -euo pipefail
+
+package_path="$1"
+expected_abi="$2"
+readelf_tool="$3"
+package_scope="$4"
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+
+audit_root="$(mktemp -d)"
+cleanup() {
+    rm -rf -- "$audit_root"
+}
+trap cleanup EXIT
+
+zipinfo -1 "$package_path" >"$audit_root/entries"
+
+# The application cannot start without the Qt core library and the platform
+# plugin.
+grep -Eq "(^|/)libQt6Core_${expected_abi}[.]so$" "$audit_root/entries"
+grep -Eq "(^|/)libplugins_platforms_qtforandroid_${expected_abi}[.]so$" "$audit_root/entries"
+if [[ "$package_scope" == product ]]; then
+    # The product loads the KDE Frameworks libraries and reads its resources
+    # from the assets.
+    grep -Eq "(^|/)libKF6ConfigCore(_${expected_abi})?[.]so$" "$audit_root/entries"
+    grep -Eq '(^|/)assets/' "$audit_root/entries"
+    # Qt finds the plugin of the WebP images at run time.
+    grep -Eq "(^|/)libplugins_imageformats_qwebp_${expected_abi}[.]so$" "$audit_root/entries"
+    python3 "$repo_root/scripts/platform/audit-android-cross-library-rtti.py" \
+        "$package_path" "$expected_abi" "$readelf_tool"
+fi
+
+# Every library links the shared C++ runtime; without it no library loads.
+libcxx_count="$(grep -Ec "^lib/${expected_abi}/libc[+][+]_shared[.]so$" "$audit_root/entries" || true)"
+if [[ "$libcxx_count" != 1 ]]; then
+    echo "Android package must contain one libc++_shared.so; found $libcxx_count" >&2
+    exit 1
+fi
+
+# A library with a load segment aligned below 16 KiB fails to load on devices
+# with 16 KiB pages.
+unzip -qq "$package_path" '*.so' -d "$audit_root/unpacked"
+while IFS= read -r -d '' library; do
+    if "$readelf_tool" -lW "$library" \
+        | awk 'BEGIN { bad = 0 } $1 == "LOAD" && strtonum($NF) < 0x4000 { bad = 1 } END { exit bad }'; then
+        :
+    else
+        echo "Android ELF has a load segment below 16 KiB alignment: $library" >&2
+        exit 1
+    fi
+done < <(find "$audit_root/unpacked" -type f -name '*.so' -print0)
+
+echo "Android package audit passed: $package_path ($expected_abi)"

@@ -1,0 +1,50 @@
+/*
+ *  SPDX-FileCopyrightText: 2024 Wolthera van Hövell tot Westerflier <griffinvalley@gmail.com>
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ */
+#include "KoFontChangeTracker.h"
+
+#include <QFileSystemWatcher>
+#include <QDebug>
+#include <qcontainerfwd.h>
+#include <qobject.h>
+#include <qobjectdefs.h>
+#include <QtGlobal>
+
+struct KoFontChangeTracker::Private {
+
+    Private(QStringList paths = QStringList())
+        : fileSystemWatcher(paths) {
+
+    }
+    QFileSystemWatcher fileSystemWatcher;
+
+    bool filesChanged = false;
+    bool configStale = false;
+};
+
+KoFontChangeTracker::KoFontChangeTracker(QStringList paths, QObject *parent)
+    : QObject(parent)
+    , d(new Private(paths))
+{
+    connect(&d->fileSystemWatcher, SIGNAL(directoryChanged(QString)), SLOT(directoriesChanged()));
+}
+
+KoFontChangeTracker::~KoFontChangeTracker()
+{
+}
+
+void KoFontChangeTracker::resetChangeTracker()
+{
+    d->filesChanged = false;
+}
+
+
+void KoFontChangeTracker::directoriesChanged()
+{
+    if (!d->filesChanged) {
+        d->filesChanged = true;
+        emit (sigUpdateConfig());
+    }
+}

@@ -1,0 +1,269 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.12.0'
+    }
+}
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+apply plugin: 'com.android.application'
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+    // Core 1.17 requires compile SDK 36. Version 1.15 provides the Qt 6
+    // FileProvider contract while preserving LibrePaint's API 35 toolchain.
+    implementation 'androidx.core:core:1.15.0'
+}
+
+ext {
+    abi = System.getenv('ANDROID_ABI') ?: project.ext.properties['abi']
+    ndkpath = System.getenv('ANDROID_NDK_ROOT') ?: System.getenv('ANDROID_NDK_HOME') ?: project.ext.properties['ndk.dir']
+    installPrefix = System.getenv('KRITA_INSTALL_PREFIX')
+}
+
+tasks.register('configure') {
+    doLast {
+        if (abi == null && !project.hasProperty("abi")) {
+            logger.error('ANDROID_ABI not specified using the default one instead: arm64-v8a')
+            abi = 'arm64-v8a'
+        }
+
+        def libs = new File(installPrefix, 'lib')
+        if (!libs.exists()) {
+            throw new FileNotFoundException('Krita libraries not found, please check if -p=krita-bin finished without errors')
+        }
+    }
+}
+
+tasks.register('writeConfig', WriteProperties) {
+    dependsOn('configure')
+    outputFile = file("gradle.properties")
+    def gradleProperties = new Properties()
+    outputFile.withInputStream { gradleProperties.load(it) }
+
+    properties gradleProperties
+    property 'abi', abi
+    property 'ndk.dir', ndkpath
+}
+
+// copy libs(plugins) which start with krita*.so and rename
+// them to start with `lib_`
+tasks.register('copyLibs', Copy) {
+    dependsOn('configure')
+    doFirst {
+        // androiddeployqt populates this directory with read-only copies before
+        // Gradle overlays the complete source-built runtime prefix.
+        fileTree("libs/$abi").matching { include '**/*.so' }.each {
+            if (!it.setWritable(true, true)) {
+                throw new GradleException("Could not make Android runtime library writable: $it")
+            }
+        }
+    }
+    from "$installPrefix/lib"
+    into "libs/$abi"
+    exclude "mlt-7/**"
+    rename('^krita(.*).so$', 'lib_krita$1.so')
+}
+
+// copy MLT plugins and rename
+// them to start with `lib_`
+tasks.register('copyMltPlugins', Copy) {
+    dependsOn('configure', 'copyLibs')
+    from "$installPrefix/lib/mlt-7"
+    into "libs/$abi"
+    rename('^libmlt(.*).so$', 'lib_mltplugin_$1.so')
+}
+
+tasks.register('copyAndroidRuntimeJars', Copy) {
+    dependsOn('configure')
+    doFirst {
+        // androiddeployqt also copies the Qt jars read-only.
+        fileTree('libs').matching { include '*.jar' }.each {
+            if (!it.setWritable(true, true)) {
+                throw new GradleException("Could not make Android runtime jar writable: $it")
+            }
+        }
+    }
+    from "$installPrefix/jar"
+    into 'libs/'
+    include 'Qt6Android*.jar', 'SDL2Android.jar'
+}
+
+tasks.register('copyFonts', Copy) {
+    dependsOn('configure')
+    from "$installPrefix/etc"
+    into 'assets/etc/'
+    include '**'
+}
+
+/*
+ * androiddeployqt doesn't fully copy the directories. Hidden directories
+ * to be specific. That's why we copy manually and then delete the partial
+ * one it creates
+ */
+tasks.register('copyAssets', Copy) {
+    dependsOn('configure')
+    from "$installPrefix/share/"
+    into 'assets/'
+    include '**'
+}
+
+tasks.register('copyLocaleFiles', Copy) {
+    dependsOn('configure', 'copyAssets')
+    from "$installPrefix/share/locale"
+    from "$installPrefix/translations"
+    into 'assets/locale/'
+    include '**'
+}
+
+tasks.register('copyExtraMltFiles', Copy) {
+    dependsOn('configure', 'copyAssets')
+    from "$installPrefix/share/mlt-7"
+    into 'assets/mlt-7'
+    include '**'
+}
+
+/*
+ * Remove "share" folder in assets. It is copied both manually and by
+ * androiddeployqt(reason in copyAssets task).
+ */
+tasks.register('removeDuplicateAssets', Delete) {
+    dependsOn('configure', 'copyFonts', 'copyAssets', 'copyLocaleFiles', 'copyExtraMltFiles')
+    delete "assets/share"
+}
+
+def isPackagingAPK() {
+    return gradle.taskGraph.hasTask(assembleRelease) ||
+            gradle.taskGraph.hasTask(assembleNightly) ||
+            gradle.taskGraph.hasTask(assembleDebug)
+}
+
+android {
+    // Java classes and generated R remain in the established code namespace.
+    namespace = "org.krita"
+    compileSdkVersion androidCompileSdkVersion
+
+    ndkPath ndkpath
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = [qtAndroidDir + '/src', 'src', 'java']
+            aidl.srcDirs = [qtAndroidDir + '/src', 'src', 'aidl']
+            res.srcDirs = [qtAndroidDir + '/res', 'res']
+            resources.srcDirs = ['src']
+            renderscript.srcDirs = ['src']
+            assets.srcDirs = ['assets']
+            jniLibs.srcDirs = ['libs', 'lib']
+        }
+        nightly {
+            manifest.srcFile 'flavors/next/AndroidManifest.xml'
+        }
+        debug {
+            manifest.srcFile 'flavors/debug/AndroidManifest.xml'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                    'proguard-rules.pro'
+            // The device check starts this release APK with the LIBREPAINT_*
+            // intent extras that MainActivity applies only to a debuggable
+            // process. check.sh sets this Gradle property for its own build;
+            // the product build leaves it unset.
+            if (project.hasProperty('librepaintDebuggable')) {
+                debuggable true
+            }
+        }
+        nightly {
+            initWith release
+            applicationIdSuffix ".next"
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    defaultConfig {
+        applicationId "io.github.serika12345.librepaint"
+        // The development channel installs beside the release: its own
+        // application ID, label and (through ${applicationId}) provider
+        // authority. Release packaging passes -PlibrepaintChannel=release.
+        def librepaintChannel = project.findProperty("librepaintChannel") ?: "dev"
+        if (!(librepaintChannel in ["dev", "release"])) {
+            throw new GradleException("librepaintChannel must be dev or release: ${librepaintChannel}")
+        }
+        if (librepaintChannel == "dev") {
+            applicationIdSuffix ".dev"
+        }
+        manifestPlaceholders += [librepaintLabel: librepaintChannel == "dev" ? "LibrePaint Dev" : "LibrePaint"]
+        // even though buildToolsVersion is deprecated,
+        // we should still explicitly state it. Otherwise,
+        // AGP will use the default one
+        buildToolsVersion "35.0.0"
+
+        ndkVersion "27.3.13750724"
+
+        targetSdkVersion 35
+        minSdkVersion 28
+        // package-product passes the version; 1.2.3 has the code 1002003.
+        def versionParts = project.property("librepaintVersion").tokenize(".")*.toInteger()
+        versionCode project.hasProperty('librepaintUpdateBaseline') ? 1001000
+                : versionParts[0] * 1000000 + versionParts[1] * 1000 + versionParts[2]
+        versionName project.hasProperty('librepaintUpdateBaseline') ? "1.1.0-internal" : project.property("librepaintVersion")
+    }
+    buildFeatures {
+        renderScript true
+        aidl true
+    }
+
+    // This is needed because, gradle by default ignores hidden assets.
+    androidResources {
+        ignoreAssetsPattern '!.foajasoie'
+    }
+
+    lint {
+        abortOnError false
+    }
+
+
+    configure.onlyIf { isPackagingAPK() }
+    configure.finalizedBy(writeConfig)
+    configure.finalizedBy(copyLibs)
+    configure.finalizedBy(copyMltPlugins)
+    configure.finalizedBy(copyFonts)
+    configure.finalizedBy(copyAssets)
+    configure.finalizedBy(copyLocaleFiles)
+    configure.finalizedBy(copyAndroidRuntimeJars)
+    configure.finalizedBy(copyExtraMltFiles)
+    configure.finalizedBy(removeDuplicateAssets)
+
+    preBuild.dependsOn(configure)
+    preBuild.dependsOn(copyLibs, copyMltPlugins, copyFonts, copyAssets, copyLocaleFiles, copyAndroidRuntimeJars, copyExtraMltFiles, removeDuplicateAssets)
+}
+
+dependencies {
+    implementation 'androidx.annotation:annotation:1.10.0'
+    implementation files("libs/SDL2Android.jar")
+}

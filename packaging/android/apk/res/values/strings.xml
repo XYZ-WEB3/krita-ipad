@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="remote_action_click">Press</string>
+	<string name="remote_action_doubleclick">Double Press</string>
+	<string name="remote_action_swipeup">Swipe Up</string>
+	<string name="remote_action_swipedown">Swipe Down</string>
+	<string name="remote_action_swipeleft">Swipe Left</string>
+	<string name="remote_action_swiperight">Swipe Right</string>
+	<string name="remote_action_circlecw">Circle Clockwise</string>
+	<string name="remote_action_circleccw">Circle Counter-Clockwise</string>
+    <string name="save_notification_text">Saving Document</string>
+    <string name="cancel_save_notification">Cancel</string>
+	<string name="splash_dialog_loading">LibrePaint is loading…</string>
+	<string name="splash_dialog_loaded">LibrePaint is ready!</string>
+	<string name="show_this_dialog_when_krita_starts">Show this dialog when LibrePaint starts</string>
+	<string name="ok">OK</string>
+	<string name="interface_scale_default">Interface scale: %d%% (default)</string>
+	<string name="interface_scale">Interface scale: %d%%</string>
+</resources>

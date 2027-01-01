@@ -1,0 +1,6 @@
+set(kritarotateimage_SOURCES rotateimage.cc dlg_rotateimage.cc )
+ki18n_wrap_ui(kritarotateimage_SOURCES wdg_rotateimage.ui )
+kis_add_library(kritarotateimage MODULE ${kritarotateimage_SOURCES})
+target_link_libraries(kritarotateimage kritaapplicationui)
+install(TARGETS kritarotateimage  ${KRITA_PLUGIN_INSTALL_ARGS})
+install( FILES  rotateimage.xmlgui  DESTINATION ${KDE_INSTALL_DATADIR}/kritaplugins)

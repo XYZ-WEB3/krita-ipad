@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <application android:hardwareAccelerated="true"
+                 android:name="org.qtproject.qt.android.bindings.QtApplication"
+                 android:label="${librepaintLabel}"
+                 android:icon="@mipmap/ic_launcher"
+                 android:roundIcon="@mipmap/ic_launcher"
+                 android:enableOnBackInvokedCallback="false"
+                 android:hasFragileUserData="true" >
+
+        <activity android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density"
+                  android:name="org.krita.android.MainActivity"
+                  android:label="${librepaintLabel}"
+                  android:screenOrientation="unspecified"
+                  android:resizeableActivity="true"
+                  android:theme="@style/DefaultTheme"
+                  android:launchMode="singleTask"
+                  android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.samsung.android.support.REMOTE_ACTION" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+
+                <data android:mimeType="application/x-xcf" />
+                <data android:mimeType="image/jpeg" />
+                <data android:mimeType="image/x-r32" />
+                <data android:mimeType="image/x-r16" />
+                <data android:mimeType="image/x-r8" />
+                <data android:mimeType="image/openraster" />
+                <data android:mimeType="image/x-xpixmap" />
+                <data android:mimeType="image/x-xbitmap" />
+                <data android:mimeType="image/webp" />
+                <data android:mimeType="image/vnd.microsoft.icon" />
+                <data android:mimeType="image/x-portable-pixmap" />
+                <data android:mimeType="image/x-portable-graymap" />
+                <data android:mimeType="image/x-portable-bitmap" />
+                <data android:mimeType="image/x-psd" />
+                <data android:mimeType="image/photoshop" />
+                <data android:mimeType="image/x-photoshop" />
+                <data android:mimeType="image/vnd.adobe.photoshop" />
+                <data android:mimeType="image/x-psb" />
+                <data android:mimeType="image/heic" />
+                <data android:mimeType="image/svg+xml" />
+                <data android:mimeType="image/jp2" />
+                <data android:mimeType="image/j2k" />
+                <data android:mimeType="image/x-exr" />
+                <data android:mimeType="image/x-tga" />
+                <data android:mimeType="image/png" />
+                <data android:mimeType="image/gif" />
+                <data android:mimeType="image/tiff" />
+                <data android:mimeType="image/x-krita-raw" />
+
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="application/x-krita" />
+                <data android:mimeType="application/x-krita-archive" />
+                <data android:mimeType="application/x-extension-exr" />
+                <data android:mimeType="application/x-krita-paintoppreset" />
+                <data android:mimeType="application/pdf" />
+
+                <data android:mimeType="image/jxl" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:mimeType="*/*" />
+
+                <!-- NOTE: if host and scheme aren't provided path attributes are ignored  -->
+                <data android:host="*" android:pathPattern=".*\\.kra.*"/>
+                <data android:host="*" android:pathPattern=".*\\.krz.*"/>
+                <data android:host="*" android:pathPattern=".*\\.procreate"/>
+                <data android:host="*" android:pathPattern=".*\\.clip"/>
+            </intent-filter>
+
+            <!-- without mimeType -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+
+                <!-- NOTE: if host and scheme aren't provided path attributes are ignored  -->
+                <data android:host="*" android:pathPattern=".*\\.kra.*"/>
+                <data android:host="*" android:pathPattern=".*\\.krz.*"/>
+                <data android:host="*" android:pathPattern=".*\\.procreate"/>
+                <data android:host="*" android:pathPattern=".*\\.clip"/>
+            </intent-filter>
+
+            <meta-data
+                android:name="com.samsung.android.support.REMOTE_ACTION"
+                android:resource="@xml/remote_action"/>
+
+
+            <meta-data android:name="android.app.lib_name" android:value="krita"/>
+        </activity>
+
+        <service android:name="org.krita.android.DocumentSaverService"
+            android:foregroundServiceType="shortService"
+            android:exported="false">
+        </service>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.qtprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/qtprovider_paths"/>
+        </provider>
+
+        <!-- The document folder of the application in the system file picker,
+             with thumbnails for .kra and .ora documents. -->
+        <provider
+            android:name="io.github.serika12345.librepaint.LibrePaintDocumentsProvider"
+            android:authorities="${applicationId}.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
+    </application>
+
+    <supports-screens
+        android:xlargeScreens="true"
+        android:largeScreens="true"
+        android:normalScreens="false"
+        android:smallScreens="false"/>
+
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+
+    <uses-feature
+	    android:name="android.hardware.type.pc"
+	    android:required="false" />
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
