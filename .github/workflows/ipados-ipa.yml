@@ -79,7 +79,10 @@ jobs:
         name: Import them into the Nix store
         run: |
           if [[ -f "$NIX_CACHE_DIR/nix-cache-info" ]]; then
-            nix copy --all --no-check-sigs --from "file://$NIX_CACHE_DIR"
+            # "--all" knows only the hashes of a file cache, so it cannot put a
+            # package after the ones that it refers to. The full names can.
+            sed -n 's/^StorePath: //p' "$NIX_CACHE_DIR"/*.narinfo \
+              | nix copy --no-check-sigs --stdin --from "file://$NIX_CACHE_DIR"
           fi
 
       - name: Build the dependencies
