@@ -8,6 +8,7 @@
 #include "KisIOSTouchControls.h"
 
 #include <QAction>
+#include <QImage>
 #include <QLineEdit>
 #include <QListView>
 #include <QMenu>
@@ -32,6 +33,7 @@ private Q_SLOTS:
     void chipBarShowsThePanelBelow();
     void commandsAreFoundByNameAndPath();
     void disabledCommandsDoNotRun();
+    void largeBrushKeepsItsRoundPreview();
 };
 
 namespace
@@ -262,6 +264,20 @@ void KisIOSTouchControlsTest::disabledCommandsDoNotRun()
     QSignalSpy chosen(&list, &KisIOSTouchCommandList::commandChosen);
     tapRow(list.view(), rowOf(list.view(), QStringLiteral("Undo")));
     QCOMPARE(chosen.count(), 0);
+}
+
+void KisIOSTouchControlsTest::largeBrushKeepsItsRoundPreview()
+{
+    ValueBubble bubble;
+    bubble.resize(bubble.sizeHint());
+    bubble.setBrush(900, 1.0, QStringLiteral("900 px"));
+    const QImage picture = bubble.grab().toImage().scaled(bubble.size());
+
+    // The paper spans from 12 px at the sides and the top to 44 px above the bottom.
+    const QPoint center(bubble.width() / 2, 12 + (bubble.height() - 56) / 2);
+    QVERIFY(picture.pixelColor(center).lightness() < 40);
+    QVERIFY(picture.pixelColor(center.x(), 14).lightness() > 230);
+    QVERIFY(picture.pixelColor(22, 22).lightness() > 230);
 }
 
 QTEST_MAIN(KisIOSTouchControlsTest)

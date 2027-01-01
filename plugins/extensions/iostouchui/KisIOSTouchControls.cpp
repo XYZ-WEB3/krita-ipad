@@ -964,7 +964,9 @@ void ValueBubble::paintEvent(QPaintEvent *event)
     painter.setPen(Qt::NoPen);
     painter.setOpacity(m_opacity);
     painter.setBrush(QColor(17, 17, 17));
-    painter.drawEllipse(paper.center(), m_diameter / 2, m_diameter / 2);
+    // A brush larger than the paper keeps its round shape; the label has its size.
+    const qreal diameter = qMin(m_diameter, qMin(paper.width(), paper.height()) - 8);
+    painter.drawEllipse(paper.center(), diameter / 2, diameter / 2);
     painter.restore();
 
     painter.setPen(Colors::text());

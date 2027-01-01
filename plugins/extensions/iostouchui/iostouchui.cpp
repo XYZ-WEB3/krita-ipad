@@ -16,6 +16,7 @@
 #include <KisKineticScroller.h>
 #include <KoColorDisplayRendererInterface.h>
 #include <application/ui/workspace/KisMainWindow.h>
+#include <application/ui/workspace/KisView.h>
 #include <input/ui/KisPopupWidgetInterface.h>
 #include <KisQuickPinchRecognizer.h>
 #include <KisResourceModel.h>
@@ -326,6 +327,7 @@ public:
             && (event->type() == QEvent::Resize
                 || event->type() == QEvent::Move
                 || event->type() == QEvent::Show
+                || event->type() == QEvent::Hide
                 || event->type() == QEvent::LayoutRequest
                 || event->type() == QEvent::ParentChange
                 || event->type() == QEvent::WindowStateChange
@@ -1394,6 +1396,21 @@ private:
             }
         }
 
+        // A picture that is opened from the gallery starts in this interface.
+        // Leaving it for the full set of menus and dockers lasts until the
+        // last picture is closed.
+        const QWidget *view = viewManager->mainWindow()->activeView();
+        const bool hasPicture = initialized && view && view->isVisible();
+        if (hasPicture && !hadPicture && canvasOnlyAction && !canvasOnlyAction->isChecked()) {
+            // The window is still arranging itself around the new view.
+            QTimer::singleShot(0, this, [this] {
+                if (canvasOnlyAction && viewManager && viewManager->mainWindow()->activeView()) {
+                    canvasOnlyAction->setChecked(true);
+                }
+            });
+        }
+        hadPicture = hasPicture;
+
         const bool inCanvasOnly = canvasOnlyAction && canvasOnlyAction->isChecked();
         if (inCanvasOnly && !wasCanvasOnly) {
             applyCanvasOnlyStartupMode();
@@ -1684,6 +1701,7 @@ private:
     bool initialized {false};
     bool layoutPending {false};
     bool wasCanvasOnly {false};
+    bool hadPicture {false};
     quint64 layoutGeneration {0};
 };
 
