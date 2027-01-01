@@ -56,6 +56,10 @@ int main(int argc, char **argv)
     QImage pic(64, 64, QImage::Format_RGB32); pic.fill(Qt::white); { QPainter x(&pic); x.setPen(QPen(Qt::darkGray, 6)); x.drawLine(10, 54, 54, 10); }
     rm->setItems({{"a", pic}, {"b", pic, Glyph::None, true}, {"c", pic}, {"d", pic}, {"e", pic}, {"u", {}, Glyph::Undo}, {"e", {}, Glyph::Eraser, true}, {"p", {}, Glyph::Sampler}});
     auto *gl = new Capsule(Qt::Horizontal, &w); for (Glyph x : {Glyph::Forward, Glyph::Add, Glyph::Visible, Glyph::Hidden, Glyph::Duplicate, Glyph::MergeDown, Glyph::MoveUp, Glyph::MoveDown, Glyph::Delete}) b(gl, x); gl->resize(gl->sizeHint()); gl->move(560, 760);
+    auto *row = new Capsule(Qt::Horizontal, &w);
+    const char *captions[] = {"Копия", "Слить", "Выше", "Ниже", "Ещё", "Удалить"}; int n = 0;
+    for (Glyph x : {Glyph::Duplicate, Glyph::MergeDown, Glyph::MoveUp, Glyph::MoveDown, Glyph::More, Glyph::Delete}) { b(row, x)->setCaption(captions[n], n == 5 ? QColor(255, 105, 97) : Qt::white); ++n; }
+    row->resize(row->sizeHint()); row->move(548, 690);
     w.show(); app.processEvents();
     const QString file = argc > 1 ? argv[1] : "gallery.png";
     const bool saved = w.grab().save(file);
@@ -68,5 +72,7 @@ int main(int argc, char **argv)
     KisTouchNewPictureDialog first({QSize(2360, 1640), 264, false}, QSize(2360, 1640), 1024LL * 1024 * 1024, &w); first.show(); app.processEvents(); first.grab().save(file + ".new.png");
     QWidget narrow; narrow.resize(590, 820); narrow.show();
     KisTouchNewPictureDialog huge({QSize(11811, 11811), 300, true}, QSize(2360, 1640), 1024LL * 1024 * 1024, &narrow); huge.show(); app.processEvents(); huge.grab().save(file + ".new-narrow.png");
+    QWidget third; third.resize(393, 820); third.show();
+    KisTouchNewPictureDialog slim({QSize(2480, 3508), 300, false}, QSize(2360, 1640), 1024LL * 1024 * 1024, &third); slim.show(); app.processEvents(); slim.grab().save(file + ".new-slim.png");
     return saved && box.grab().save(file + ".dialog.png") ? 0 : 1;
 }
