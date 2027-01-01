@@ -73211,9 +73211,6 @@ msgstr "Показать элементы управления рисовани�
 #~ msgid "Revert unsaved changes made to document"
 #~ msgstr "Отбросить несохранённые изменения в документе"
 
-#~ msgid "Close document"
-#~ msgstr "Закрыть документ"
-
 #~ msgid "&Print..."
 #~ msgstr "&Печать..."
 
@@ -73731,9 +73728,6 @@ msgstr "Показать элементы управления рисовани�
 
 #~ msgid "Drag an image into the window to open"
 #~ msgstr "Перетащите изображение в окно для открытия"
-
-#~ msgid "New File"
-#~ msgstr "Создать файл"
 
 #~ msgid "Recent Documents"
 #~ msgstr "Последние документы"
