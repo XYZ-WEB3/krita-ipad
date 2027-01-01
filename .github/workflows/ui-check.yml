@@ -1,0 +1,120 @@
+name: Check the touch interface on Linux
+on:
+  push:
+    branches: [ui-check]
+permissions:
+  contents: read
+concurrency:
+  group: ui-check
+  cancel-in-progress: true
+jobs:
+  quick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Restore the development shell
+        id: shell
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/nix-cache
+          key: ui-shell-${{ hashFiles('flake.lock', 'nix/linux/**', 'nix/*.nix') }}
+      - name: Import the development shell
+        if: steps.shell.outputs.cache-hit == 'true'
+        run: |
+          sed -n 's/^StorePath: //p' /tmp/nix-cache/*.narinfo | nix copy --no-check-sigs --stdin --from file:///tmp/nix-cache 2>&1 | tail -3
+      - name: Development shell
+        run: nix develop .#librepaint-linux --command true
+      - name: Export the development shell
+        if: steps.shell.outputs.cache-hit != 'true'
+        run: |
+          nix path-info --all --json > /tmp/paths.json
+          jq -r '(.info? // .) | to_entries[] | select(.value != null and .value.ultimate == true) | .key | if startswith("/") then . else "/nix/store/" + . end' /tmp/paths.json | grep -Ev '\.drv$|-source$' > /tmp/built.txt
+          wc -l /tmp/built.txt
+          nix copy --to "file:///tmp/nix-cache?compression=zstd" --stdin < /tmp/built.txt 2>&1 | tail -2
+          du -sh /tmp/nix-cache
+      - name: Save the development shell
+        if: steps.shell.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/nix-cache
+          key: ui-shell-${{ hashFiles('flake.lock', 'nix/linux/**', 'nix/*.nix') }}
+      - name: Syntax of the plugin
+        if: always()
+        run: |
+          nix develop .#librepaint-linux --command bash -c '
+            cmake --preset tdd-linux -DALLOW_UNSTABLE=QT6 -DBUILD_WITH_QT6=ON -DBUILD_KRITA_QT_DESIGNER_PLUGINS=OFF -DKDE_INSTALL_QMLDIR=lib/qt-6/qml -DKRITA_ENABLE_TOUCH_UI=ON -DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER= > /tmp/configure.log 2>&1 || { tail -60 /tmp/configure.log; exit 1; }
+            python3 .github/ui-check/syntax.py build/tdd-linux /tmp/syntax'
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Restore the development shell
+        id: shell
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/nix-cache
+          key: ui-shell-${{ hashFiles('flake.lock', 'nix/linux/**', 'nix/*.nix') }}
+      - name: Import the development shell
+        if: steps.shell.outputs.cache-hit == 'true'
+        run: |
+          sed -n 's/^StorePath: //p' /tmp/nix-cache/*.narinfo | nix copy --no-check-sigs --stdin --from file:///tmp/nix-cache 2>&1 | tail -3
+      - name: Restore the finished application
+        id: ready
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/app
+          key: &appkey ui-app-${{ hashFiles('flake.lock', 'CMakeLists.txt', 'CMakePresets.json', 'cmake/**', 'krita/**', 'libs/**', 'plugins/**', 'po/**') }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.ready.outputs.cache-hit != 'true'
+        with:
+          path: ~/.ccache
+          key: ccache-ui-${{ github.run_id }}
+          restore-keys: ccache-ui-
+      - name: Free space
+        if: steps.ready.outputs.cache-hit != 'true'
+        run: sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet; df -h /
+      - name: Build the application
+        id: build
+        if: steps.ready.outputs.cache-hit != 'true'
+        run: |
+          export CCACHE_DIR=~/.ccache CCACHE_MAXSIZE=3G CCACHE_NOHASHDIR=1
+          nix shell --inputs-from . nixpkgs#ccache --command nix develop .#librepaint-linux --command bash -c '
+            export PATH="$(dirname "$(type -P ccache || echo /nonexistent/x)"):$PATH"
+            cmake --preset tdd-linux -DALLOW_UNSTABLE=QT6 -DBUILD_WITH_QT6=ON -DBUILD_KRITA_QT_DESIGNER_PLUGINS=OFF -DKDE_INSTALL_QMLDIR=lib/qt-6/qml -DKRITA_ENABLE_TOUCH_UI=ON -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG" -DCMAKE_INSTALL_PREFIX=/tmp/app > /tmp/configure.log 2>&1 || { tail -60 /tmp/configure.log; exit 1; }
+            ninja -C build/tdd-linux -k 0 install > /tmp/build.log 2>&1 || { grep -nE "error|FAILED" /tmp/build.log | head -60; exit 1; }'
+      - if: always() && steps.ready.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.ccache
+          key: ccache-ui-${{ github.run_id }}
+      - name: Tests of the touch interface
+        if: steps.ready.outputs.cache-hit != 'true'
+        run: |
+          export QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1
+          export CCACHE_DIR=~/.ccache
+          nix shell --inputs-from . nixpkgs#ccache --command nix develop .#librepaint-linux --command bash -c '
+            cmake --preset tdd-linux -DBUILD_TESTING=ON > /dev/null &&
+            ninja -C build/tdd-linux KisIOSTouchToolOptionsTest KisIOSTouchBrushDynamicsTest KisIOSTouchControlsTest KisIOSPencilActionTest KisTouchDialogStyleTest KisTouchNewPictureDialogTest KisSelectionActionsPanelContractTest kis_document_autosave_recovery_dialog_test KisStorageCleanupTest kis_document_files_test KisMemoryWindowContractTest > /tmp/t.log 2>&1 || { tail -40 /tmp/t.log; exit 1; }
+            ctest --test-dir build/tdd-linux -R "KisIOS|KisTouchDialog|KisTouchNewPicture|KisSelectionActionsPanelContract|autosave_recovery_dialog|KisStorageCleanup|document_files_test|KisMemoryWindowContract" --output-on-failure --no-tests=error'
+      # Only a tested build is kept, so a later run may skip the tests.
+      - name: Keep the finished application
+        if: steps.ready.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/app
+          key: *appkey
+      - name: Run the application
+        if: ${{ !cancelled() && (steps.ready.outputs.cache-hit == 'true' || steps.build.outcome == 'success') }}
+        run: |
+          sudo apt-get update > /dev/null; sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 openbox picom xdotool imagemagick fonts-inter > /dev/null
+          sudo locale-gen ru_RU.UTF-8 > /dev/null
+          bash .github/ui-check/run.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: application, path: /tmp/shots }
