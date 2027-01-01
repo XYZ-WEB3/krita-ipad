@@ -933,6 +933,81 @@ void WideButton::paintEvent(QPaintEvent *)
                      painter.fontMetrics().elidedText(text(), Qt::ElideRight, width() - 20));
 }
 
+ChoiceRow::ChoiceRow(const QString &name, const QStringList &options, QWidget *parent)
+    : QAbstractButton(parent)
+    , m_options(options)
+{
+    setText(name);
+    setAccessibleName(name);
+    setAccessibleDescription(options.value(0));
+    setFocusPolicy(Qt::TabFocus);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    connect(this, &QAbstractButton::clicked, this, &ChoiceRow::showOptions);
+}
+
+int ChoiceRow::currentIndex() const
+{
+    return m_current;
+}
+
+void ChoiceRow::setCurrentIndex(int index)
+{
+    m_current = qBound(0, index, qMax(0, int(m_options.size()) - 1));
+    setAccessibleDescription(m_options.value(m_current));
+    update();
+}
+
+QSize ChoiceRow::sizeHint() const
+{
+    return QSize(240, RowHeight + 14);
+}
+
+QSize ChoiceRow::minimumSizeHint() const
+{
+    return QSize(120, RowHeight + 14);
+}
+
+void ChoiceRow::showOptions()
+{
+    auto *menu = new QMenu(this);
+    menu->setAttribute(Qt::WA_DeleteOnClose);
+    prepareMenu(menu);
+    for (int i = 0; i < m_options.size(); ++i) {
+        QAction *option = menu->addAction(m_options.at(i));
+        option->setCheckable(true);
+        option->setChecked(i == m_current);
+        connect(option, &QAction::triggered, this, [this, i] {
+            if (m_current != i) {
+                setCurrentIndex(i);
+                Q_EMIT activated(i);
+            }
+        });
+    }
+    menu->popup(mapToGlobal(QPoint(0, height() + 4)));
+}
+
+void ChoiceRow::paintEvent(QPaintEvent *)
+{
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(isDown() ? Colors::strongFill() : Colors::group());
+    painter.drawRoundedRect(rect(), 14, 14);
+
+    constexpr int Extent = 20;
+    const QRectF area = QRectF(rect()).adjusted(12, 0, -12 - Extent - 4, 0);
+    painter.drawPixmap(QPointF(area.right() + 4, (height() - Extent) / 2.0),
+                       glyphPixmap(Glyph::Expand, Colors::secondaryText(), Extent, devicePixelRatioF()));
+    painter.setPen(Colors::secondaryText());
+    painter.setFont(KisIOSTouch::font(this, 13));
+    painter.drawText(area.adjusted(0, 8, 0, -height() / 2.0), Qt::AlignVCenter | Qt::AlignLeft, text());
+    painter.setPen(Colors::text());
+    painter.setFont(KisIOSTouch::font(this, 15, QFont::DemiBold));
+    painter.drawText(area.adjusted(0, height() / 2.0 - 2, 0, -7),
+                     Qt::AlignVCenter | Qt::AlignLeft,
+                     painter.fontMetrics().elidedText(m_options.value(m_current), Qt::ElideRight, int(area.width())));
+}
+
 Panel::Panel(const QString &title, const QString &pinName, const QString &closeName, QWidget *parent)
     : Surface(Colors::panel(), PanelRadius, parent)
     , m_header(new QHBoxLayout)

@@ -62,6 +62,7 @@
 #include <QHash>
 #include <QIcon>
 #include <QListView>
+#include <QLabel>
 #include <QMargins>
 #include <QMenu>
 #include <QMenuBar>
@@ -115,6 +116,9 @@ const QString StartupHideControls = QStringLiteral("hide-controls");
 const QString BrushToolId = QStringLiteral("KritaShape/KisToolBrush");
 const QString SamplerToolId = QStringLiteral("KritaSelected/KisToolColorSampler");
 const QString FavoriteBrushesUrl = QStringLiteral("★ My Favorites");
+/// The Apple Pencil handler of the application reads these entries.
+const QString PencilSqueezeKey = QStringLiteral("iostouchui/pencilSqueeze");
+const QString PencilDoubleTapKey = QStringLiteral("iostouchui/pencilDoubleTap");
 /// The Apple Pencil handler of the application reads and sets these properties.
 const char QuickMenuShownProperty[] = "touchInterfaceShown";
 const char QuickMenuPositionProperty[] = "globalPosition";
@@ -328,6 +332,7 @@ public:
         delete brushPanel.data();
         delete layerPanel.data();
         delete toolPanel.data();
+        delete pencilPanel.data();
         delete commandPanel.data();
         delete valueBubble.data();
         delete sideBar.data();
@@ -881,6 +886,11 @@ private:
             if (quickMenuAction) {
                 interfaceMenu->addAction(quickMenuAction);
             }
+            QAction *pencilAction = interfaceMenu->addAction(i18n("Apple Pencil Gestures"));
+            connect(pencilAction, &QAction::triggered, this, [this] {
+                ensurePencilPanel();
+                togglePanel(pencilPanel);
+            });
         }
 
         // The menus change with the document, so the list is read every time.
@@ -889,6 +899,43 @@ private:
             menus += krita->menuBar()->actions();
         }
         commandList->setMenus(menus);
+    }
+
+    /// What a squeeze and a double tap of the Apple Pencil do.
+    void ensurePencilPanel()
+    {
+        if (pencilPanel) {
+            return;
+        }
+
+        pencilPanel = createPanel(QStringLiteral("Apple Pencil"), nullptr);
+        const QStringList names {i18nc("Action of a pen gesture", "As set in iPadOS"),
+                                 i18nc("Action of a pen gesture", "Quick menu with brushes and colors"),
+                                 i18nc("Action of a pen gesture", "Eraser on and off"),
+                                 i18nc("Action of a pen gesture", "Previous brush"),
+                                 i18nc("Action of a pen gesture", "Undo"),
+                                 i18nc("Action of a pen gesture", "Eyedropper on and off"),
+                                 i18nc("Action of a pen gesture", "Nothing")};
+        const QStringList ids {QStringLiteral("system"),
+                               QStringLiteral("quick-menu"),
+                               QStringLiteral("eraser"),
+                               QStringLiteral("previous-brush"),
+                               QStringLiteral("undo"),
+                               QStringLiteral("eyedropper"),
+                               QStringLiteral("nothing")};
+        const auto addGesture = [&](const QString &name, const QString &key) {
+            auto *row = new ChoiceRow(name, names, pencilPanel);
+            row->setCurrentIndex(int(ids.indexOf(KisConfig(true).readEntry<QString>(key, ids.constFirst()))));
+            connect(row, &ChoiceRow::activated, this, [key, ids](int index) {
+                KisConfig(false).writeEntry<QString>(key, ids.value(index));
+            });
+            pencilPanel->contentLayout()->addWidget(row);
+        };
+        addGesture(i18nc("Pen gesture", "Squeeze (Pencil Pro)"), PencilSqueezeKey);
+        addGesture(i18nc("Pen gesture", "Double tap"), PencilDoubleTapKey);
+        pencilPanel->contentLayout()->addWidget(
+            createCaption(i18n("The brush panel has the settings of pressure, tilt and barrel roll."), pencilPanel));
+        pencilPanel->contentLayout()->addStretch(1);
     }
 
     void ensureToolPanel()
@@ -1214,6 +1261,7 @@ private:
                                static_cast<QWidget *>(layerPanel.data()),
                                static_cast<QWidget *>(toolPanel.data()),
                                static_cast<QWidget *>(commandPanel.data()),
+                               static_cast<QWidget *>(pencilPanel.data()),
                                static_cast<QWidget *>(colorPanel.data()),
                                static_cast<QWidget *>(selectorPanel.data()),
                                static_cast<QWidget *>(quickMenu.data())}) {
@@ -1816,6 +1864,7 @@ private:
         place(brushPanel, PanelWidth, 720, drawSide);
         place(layerPanel, PanelWidth, 600, drawSide);
         place(commandPanel, PanelWidth, 720, documentSide);
+        place(pencilPanel, PanelWidth, 260, documentSide);
         place(toolPanel, ToolPanelWidth, 560, toolBarGeometry.center().x() - ToolPanelWidth / 2);
         place(colorPanel, PanelWidth, 640, drawSide);
         if (selectorPanel) {
@@ -1885,6 +1934,7 @@ private:
     QPointer<Panel> layerPanel;
     QPointer<Panel> toolPanel;
     QPointer<Panel> commandPanel;
+    QPointer<Panel> pencilPanel;
     QPointer<Panel> colorPanel;
     QPointer<KisDlgInternalColorSelector> selectorPanel;
     QPointer<KisIOSTouchColorState> colorState;

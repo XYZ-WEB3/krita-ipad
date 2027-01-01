@@ -11,6 +11,9 @@
  * the test of this contract runs on every platform.
  */
 
+#include <optional>
+#include <string_view>
+
 /// The values of UIPencilPreferredAction, which the user picks in Settings.
 enum class KisIOSPencilPreference {
     Ignore,
@@ -31,12 +34,19 @@ enum class KisIOSPencilPhase {
     Cancelled
 };
 
+enum class KisIOSPencilGesture {
+    DoubleTap,
+    Squeeze
+};
+
 enum class KisIOSPencilAction {
     None,
     SwitchEraser,
     SwitchPrevious,
     TogglePopupPalette,
-    ToggleBrushEditor
+    ToggleBrushEditor,
+    Undo,
+    ToggleEyedropper
 };
 
 inline KisIOSPencilAction kisIOSPencilTapAction(KisIOSPencilPreference preference)
@@ -60,11 +70,41 @@ inline KisIOSPencilAction kisIOSPencilTapAction(KisIOSPencilPreference preferenc
     return KisIOSPencilAction::None;
 }
 
+/// The action that the user picked in the application. It is empty for a gesture
+/// that follows the settings of iPadOS. The touch interface writes these names.
+inline std::optional<KisIOSPencilAction> kisIOSPencilChosenAction(std::string_view name)
+{
+    if (name == "nothing") {
+        return KisIOSPencilAction::None;
+    }
+    if (name == "quick-menu") {
+        return KisIOSPencilAction::TogglePopupPalette;
+    }
+    if (name == "eraser") {
+        return KisIOSPencilAction::SwitchEraser;
+    }
+    if (name == "previous-brush") {
+        return KisIOSPencilAction::SwitchPrevious;
+    }
+    if (name == "undo") {
+        return KisIOSPencilAction::Undo;
+    }
+    if (name == "eyedropper") {
+        return KisIOSPencilAction::ToggleEyedropper;
+    }
+    return std::nullopt;
+}
+
 /// A squeeze reports several phases and acts once, when it ends.
+inline bool kisIOSPencilSqueezeActs(KisIOSPencilPhase phase)
+{
+    return phase == KisIOSPencilPhase::Ended;
+}
+
 inline KisIOSPencilAction kisIOSPencilSqueezeAction(KisIOSPencilPreference preference,
                                                     KisIOSPencilPhase phase)
 {
-    return phase == KisIOSPencilPhase::Ended ? kisIOSPencilTapAction(preference)
+    return kisIOSPencilSqueezeActs(phase) ? kisIOSPencilTapAction(preference)
                                              : KisIOSPencilAction::None;
 }
 

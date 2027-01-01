@@ -415,8 +415,19 @@ void toggleKisIOSPopupPalette(KisMainWindow *mainWindow, std::optional<QPointF> 
     palette->popup(position);
 }
 
-void handleKisIOSPencilAction(KisIOSPencilAction pencilAction, std::optional<QPointF> globalPosition)
+void handleKisIOSPencilAction(KisIOSPencilGesture gesture,
+                              KisIOSPencilAction pencilAction,
+                              std::optional<QPointF> globalPosition)
 {
+    const QString choice = KisConfig(true).readEntry<QString>(gesture == KisIOSPencilGesture::Squeeze
+                                                                  ? QStringLiteral("iostouchui/pencilSqueeze")
+                                                                  : QStringLiteral("iostouchui/pencilDoubleTap"),
+                                                              QString());
+    pencilAction = kisIOSPencilChosenAction(choice.toStdString()).value_or(pencilAction);
+    if (pencilAction == KisIOSPencilAction::None) {
+        return;
+    }
+
     KisMainWindow *mainWindow = KisPart::instance()->currentMainwindow();
     if (!mainWindow) {
         return;
@@ -450,6 +461,16 @@ void handleKisIOSPencilAction(KisIOSPencilAction pencilAction, std::optional<QPo
     case KisIOSPencilAction::ToggleBrushEditor:
         actionName = QStringLiteral("show_brush_editor");
         break;
+    case KisIOSPencilAction::Undo:
+        actionName = QStringLiteral("edit_undo");
+        break;
+    case KisIOSPencilAction::ToggleEyedropper: {
+        const QString eyedropper = QStringLiteral("KritaSelected/KisToolColorSampler");
+        toolManager->switchToolRequested(toolManager->activeToolId() == eyedropper
+                                             ? QStringLiteral("KritaShape/KisToolBrush")
+                                             : eyedropper);
+        return;
+    }
     case KisIOSPencilAction::SwitchPrevious:
         actionName = QStringLiteral("previous_preset");
         break;

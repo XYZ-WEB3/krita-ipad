@@ -72707,6 +72707,59 @@ msgctxt "Blending mode and opacity of a layer"
 msgid "%1, %2%"
 msgstr "%1, %2%"
 
+#: plugins/extensions/iostouchui
+msgid "Apple Pencil Gestures"
+msgstr "Жесты Apple Pencil"
+
+#: plugins/extensions/iostouchui
+msgid "The brush panel has the settings of pressure, tilt and barrel roll."
+msgstr "Нажим, наклон и вращение настраиваются в панели кистей."
+
+#: plugins/extensions/iostouchui
+msgctxt "Action of a pen gesture"
+msgid "As set in iPadOS"
+msgstr "Как в настройках iPadOS"
+
+#: plugins/extensions/iostouchui
+msgctxt "Action of a pen gesture"
+msgid "Quick menu with brushes and colors"
+msgstr "Быстрое меню с кистями и цветами"
+
+#: plugins/extensions/iostouchui
+msgctxt "Action of a pen gesture"
+msgid "Eraser on and off"
+msgstr "Включить или выключить ластик"
+
+#: plugins/extensions/iostouchui
+msgctxt "Action of a pen gesture"
+msgid "Previous brush"
+msgstr "Предыдущая кисть"
+
+#: plugins/extensions/iostouchui
+msgctxt "Action of a pen gesture"
+msgid "Undo"
+msgstr "Отменить"
+
+#: plugins/extensions/iostouchui
+msgctxt "Action of a pen gesture"
+msgid "Eyedropper on and off"
+msgstr "Включить или выключить пипетку"
+
+#: plugins/extensions/iostouchui
+msgctxt "Action of a pen gesture"
+msgid "Nothing"
+msgstr "Ничего"
+
+#: plugins/extensions/iostouchui
+msgctxt "Pen gesture"
+msgid "Squeeze (Pencil Pro)"
+msgstr "Сжатие (Pencil Pro)"
+
+#: plugins/extensions/iostouchui
+msgctxt "Pen gesture"
+msgid "Double tap"
+msgstr "Двойное касание"
+
 #: plugins/extensions/iostouchui/iostouchui.cpp:490
 msgid "All Commands"
 msgstr "Все команды"

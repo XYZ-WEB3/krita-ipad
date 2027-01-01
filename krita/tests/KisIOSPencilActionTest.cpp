@@ -15,6 +15,7 @@ private Q_SLOTS:
     void followsThePreference_data();
     void followsThePreference();
     void squeezeActsOnce();
+    void choiceReplacesThePreference();
 };
 
 void KisIOSPencilActionTest::followsThePreference_data()
@@ -53,6 +54,24 @@ void KisIOSPencilActionTest::squeezeActsOnce()
         QCOMPARE(int(kisIOSPencilSqueezeAction(KisIOSPencilPreference::SwitchEraser, phase)),
                  int(KisIOSPencilAction::None));
     }
+}
+
+void KisIOSPencilActionTest::choiceReplacesThePreference()
+{
+    // A gesture without a choice follows the settings of iPadOS.
+    QVERIFY(!kisIOSPencilChosenAction(""));
+    QVERIFY(!kisIOSPencilChosenAction("system"));
+
+    const auto chosen = [](const char *name) {
+        const std::optional<KisIOSPencilAction> action = kisIOSPencilChosenAction(name);
+        return action ? int(*action) : -1;
+    };
+    QCOMPARE(chosen("nothing"), int(KisIOSPencilAction::None));
+    QCOMPARE(chosen("quick-menu"), int(KisIOSPencilAction::TogglePopupPalette));
+    QCOMPARE(chosen("eraser"), int(KisIOSPencilAction::SwitchEraser));
+    QCOMPARE(chosen("previous-brush"), int(KisIOSPencilAction::SwitchPrevious));
+    QCOMPARE(chosen("undo"), int(KisIOSPencilAction::Undo));
+    QCOMPARE(chosen("eyedropper"), int(KisIOSPencilAction::ToggleEyedropper));
 }
 
 QTEST_GUILESS_MAIN(KisIOSPencilActionTest)

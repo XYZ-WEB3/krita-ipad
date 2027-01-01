@@ -14,7 +14,9 @@
 
 /// \p globalPosition is the point below the hovering pen, in the global
 /// coordinates of Qt. It is empty when the pen is too far from the screen.
-using KisIOSPencilActionHandler = void (*)(KisIOSPencilAction action,
+/// \p action follows the settings of iPadOS and can be None.
+using KisIOSPencilActionHandler = void (*)(KisIOSPencilGesture gesture,
+                                           KisIOSPencilAction action,
                                            std::optional<QPointF> globalPosition);
 
 void installKisIOSPencilInteraction(void *nativeView, KisIOSPencilActionHandler handler);

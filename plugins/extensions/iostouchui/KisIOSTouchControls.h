@@ -317,6 +317,33 @@ protected:
     void paintEvent(QPaintEvent *event) override;
 };
 
+/// A row with a name and the chosen option. A tap opens a menu of the options.
+class ChoiceRow final : public QAbstractButton
+{
+    Q_OBJECT
+public:
+    ChoiceRow(const QString &name, const QStringList &options, QWidget *parent = nullptr);
+
+    int currentIndex() const;
+    /// Changes the option without emitting a signal.
+    void setCurrentIndex(int index);
+
+    QSize sizeHint() const override;
+    QSize minimumSizeHint() const override;
+
+Q_SIGNALS:
+    void activated(int index);
+
+protected:
+    void paintEvent(QPaintEvent *event) override;
+
+private:
+    void showOptions();
+
+    QStringList m_options;
+    int m_current {0};
+};
+
 /// A floating panel with a title. A pinned panel stays open while drawing.
 class Panel final : public Surface
 {

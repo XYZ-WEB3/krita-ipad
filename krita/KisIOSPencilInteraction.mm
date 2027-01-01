@@ -13,14 +13,13 @@
 
 static KisIOSPencilActionHandler s_handler = nullptr;
 
-static void queueAction(KisIOSPencilAction action, std::optional<QPointF> globalPosition)
+static void queueAction(KisIOSPencilGesture gesture,
+                        KisIOSPencilAction action,
+                        std::optional<QPointF> globalPosition)
 {
-    if (action == KisIOSPencilAction::None) {
-        return;
-    }
-    QMetaObject::invokeMethod(QCoreApplication::instance(), [action, globalPosition]() {
+    QMetaObject::invokeMethod(QCoreApplication::instance(), [gesture, action, globalPosition]() {
         if (s_handler) {
-            s_handler(action, globalPosition);
+            s_handler(gesture, action, globalPosition);
         }
     }, Qt::QueuedConnection);
 }
@@ -87,7 +86,8 @@ static std::optional<QPointF> globalPosition(UIPencilHoverPose *pose)
 - (void)pencilInteractionDidTap:(UIPencilInteraction *)interaction
 {
     Q_UNUSED(interaction);
-    queueAction(kisIOSPencilTapAction(pencilPreference(UIPencilInteraction.preferredTapAction)),
+    queueAction(KisIOSPencilGesture::DoubleTap,
+                kisIOSPencilTapAction(pencilPreference(UIPencilInteraction.preferredTapAction)),
                 std::nullopt);
 }
 #pragma clang diagnostic pop
@@ -96,7 +96,8 @@ static std::optional<QPointF> globalPosition(UIPencilHoverPose *pose)
              didReceiveTap:(UIPencilInteractionTap *)tap API_AVAILABLE(ios(17.5))
 {
     Q_UNUSED(interaction);
-    queueAction(kisIOSPencilTapAction(pencilPreference(UIPencilInteraction.preferredTapAction)),
+    queueAction(KisIOSPencilGesture::DoubleTap,
+                kisIOSPencilTapAction(pencilPreference(UIPencilInteraction.preferredTapAction)),
                 globalPosition(tap.hoverPose));
 }
 
@@ -104,8 +105,12 @@ static std::optional<QPointF> globalPosition(UIPencilHoverPose *pose)
          didReceiveSqueeze:(UIPencilInteractionSqueeze *)squeeze API_AVAILABLE(ios(17.5))
 {
     Q_UNUSED(interaction);
-    queueAction(kisIOSPencilSqueezeAction(pencilPreference(UIPencilInteraction.preferredSqueezeAction),
-                                          pencilPhase(squeeze.phase)),
+    const KisIOSPencilPhase phase = pencilPhase(squeeze.phase);
+    if (!kisIOSPencilSqueezeActs(phase)) {
+        return;
+    }
+    queueAction(KisIOSPencilGesture::Squeeze,
+                kisIOSPencilSqueezeAction(pencilPreference(UIPencilInteraction.preferredSqueezeAction), phase),
                 globalPosition(squeeze.hoverPose));
 }
 

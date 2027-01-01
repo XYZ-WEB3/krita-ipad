@@ -9,6 +9,7 @@
 #include "KisIOSTouchControls.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QImage>
 #include <QLineEdit>
 #include <QListView>
@@ -41,6 +42,7 @@ private Q_SLOTS:
     void blackKeepsTheHue();
     void swatchReportsItsColor();
     void quickMenuReportsTheTouchedItem();
+    void choiceRowReportsOnlyChanges();
 };
 
 namespace
@@ -412,6 +414,27 @@ void KisIOSTouchControlsTest::quickMenuReportsTheTouchedItem()
         QTest::mouseClick(&menu, Qt::LeftButton, {}, point);
         QCOMPARE(activated.count(), i + 1);
         QCOMPARE(activated.constLast().constFirst().toInt(), i);
+    }
+}
+
+void KisIOSTouchControlsTest::choiceRowReportsOnlyChanges()
+{
+    ChoiceRow row(QStringLiteral("Squeeze"), {QStringLiteral("Undo"), QStringLiteral("Eraser")});
+    row.resize(300, row.sizeHint().height());
+    row.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&row));
+    QSignalSpy activated(&row, &ChoiceRow::activated);
+
+    for (const int option : {0, 1}) {
+        QTest::mouseClick(&row, Qt::LeftButton);
+        auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+        QVERIFY(menu);
+        QCOMPARE(menu->actions().size(), 2);
+        QVERIFY(menu->actions().at(0)->isChecked());
+        menu->actions().at(option)->trigger();
+        menu->close();
+        QCOMPARE(row.currentIndex(), option);
+        QCOMPARE(activated.count(), option);
     }
 }
 
