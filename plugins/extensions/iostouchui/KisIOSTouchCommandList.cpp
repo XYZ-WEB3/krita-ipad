@@ -25,6 +25,10 @@ namespace
 {
 constexpr int CommandIndexRole = Qt::UserRole + 1;
 constexpr int PathRole = Qt::UserRole + 2;
+/// The name of a menu that the row opens.
+constexpr int MenuRole = Qt::UserRole + 3;
+/// The row returns to the previous menu.
+constexpr int BackRole = Qt::UserRole + 4;
 constexpr int HeaderHeight = 36;
 constexpr int MaximumDepth = 6;
 
@@ -51,7 +55,7 @@ public:
 
     QSize sizeHint(const QStyleOptionViewItem &, const QModelIndex &index) const override
     {
-        return QSize(120, isCommand(index) ? KisIOSTouch::RowHeight + 2 : HeaderHeight);
+        return QSize(120, isRow(index) || index.data(BackRole).toBool() ? KisIOSTouch::RowHeight + 2 : HeaderHeight);
     }
 
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
@@ -62,7 +66,18 @@ public:
         const QString text = index.data(Qt::DisplayRole).toString();
         const QRectF rect(option.rect);
 
-        if (!isCommand(index)) {
+        if (index.data(BackRole).toBool()) {
+            constexpr int Extent = 22;
+            painter->drawPixmap(QPointF(rect.left(), rect.center().y() - Extent / 2.0),
+                                glyphPixmap(Glyph::Back, Colors::tint(), Extent, painter->device()->devicePixelRatioF()));
+            painter->setPen(Colors::tint());
+            painter->setFont(KisIOSTouch::font(option.widget, 16, QFont::DemiBold));
+            painter->drawText(rect.adjusted(Extent + 4, 0, -4, 0), Qt::AlignVCenter | Qt::AlignLeft, text);
+            painter->restore();
+            return;
+        }
+
+        if (!isRow(index)) {
             painter->setPen(Colors::secondaryText());
             painter->setFont(KisIOSTouch::font(option.widget, 13));
             painter->drawText(rect.adjusted(4, 0, -4, -6), Qt::AlignBottom | Qt::AlignLeft, text);
@@ -71,8 +86,8 @@ public:
         }
 
         // Neighbouring commands share one rounded background.
-        const bool first = !isCommand(index.sibling(index.row() - 1, 0));
-        const bool last = !isCommand(index.sibling(index.row() + 1, 0));
+        const bool first = !isRow(index.sibling(index.row() - 1, 0));
+        const bool last = !isRow(index.sibling(index.row() + 1, 0));
         QRectF background = rect;
         background.adjust(0, first ? 0 : -14, 0, last ? 0 : 14);
         painter->setClipRect(rect);
@@ -87,6 +102,15 @@ public:
         QColor color = Colors::text();
         color.setAlphaF(enabled ? 1.0 : 0.35);
         QRectF area = rect.adjusted(12, 0, -12, 0);
+        if (index.data(MenuRole).isValid()) {
+            constexpr int Extent = 18;
+            painter->drawPixmap(QPointF(area.right() - Extent + 4, area.center().y() - Extent / 2.0),
+                                glyphPixmap(Glyph::Forward,
+                                            Colors::secondaryText(),
+                                            Extent,
+                                            painter->device()->devicePixelRatioF()));
+            area.adjust(0, 0, -Extent, 0);
+        }
         if (index.data(Qt::CheckStateRole).toInt() == Qt::Checked) {
             QPainterPath mark;
             const QPointF right(area.right() - 2, area.center().y());
@@ -117,9 +141,9 @@ public:
     }
 
 private:
-    static bool isCommand(const QModelIndex &index)
+    static bool isRow(const QModelIndex &index)
     {
-        return index.isValid() && index.data(CommandIndexRole).isValid();
+        return index.isValid() && (index.data(CommandIndexRole).isValid() || index.data(MenuRole).isValid());
     }
 };
 }
@@ -166,9 +190,10 @@ QListView *KisIOSTouchCommandList::view() const
 void KisIOSTouchCommandList::setMenus(const QList<QAction *> &menus)
 {
     m_commands.clear();
+    m_location.clear();
     for (QAction *menu : menus) {
         if (menu && menu->menu() && menu->isVisible()) {
-            collect(menu, plainText(menu->text()), QString(), 0);
+            collect(menu, {plainText(menu->text())});
         }
     }
     {
@@ -179,10 +204,10 @@ void KisIOSTouchCommandList::setMenus(const QList<QAction *> &menus)
     m_view->scrollToTop();
 }
 
-void KisIOSTouchCommandList::collect(QAction *menuAction, const QString &section, const QString &path, int depth)
+void KisIOSTouchCommandList::collect(QAction *menuAction, const QStringList &menus)
 {
     QMenu *menu = menuAction->menu();
-    if (depth > MaximumDepth) {
+    if (menus.size() > MaximumDepth) {
         return;
     }
     // Some menus are filled only when they open.
@@ -196,45 +221,35 @@ void KisIOSTouchCommandList::collect(QAction *menuAction, const QString &section
         }
         if (action->menu()) {
             if (action->isEnabled()) {
-                collect(action, section, path.isEmpty() ? name : path + QStringLiteral(" › ") + name, depth + 1);
+                collect(action, menus + QStringList {name});
             }
         } else {
-            m_commands.append({action, section, path, name});
+            m_commands.append({action, menus, name});
         }
     }
 }
 
+void KisIOSTouchCommandList::appendCommand(int index, const QString &path)
+{
+    const Command &command = m_commands.at(index);
+    auto *item = new QStandardItem(command.name);
+    item->setData(index, CommandIndexRole);
+    item->setData(path, PathRole);
+    if (command.action->isCheckable()) {
+        item->setData(command.action->isChecked() ? Qt::Checked : Qt::Unchecked, Qt::CheckStateRole);
+    }
+    item->setFlags(command.action->isEnabled() ? Qt::ItemIsEnabled | Qt::ItemIsSelectable : Qt::NoItemFlags);
+    m_model->appendRow(item);
+}
+
 void KisIOSTouchCommandList::rebuild()
 {
-    const QString needle = m_search->text().trimmed();
     m_model->clear();
-
-    QString section;
-    for (int i = 0; i < m_commands.size(); ++i) {
-        const Command &command = m_commands.at(i);
-        if (!command.action) {
-            continue;
-        }
-        if (!needle.isEmpty() && !command.name.contains(needle, Qt::CaseInsensitive)
-            && !command.path.contains(needle, Qt::CaseInsensitive)
-            && !command.section.contains(needle, Qt::CaseInsensitive)) {
-            continue;
-        }
-        if (section != command.section) {
-            section = command.section;
-            auto *header = new QStandardItem(section);
-            header->setFlags(Qt::NoItemFlags);
-            m_model->appendRow(header);
-        }
-
-        auto *item = new QStandardItem(command.name);
-        item->setData(i, CommandIndexRole);
-        item->setData(command.path, PathRole);
-        if (command.action->isCheckable()) {
-            item->setData(command.action->isChecked() ? Qt::Checked : Qt::Unchecked, Qt::CheckStateRole);
-        }
-        item->setFlags(command.action->isEnabled() ? Qt::ItemIsEnabled | Qt::ItemIsSelectable : Qt::NoItemFlags);
-        m_model->appendRow(item);
+    const QString needle = m_search->text().trimmed();
+    if (needle.isEmpty()) {
+        showMenu();
+    } else {
+        showFoundCommands(needle);
     }
 
     if (m_model->rowCount() == 0) {
@@ -244,10 +259,82 @@ void KisIOSTouchCommandList::rebuild()
     }
 }
 
+void KisIOSTouchCommandList::showMenu()
+{
+    const qsizetype depth = m_location.size();
+    if (depth > 0) {
+        auto *back = new QStandardItem(m_location.constLast());
+        back->setData(true, BackRole);
+        back->setFlags(Qt::ItemIsEnabled);
+        m_model->appendRow(back);
+    }
+
+    QStringList shownMenus;
+    for (int i = 0; i < m_commands.size(); ++i) {
+        const Command &command = m_commands.at(i);
+        if (!command.action || command.menus.mid(0, depth) != m_location) {
+            continue;
+        }
+        if (command.menus.size() == depth) {
+            appendCommand(i, QString());
+            continue;
+        }
+        // The command belongs to a menu inside of this one.
+        const QString name = command.menus.at(depth);
+        if (!shownMenus.contains(name)) {
+            shownMenus.append(name);
+            auto *item = new QStandardItem(name);
+            item->setData(name, MenuRole);
+            item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+            m_model->appendRow(item);
+        }
+    }
+}
+
+void KisIOSTouchCommandList::showFoundCommands(const QString &needle)
+{
+    QString section;
+    for (int i = 0; i < m_commands.size(); ++i) {
+        const Command &command = m_commands.at(i);
+        const QString path = command.menus.mid(1).join(QStringLiteral(" › "));
+        if (!command.action
+            || (!command.name.contains(needle, Qt::CaseInsensitive) && !path.contains(needle, Qt::CaseInsensitive)
+                && !command.menus.constFirst().contains(needle, Qt::CaseInsensitive))) {
+            continue;
+        }
+        if (section != command.menus.constFirst()) {
+            section = command.menus.constFirst();
+            auto *header = new QStandardItem(section);
+            header->setFlags(Qt::NoItemFlags);
+            m_model->appendRow(header);
+        }
+        appendCommand(i, path);
+    }
+}
+
+void KisIOSTouchCommandList::openMenu(const QStringList &location)
+{
+    m_location = location;
+    rebuild();
+    m_view->scrollToTop();
+}
+
 void KisIOSTouchCommandList::activate(const QModelIndex &index)
 {
+    if (!(index.flags() & Qt::ItemIsEnabled)) {
+        return;
+    }
+    if (index.data(BackRole).toBool()) {
+        openMenu(m_location.mid(0, m_location.size() - 1));
+        return;
+    }
+    const QVariant menu = index.data(MenuRole);
+    if (menu.isValid()) {
+        openMenu(m_location + QStringList {menu.toString()});
+        return;
+    }
     const QVariant row = index.data(CommandIndexRole);
-    if (!row.isValid() || !(index.flags() & Qt::ItemIsEnabled)) {
+    if (!row.isValid()) {
         return;
     }
 

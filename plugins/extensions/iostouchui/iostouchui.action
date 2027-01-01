@@ -14,5 +14,17 @@
       <isCheckable>true</isCheckable>
       <statusTip></statusTip>
     </Action>
+    <Action name="show_ios_quick_menu">
+      <icon></icon>
+      <text>Quick Menu</text>
+      <whatsThis>Show favorite brushes and colors around the tip of the pen</whatsThis>
+      <toolTip>Show favorite brushes and colors around the tip of the pen</toolTip>
+      <iconText>Quick Menu</iconText>
+      <activationFlags>1</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut></shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip></statusTip>
+    </Action>
   </Actions>
 </ActionCollection>

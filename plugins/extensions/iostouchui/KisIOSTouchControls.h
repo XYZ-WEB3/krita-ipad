@@ -22,6 +22,7 @@
 class QBoxLayout;
 class QHBoxLayout;
 class QLabel;
+class QMenu;
 class QVBoxLayout;
 
 /**
@@ -78,6 +79,15 @@ enum class Glyph {
     StarFilled,
     Size,
     Opacity,
+    Forward,
+    Add,
+    Visible,
+    Hidden,
+    Duplicate,
+    MergeDown,
+    MoveUp,
+    MoveDown,
+    Delete,
     Expand,
 };
 
@@ -168,6 +178,8 @@ public:
     void setPosition(qreal position);
     void setGlyph(Glyph glyph);
     void setValueText(const QString &text);
+    /// Shows a short name and the value below a vertical track.
+    void setCaption(const QString &caption);
     bool isDragging() const;
 
     QSize sizeHint() const override;
@@ -189,12 +201,14 @@ protected:
     void hideEvent(QHideEvent *event) override;
 
 private:
+    QRectF trackRect() const;
     void changePosition(qreal position);
     void finishDrag();
 
     Qt::Orientation m_orientation;
     Glyph m_glyph {Glyph::None};
     QString m_valueText;
+    QString m_caption;
     qreal m_position {0.0};
     qreal m_pressPosition {0.0};
     QPointF m_pressPoint;
@@ -311,6 +325,8 @@ public:
     Panel(const QString &title, const QString &pinName, const QString &closeName, QWidget *parent = nullptr);
 
     QVBoxLayout *contentLayout() const;
+    /// Adds a button to the title, before the pin.
+    void addHeaderButton(IconButton *button);
     bool isPinned() const;
     void setPinned(bool pinned);
 
@@ -319,6 +335,7 @@ Q_SIGNALS:
     void pinnedChanged(bool pinned);
 
 private:
+    QHBoxLayout *m_header;
     QVBoxLayout *m_contentLayout;
     IconButton *m_pinButton;
 };
@@ -346,6 +363,9 @@ QLabel *createCaption(const QString &text, QWidget *parent);
 
 /// Makes a scroll area transparent and hides its scroll bars.
 void prepareScrollArea(QAbstractScrollArea *area);
+
+/// Gives a menu the rounded look and the row height of the panels.
+void prepareMenu(QMenu *menu);
 }
 
 #endif // KIS_IOS_TOUCH_CONTROLS_H

@@ -11,6 +11,7 @@
 #include <QFontMetricsF>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -27,6 +28,9 @@ namespace
 {
 constexpr int GlyphExtent = 24;
 constexpr int SliderThickness = 42;
+constexpr int VerticalTrackWidth = 40;
+constexpr int VerticalSliderWidth = 54;
+constexpr int CaptionHeight = 32;
 constexpr int SwitchWidth = 51;
 constexpr int SwitchHeight = 31;
 /// The finger moves at least this far before a slider follows it, so that a
@@ -87,6 +91,25 @@ const char *glyphPath(Glyph glyph)
         return "M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z";
     case Glyph::Opacity:
         return "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18";
+    case Glyph::Forward:
+        return "M9.5 6l6 6-6 6";
+    case Glyph::Add:
+        return "M12 5v14M5 12h14";
+    case Glyph::Visible:
+        return "M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z";
+    case Glyph::Hidden:
+        return "M4 4l16 16M9.5 5.9A9 9 0 0 1 12 5.500c6 0 9.5 6.500 9.5 6.500a17 17 0 0 1-3 3.700"
+               "M6 7.700A17 17 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 4-.900";
+    case Glyph::Duplicate:
+        return "M9 9h11v11H9zM5 15H4V4h11v1";
+    case Glyph::MergeDown:
+        return "M12 3v10M8 9.500l4 4 4-4M4 16v4h16v-4";
+    case Glyph::MoveUp:
+        return "M12 20V5M6 11l6-6 6 6";
+    case Glyph::MoveDown:
+        return "M12 4v15M6 13l6 6 6-6";
+    case Glyph::Delete:
+        return "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5";
     case Glyph::Expand:
         return "M6 9.5l6 6 6-6";
     }
@@ -432,6 +455,23 @@ void TrackSlider::setValueText(const QString &text)
     }
 }
 
+void TrackSlider::setCaption(const QString &caption)
+{
+    m_caption = caption;
+    updateGeometry();
+    update();
+}
+
+QRectF TrackSlider::trackRect() const
+{
+    QRectF track(rect());
+    if (m_orientation == Qt::Vertical) {
+        const qreal inset = qMax(0.0, (track.width() - VerticalTrackWidth) / 2.0);
+        track.adjust(inset, 0, -inset, m_caption.isEmpty() ? 0 : -CaptionHeight);
+    }
+    return track;
+}
+
 bool TrackSlider::isDragging() const
 {
     return m_dragging;
@@ -439,12 +479,12 @@ bool TrackSlider::isDragging() const
 
 QSize TrackSlider::sizeHint() const
 {
-    return m_orientation == Qt::Vertical ? QSize(TouchTarget, 170) : QSize(240, SliderThickness);
+    return m_orientation == Qt::Vertical ? QSize(m_caption.isEmpty() ? TouchTarget : VerticalSliderWidth, 200) : QSize(240, SliderThickness);
 }
 
 QSize TrackSlider::minimumSizeHint() const
 {
-    return m_orientation == Qt::Vertical ? QSize(TouchTarget, 72) : QSize(120, SliderThickness);
+    return m_orientation == Qt::Vertical ? QSize(m_caption.isEmpty() ? TouchTarget : VerticalSliderWidth, m_caption.isEmpty() ? 72 : 72 + CaptionHeight) : QSize(120, SliderThickness);
 }
 
 void TrackSlider::paintEvent(QPaintEvent *)
@@ -453,8 +493,7 @@ void TrackSlider::paintEvent(QPaintEvent *)
     painter.setRenderHint(QPainter::Antialiasing);
 
     const bool vertical = m_orientation == Qt::Vertical;
-    const qreal inset = vertical ? 2.0 : 0.0;
-    const QRectF track = QRectF(rect()).adjusted(inset, 0, -inset, 0);
+    const QRectF track = trackRect();
     QPainterPath outline;
     outline.addRoundedRect(track, vertical ? 14 : 12, vertical ? 14 : 12);
     painter.fillPath(outline, Colors::fill());
@@ -479,6 +518,17 @@ void TrackSlider::paintEvent(QPaintEvent *)
                                        covered ? Colors::inverseText() : Colors::text(),
                                        Extent,
                                        devicePixelRatioF()));
+        if (!m_caption.isEmpty()) {
+            const QRectF caption(0, track.bottom(), width(), CaptionHeight);
+            painter.setPen(Colors::text());
+            painter.setFont(KisIOSTouch::font(this, 13, QFont::DemiBold));
+            painter.drawText(caption.adjusted(0, 3, 0, -13), Qt::AlignCenter, m_valueText);
+            painter.setPen(Colors::secondaryText());
+            painter.setFont(KisIOSTouch::font(this, 11));
+            painter.drawText(caption.adjusted(0, 17, 0, 0),
+                             Qt::AlignCenter,
+                             painter.fontMetrics().elidedText(m_caption, Qt::ElideRight, width()));
+        }
     } else {
         QColor color = Colors::text();
         if (!isEnabled()) {
@@ -542,7 +592,7 @@ void TrackSlider::mouseMoveEvent(QMouseEvent *event)
     }
 
     const qreal distance = m_orientation == Qt::Vertical ? -offset.y() : offset.x();
-    const qreal length = m_orientation == Qt::Vertical ? height() : width();
+    const qreal length = m_orientation == Qt::Vertical ? trackRect().height() : width();
     if (length > 0) {
         changePosition(m_pressPosition + distance / length);
     }
@@ -885,6 +935,7 @@ void WideButton::paintEvent(QPaintEvent *)
 
 Panel::Panel(const QString &title, const QString &pinName, const QString &closeName, QWidget *parent)
     : Surface(Colors::panel(), PanelRadius, parent)
+    , m_header(new QHBoxLayout)
     , m_contentLayout(new QVBoxLayout)
     , m_pinButton(new IconButton(Glyph::Pin, pinName, this))
 {
@@ -892,23 +943,22 @@ Panel::Panel(const QString &title, const QString &pinName, const QString &closeN
     layout->setContentsMargins(0, 4, 0, 0);
     layout->setSpacing(0);
 
-    auto *header = new QHBoxLayout;
-    header->setContentsMargins(16, 0, 6, 0);
-    header->setSpacing(0);
+    m_header->setContentsMargins(16, 0, 6, 0);
+    m_header->setSpacing(0);
     auto *label = new QLabel(title, this);
     label->setFont(KisIOSTouch::font(this, 17, QFont::Bold));
     label->setStyleSheet(QStringLiteral("color: white; background: transparent;"));
-    header->addWidget(label, 1);
+    m_header->addWidget(label, 1);
 
     m_pinButton->setCheckable(true);
     m_pinButton->setCheckedGlyphColor(Colors::tint());
     connect(m_pinButton, &QAbstractButton::toggled, this, &Panel::pinnedChanged);
-    header->addWidget(m_pinButton);
+    m_header->addWidget(m_pinButton);
 
     auto *closeButton = new IconButton(Glyph::Close, closeName, this);
     connect(closeButton, &QAbstractButton::clicked, this, &Panel::closeRequested);
-    header->addWidget(closeButton);
-    layout->addLayout(header);
+    m_header->addWidget(closeButton);
+    layout->addLayout(m_header);
 
     m_contentLayout->setContentsMargins(12, 0, 12, 12);
     m_contentLayout->setSpacing(8);
@@ -918,6 +968,11 @@ Panel::Panel(const QString &title, const QString &pinName, const QString &closeN
 QVBoxLayout *Panel::contentLayout() const
 {
     return m_contentLayout;
+}
+
+void Panel::addHeaderButton(IconButton *button)
+{
+    m_header->insertWidget(m_header->indexOf(m_pinButton), button);
 }
 
 bool Panel::isPinned() const
@@ -992,5 +1047,25 @@ void prepareScrollArea(QAbstractScrollArea *area)
     area->setAutoFillBackground(false);
     area->viewport()->setAutoFillBackground(false);
     area->setStyleSheet(QStringLiteral("QAbstractScrollArea { background: transparent; border: 0; }"));
+}
+
+void prepareMenu(QMenu *menu)
+{
+    // The corners outside of the rounded border stay transparent.
+    menu->setWindowFlag(Qt::FramelessWindowHint);
+    menu->setWindowFlag(Qt::NoDropShadowWindowHint);
+    menu->setAttribute(Qt::WA_TranslucentBackground);
+    menu->setStyleSheet(QStringLiteral(
+        "QMenu {"
+        "  background-color: rgb(44, 44, 46);"
+        "  color: white;"
+        "  border: 1px solid rgba(255, 255, 255, 26);"
+        "  border-radius: 14px;"
+        "  padding: 6px;"
+        "}"
+        "QMenu::item { padding: 12px 22px; border-radius: 8px; }"
+        "QMenu::item:selected { background-color: rgba(120, 120, 128, 102); }"
+        "QMenu::item:disabled { color: rgba(235, 235, 245, 76); }"
+        "QMenu::separator { height: 1px; background: rgba(255, 255, 255, 26); margin: 4px 12px; }"));
 }
 }

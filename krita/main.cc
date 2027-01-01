@@ -387,6 +387,14 @@ void handleKisIOSLifecycleTransition(KisIOSLifecycleEvent event)
 // closes it, and opens it for every tool.
 void toggleKisIOSPopupPalette(KisMainWindow *mainWindow, std::optional<QPointF> globalPosition)
 {
+    // The touch interface has its own menu for the pen.
+    QAction *quickMenu = mainWindow->actionCollection()->action(QStringLiteral("show_ios_quick_menu"));
+    if (quickMenu && quickMenu->property("touchInterfaceShown").toBool()) {
+        quickMenu->setProperty("globalPosition", globalPosition ? QVariant(*globalPosition) : QVariant());
+        quickMenu->trigger();
+        return;
+    }
+
     KisView *view = mainWindow->activeView();
     KisCanvas2 *canvas = view ? view->canvasBase() : nullptr;
     KisPopupPalette *palette = canvas ? canvas->popupPalette() : nullptr;

@@ -72599,6 +72599,114 @@ msgstr "Выкл."
 msgid "Stabilizer"
 msgstr "Стабилизатор"
 
+#: plugins/extensions/iostouchui
+msgid "Clip to Layers Below"
+msgstr "Обрезать по нижним слоям"
+
+#: plugins/extensions/iostouchui
+msgid "Delete Layer"
+msgstr "Удалить слой"
+
+#: plugins/extensions/iostouchui
+msgid "Duplicate Layer"
+msgstr "Создать копию слоя"
+
+#: plugins/extensions/iostouchui
+msgid "Layer Commands"
+msgstr "Действия со слоем"
+
+#: plugins/extensions/iostouchui
+msgid "Lock Layer"
+msgstr "Заблокировать слой"
+
+#: plugins/extensions/iostouchui
+msgid "Lock Transparent Pixels"
+msgstr "Заблокировать прозрачные пиксели"
+
+#: plugins/extensions/iostouchui
+msgid "Merge with Layer Below"
+msgstr "Объединить со слоем ниже"
+
+#: plugins/extensions/iostouchui
+msgid "Move Layer Down"
+msgstr "Переместить слой ниже"
+
+#: plugins/extensions/iostouchui
+msgid "Move Layer Up"
+msgstr "Переместить слой выше"
+
+#: plugins/extensions/iostouchui
+msgid "Palettes and Color Code"
+msgstr "Палитры и код цвета"
+
+#: plugins/extensions/iostouchui
+msgid "Recent colors"
+msgstr "Недавние цвета"
+
+#: plugins/extensions/iostouchui
+msgid "Rename Layer"
+msgstr "Переименовать слой"
+
+#: plugins/extensions/iostouchui
+msgid "Select Layer Contents"
+msgstr "Выделить содержимое слоя"
+
+#: plugins/extensions/iostouchui
+msgctxt "Menu with the kinds of a new layer"
+msgid "Add"
+msgstr "Добавить"
+
+#: plugins/extensions/iostouchui
+msgctxt "Name of a tool"
+msgid "Brush"
+msgstr "Кисть"
+
+#: plugins/extensions/iostouchui
+msgctxt "Part of a color"
+msgid "Brightness"
+msgstr "Яркость"
+
+#: plugins/extensions/iostouchui
+msgctxt "Part of a color"
+msgid "Hue"
+msgstr "Тон"
+
+#: plugins/extensions/iostouchui
+msgctxt "Part of a color"
+msgid "Saturation"
+msgstr "Насыщенность"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short caption of the brush opacity slider"
+msgid "Opacity"
+msgstr "Непрозр."
+
+#: plugins/extensions/iostouchui
+msgctxt "Short caption of the brush size slider"
+msgid "Size"
+msgstr "Размер"
+
+#: plugins/extensions/iostouchui
+msgctxt "Title of the color panel"
+msgid "Color"
+msgstr "Цвет"
+
+#: plugins/extensions/iostouchui
+msgctxt "action"
+msgid "Quick Menu"
+msgstr "Быстрое меню"
+
+#: plugins/extensions/iostouchui
+msgctxt "action"
+msgid "Show favorite brushes and colors around the tip of the pen"
+msgstr "Показать избранные кисти и цвета вокруг кончика пера"
+
+#: plugins/extensions/iostouchui
+#, kde-format
+msgctxt "Blending mode and opacity of a layer"
+msgid "%1, %2%"
+msgstr "%1, %2%"
+
 #: plugins/extensions/iostouchui/iostouchui.cpp:490
 msgid "All Commands"
 msgstr "Все команды"

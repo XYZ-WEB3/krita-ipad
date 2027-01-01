@@ -1,5 +1,6 @@
 kis_add_test(
     KisIOSTouchControlsTest.cpp
+    ../KisIOSTouchColorWheel.cpp
     ../KisIOSTouchCommandList.cpp
     ../KisIOSTouchControls.cpp
     TEST_NAME KisIOSTouchControlsTest

@@ -1,8 +1,11 @@
 set(kritaiostouchui_SOURCES
     KisIOSTouchBrushDynamics.cpp
     KisIOSTouchBrushPanel.cpp
+    KisIOSTouchColorPanel.cpp
+    KisIOSTouchColorWheel.cpp
     KisIOSTouchCommandList.cpp
     KisIOSTouchControls.cpp
+    KisIOSTouchLayerPanel.cpp
     iostouchui.cpp
     iostouchui.h
 )

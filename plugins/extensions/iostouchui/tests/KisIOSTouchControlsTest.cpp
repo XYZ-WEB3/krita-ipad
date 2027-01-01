@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+#include "KisIOSTouchColorWheel.h"
 #include "KisIOSTouchCommandList.h"
 #include "KisIOSTouchControls.h"
 
@@ -32,8 +33,14 @@ private Q_SLOTS:
     void chosenChipStaysChosen();
     void chipBarShowsThePanelBelow();
     void commandsAreFoundByNameAndPath();
+    void menusOpenOneLevelAtATime();
     void disabledCommandsDoNotRun();
     void largeBrushKeepsItsRoundPreview();
+    void captionKeepsTheTrackAbove();
+    void wheelPicksHueAndShade();
+    void blackKeepsTheHue();
+    void swatchReportsItsColor();
+    void quickMenuReportsTheTouchedItem();
 };
 
 namespace
@@ -229,8 +236,7 @@ void KisIOSTouchControlsTest::commandsAreFoundByNameAndPath()
     list.setMenus({file.menuAction()});
     list.show();
     QVERIFY(QTest::qWaitForWindowExposed(&list));
-    QVERIFY(rowOf(list.view(), QStringLiteral("File")) >= 0);
-    QVERIFY(rowOf(list.view(), QStringLiteral("Black & White")) >= 0);
+    QCOMPARE(list.view()->model()->rowCount(), 1);
 
     auto *search = list.findChild<QLineEdit *>();
     search->setText(QStringLiteral("export"));
@@ -242,11 +248,43 @@ void KisIOSTouchControlsTest::commandsAreFoundByNameAndPath()
     search->clear();
     QSignalSpy triggered(save, &QAction::triggered);
     QSignalSpy chosen(&list, &KisIOSTouchCommandList::commandChosen);
+    tapRow(list.view(), rowOf(list.view(), QStringLiteral("File")));
     tapRow(list.view(), rowOf(list.view(), QStringLiteral("Save")));
     QCOMPARE(chosen.count(), 1);
     // The command runs after the tap, when the panel is already closed.
     QCOMPARE(triggered.count(), 0);
     QTRY_COMPARE(triggered.count(), 1);
+}
+
+void KisIOSTouchControlsTest::menusOpenOneLevelAtATime()
+{
+    QMenu file(QStringLiteral("&File"));
+    file.addAction(QStringLiteral("&Save"));
+    file.addMenu(QStringLiteral("Export"))->addAction(QStringLiteral("PNG"));
+    QMenu view(QStringLiteral("&View"));
+    view.addAction(QStringLiteral("Grid"));
+
+    KisIOSTouchCommandList list(QStringLiteral("Search"), QStringLiteral("Nothing"));
+    list.resize(300, 500);
+    list.setMenus({file.menuAction(), view.menuAction()});
+    list.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&list));
+
+    // The list starts with the menus only.
+    QCOMPARE(list.view()->model()->rowCount(), 2);
+    tapRow(list.view(), rowOf(list.view(), QStringLiteral("File")));
+    QVERIFY(rowOf(list.view(), QStringLiteral("Save")) > 0);
+    QCOMPARE(rowOf(list.view(), QStringLiteral("PNG")), -1);
+    QCOMPARE(rowOf(list.view(), QStringLiteral("Grid")), -1);
+
+    tapRow(list.view(), rowOf(list.view(), QStringLiteral("Export")));
+    QVERIFY(rowOf(list.view(), QStringLiteral("PNG")) > 0);
+
+    // The first row goes back, one level each time.
+    tapRow(list.view(), 0);
+    QVERIFY(rowOf(list.view(), QStringLiteral("Save")) > 0);
+    tapRow(list.view(), 0);
+    QCOMPARE(list.view()->model()->rowCount(), 2);
 }
 
 void KisIOSTouchControlsTest::disabledCommandsDoNotRun()
@@ -262,6 +300,7 @@ void KisIOSTouchControlsTest::disabledCommandsDoNotRun()
     QVERIFY(QTest::qWaitForWindowExposed(&list));
 
     QSignalSpy chosen(&list, &KisIOSTouchCommandList::commandChosen);
+    tapRow(list.view(), rowOf(list.view(), QStringLiteral("Edit")));
     tapRow(list.view(), rowOf(list.view(), QStringLiteral("Undo")));
     QCOMPARE(chosen.count(), 0);
 }
@@ -278,6 +317,102 @@ void KisIOSTouchControlsTest::largeBrushKeepsItsRoundPreview()
     QVERIFY(picture.pixelColor(center).lightness() < 40);
     QVERIFY(picture.pixelColor(center.x(), 14).lightness() > 230);
     QVERIFY(picture.pixelColor(22, 22).lightness() > 230);
+}
+
+void KisIOSTouchControlsTest::captionKeepsTheTrackAbove()
+{
+    TrackSlider slider(Qt::Vertical, QStringLiteral("Brush Size"));
+    slider.setCaption(QStringLiteral("Size"));
+    slider.resize(54, 232);
+    slider.setPosition(0.5);
+    slider.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&slider));
+
+    // The track is 200 px high, so 50 px are a quarter of it.
+    drag(&slider, QPoint(27, 150), QPoint(27, 100));
+    QVERIFY(qAbs(slider.position() - 0.75) < 0.01);
+}
+
+void KisIOSTouchControlsTest::wheelPicksHueAndShade()
+{
+    ColorWheel wheel(QStringLiteral("Color"));
+    wheel.resize(240, 240);
+    wheel.setColor({0.0, 1.0, 1.0});
+    wheel.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&wheel));
+    QSignalSpy picked(&wheel, &ColorWheel::colorPicked);
+
+    // The lowest point of the ring is a quarter of the way around it.
+    QTest::mouseClick(&wheel, Qt::LeftButton, {}, QPoint(120, 232));
+    QVERIFY(picked.count() > 0);
+    QVERIFY(qAbs(wheel.color().hue - 0.25) < 0.01);
+    QCOMPARE(wheel.color().saturation, 1.0);
+
+    // The center has the same share of the hue, white and black.
+    QTest::mouseClick(&wheel, Qt::LeftButton, {}, QPoint(120, 120));
+    QVERIFY(qAbs(wheel.color().value - 2.0 / 3.0) < 0.02);
+    QVERIFY(qAbs(wheel.color().saturation - 0.5) < 0.02);
+
+    // The picture shows the color that a touch of the same place chooses.
+    wheel.setColor({0.25, 1.0, 1.0});
+    const QColor shown = wheel.grab().toImage().scaled(wheel.size()).pixelColor(120, 120);
+    const QColor chosen = Hsv {0.25, 0.5, 2.0 / 3.0}.toColor();
+    QVERIFY(qAbs(shown.red() - chosen.red()) < 8);
+    QVERIFY(qAbs(shown.green() - chosen.green()) < 8);
+    QVERIFY(qAbs(shown.blue() - chosen.blue()) < 8);
+}
+
+void KisIOSTouchControlsTest::blackKeepsTheHue()
+{
+    ColorWheel wheel(QStringLiteral("Color"));
+    wheel.resize(240, 240);
+    wheel.setColor({0.0, 0.8, 0.9});
+    wheel.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&wheel));
+
+    // The black corner of the triangle is up and to the left for a red hue.
+    QTest::mousePress(&wheel, Qt::LeftButton, {}, QPoint(120, 120));
+    QTest::mouseMove(&wheel, QPoint(40, 10));
+    QTest::mouseRelease(&wheel, Qt::LeftButton, {}, QPoint(40, 10));
+    QVERIFY(wheel.color().value < 0.02);
+    QCOMPARE(wheel.color().hue, 0.0);
+}
+
+void KisIOSTouchControlsTest::swatchReportsItsColor()
+{
+    SwatchGrid grid(QStringLiteral("Recent"));
+    grid.resize(308, 88);
+    grid.setColors({Qt::red, Qt::green});
+    grid.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&grid));
+
+    QSignalSpy activated(&grid, &SwatchGrid::activated);
+    QTest::mouseClick(&grid, Qt::LeftButton, {}, QPoint(66, 22));
+    QCOMPARE(activated.count(), 1);
+    QCOMPARE(activated.constFirst().constFirst().toInt(), 1);
+    // An empty place has no color.
+    QTest::mouseClick(&grid, Qt::LeftButton, {}, QPoint(200, 22));
+    QCOMPARE(activated.count(), 1);
+}
+
+void KisIOSTouchControlsTest::quickMenuReportsTheTouchedItem()
+{
+    RadialMenu menu(QStringLiteral("Color"));
+    menu.setItems({{QStringLiteral("Undo"), QImage(), Glyph::Undo, false},
+                   {QStringLiteral("Eraser"), QImage(), Glyph::Eraser, true},
+                   {QStringLiteral("Brush"), QImage(), Glyph::Brush, false},
+                   {QStringLiteral("Eyedropper"), QImage(), Glyph::Sampler, false}});
+    menu.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&menu));
+
+    QSignalSpy activated(&menu, &RadialMenu::activated);
+    for (int i = 0; i < 4; ++i) {
+        const QPoint point = menu.itemCenter(i).toPoint();
+        QVERIFY(!menu.wheel()->geometry().contains(point));
+        QTest::mouseClick(&menu, Qt::LeftButton, {}, point);
+        QCOMPARE(activated.count(), i + 1);
+        QCOMPARE(activated.constLast().constFirst().toInt(), i);
+    }
 }
 
 QTEST_MAIN(KisIOSTouchControlsTest)

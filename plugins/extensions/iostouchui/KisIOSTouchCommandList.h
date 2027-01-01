@@ -9,6 +9,7 @@
 
 #include <QList>
 #include <QPointer>
+#include <QStringList>
 #include <QWidget>
 
 class QAction;
@@ -18,8 +19,8 @@ class QModelIndex;
 class QStandardItemModel;
 
 /**
- * Lists every command of the application menus, with a search field. The
- * menus themselves are too small for a finger.
+ * Shows the application menus one level at a time, with rows for a finger. The
+ * search field finds the commands of all menus.
  */
 class KisIOSTouchCommandList final : public QWidget
 {
@@ -38,13 +39,17 @@ Q_SIGNALS:
 private:
     struct Command {
         QPointer<QAction> action;
-        QString section;
-        QString path;
+        /// The menus that lead to the command, the outermost one first.
+        QStringList menus;
         QString name;
     };
 
-    void collect(QAction *menuAction, const QString &section, const QString &path, int depth);
+    void collect(QAction *menuAction, const QStringList &menus);
     void rebuild();
+    void showMenu();
+    void showFoundCommands(const QString &needle);
+    void openMenu(const QStringList &location);
+    void appendCommand(int index, const QString &path);
     void activate(const QModelIndex &index);
 
     QLineEdit *m_search;
@@ -52,6 +57,8 @@ private:
     QStandardItemModel *m_model;
     QString m_emptyText;
     QList<Command> m_commands;
+    /// The menu on screen, or empty for the list of menus.
+    QStringList m_location;
 };
 
 #endif // KIS_IOS_TOUCH_COMMAND_LIST_H
