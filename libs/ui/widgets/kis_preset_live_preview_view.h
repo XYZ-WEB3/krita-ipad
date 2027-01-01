@@ -22,6 +22,7 @@
 #include <kis_types.h>
 #include <KoColor.h>
 #include "kis_signal_compressor.h"
+#include "kritaui_export.h"
 
 class KoCanvasResourceProvider;
 
@@ -32,7 +33,7 @@ class KoCanvasResourceProvider;
  * accordingly. This class can be added to a UI file
  * similar to how a QGraphicsView is added
  */
-class KisPresetLivePreviewView : public QGraphicsView
+class KRITAUI_EXPORT KisPresetLivePreviewView : public QGraphicsView
 {
     Q_OBJECT
 

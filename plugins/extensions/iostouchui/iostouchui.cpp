@@ -6,8 +6,14 @@
 
 #include "iostouchui.h"
 
+#include "KisIOSTouchBrushDynamics.h"
+#include "KisIOSTouchBrushPanel.h"
+#include "KisIOSTouchCommandList.h"
+#include "KisIOSTouchControls.h"
+
 #include <KisDockerHud.h>
 #include <KisDlgInternalColorSelector.h>
+#include <KisKineticScroller.h>
 #include <KoColorDisplayRendererInterface.h>
 #include <application/ui/workspace/KisMainWindow.h>
 #include <input/ui/KisPopupWidgetInterface.h>
@@ -20,11 +26,15 @@
 #include <KoColor.h>
 #include <KoInputDevice.h>
 #include <KoResource.h>
+#include <KoToolFactoryBase.h>
 #include <KoToolManager.h>
+#include <KoToolRegistry.h>
 #include <brushengine/kis_paintop_preset.h>
 #include <kactioncollection.h>
 #include <application/ui/orchestration/kis_action.h>
+#include <document/KisDocument.h>
 #include <kis_canvas2.h>
+#include <kis_coordinates_converter.h>
 #include <canvas/KisCanvasOverlay.h>
 #include <canvas/kis_canvas_resource_provider.h>
 #include <application/kis_config.h>
@@ -32,26 +42,24 @@
 #include <kis_image_config.h>
 #include <input/ui/kis_input_manager.h>
 #include <tool/kis_paintop_box.h>
-#include <widgets/kis_preset_chooser.h>
 
 #include <QAction>
+#include <QFileInfo>
+#include <QComboBox>
 #include <QDialog>
 #include <QEvent>
 #include <QFrame>
 #include <QGuiApplication>
 #include <QHash>
-#include <QHBoxLayout>
 #include <QIcon>
-#include <QLabel>
+#include <QListView>
 #include <QMargins>
 #include <QMenu>
+#include <QMenuBar>
 #include <QPainter>
-#include <QPen>
-#include <QPixmap>
 #include <QPointer>
+#include <QScreen>
 #include <QSignalBlocker>
-#include <QSizePolicy>
-#include <QSlider>
 #include <QStringList>
 #include <QStyle>
 #include <QStyleOption>
@@ -61,76 +69,56 @@
 #include <QVBoxLayout>
 #include <QWindow>
 
-#include <cmath>
+#include <algorithm>
 #include <functional>
 #include <utility>
 
 #include <klocalizedstring.h>
 #include <kpluginfactory.h>
 
+using namespace KisIOSTouch;
+namespace Dynamics = KisIOSTouchBrushDynamics;
+
 namespace
 {
-constexpr int TopBarHeight = 60;
-constexpr int SideBarWidth = 68;
-constexpr int OverlayMargin = 8;
-constexpr int ToolButtonExtent = 48;
-constexpr int SliderResolution = 1000;
-constexpr qreal MinimumBrushSize = 0.01;
+constexpr int OverlayMargin = 10;
+constexpr int BarSpacing = 10;
+constexpr int SideBarHeight = 470;
+constexpr int MinimumSideBarHeight = 250;
+constexpr int PanelWidth = 336;
+constexpr int MinimumPanelHeight = 190;
+constexpr int BubbleSpacing = 14;
+constexpr int MaximumTitleWidth = 180;
+/// The window controls of iPadOS cover this width of a window that does not
+/// fill the screen. They are not a part of the safe area.
+constexpr int WindowControlsWidth = 76;
 
 const QString CanvasOnlyStartupModeKey = QStringLiteral("iostouchui/canvasOnlyStartupMode");
 const QString LastControlsVisibleKey = QStringLiteral("iostouchui/lastControlsVisible");
+const QString LeftHandedKey = QStringLiteral("iostouchui/leftHanded");
 const QString StartupRememberLast = QStringLiteral("remember-last");
 const QString StartupShowControls = QStringLiteral("show-controls");
 const QString StartupHideControls = QStringLiteral("hide-controls");
+const QString BrushToolId = QStringLiteral("KritaShape/KisToolBrush");
 
-const QString PanelStyle = QStringLiteral(
-    "QFrame#KisIOSTouchTopBar, QFrame#KisIOSTouchSideBar, "
-    "QFrame#KisIOSTouchBrushPanel, QFrame#KisIOSTouchLayerPanel, "
+const QString ColorPanelStyle = QStringLiteral(
     "QDialog#KisIOSTouchColorPanel {"
-    "  background-color: rgba(42, 42, 42, 242);"
+    "  background-color: rgb(32, 32, 35);"
+    "  border: 1px solid rgba(255, 255, 255, 26);"
+    "  border-radius: 22px;"
+    "}");
+
+const QString MenuStyle = QStringLiteral(
+    "QMenu {"
+    "  background-color: rgb(44, 44, 46);"
+    "  color: white;"
+    "  border: 1px solid rgba(255, 255, 255, 26);"
+    "  padding: 6px;"
     "}"
-    "QFrame#KisIOSTouchTopBar {"
-    "  border: 0;"
-    "  border-bottom: 1px solid rgba(255, 255, 255, 35);"
-    "  border-radius: 0;"
-    "}"
-    "QFrame#KisIOSTouchSideBar, QFrame#KisIOSTouchBrushPanel, "
-    "QFrame#KisIOSTouchLayerPanel, QDialog#KisIOSTouchColorPanel {"
-    "  border: 1px solid rgba(255, 255, 255, 35);"
-    "  border-radius: 12px;"
-    "}"
-    "QToolButton {"
-    "  color: #f2f2f2;"
-    "  background: transparent;"
-    "  border: 0;"
-    "  border-radius: 9px;"
-    "  padding: 5px;"
-    "}"
-    "QToolButton:pressed, QToolButton:checked {"
-    "  background-color: #0a84ff;"
-    "}"
-    "QToolButton#KisIOSTouchRestoreButton {"
-    "  background-color: rgba(42, 42, 42, 242);"
-    "  border: 1px solid rgba(255, 255, 255, 35);"
-    "  border-radius: 12px;"
-    "}"
-    "QToolButton#KisIOSTouchRestoreButton:pressed {"
-    "  background-color: #0a84ff;"
-    "}"
-    "QToolButton:disabled { color: rgba(242, 242, 242, 90); }"
-    "QLabel { color: #f2f2f2; }"
-    "QSlider::groove:vertical {"
-    "  background: rgba(255, 255, 255, 55);"
-    "  width: 8px;"
-    "  border-radius: 4px;"
-    "}"
-    "QSlider::handle:vertical {"
-    "  background: #d9d9d9;"
-    "  height: 28px;"
-    "  margin: 0 -18px;"
-    "  border-radius: 12px;"
-    "}"
-);
+    "QMenu::item { padding: 12px 22px; border-radius: 8px; }"
+    "QMenu::item:selected { background-color: rgba(120, 120, 128, 102); }"
+    "QMenu::item:disabled { color: rgba(235, 235, 245, 76); }"
+    "QMenu::separator { height: 1px; background: rgba(255, 255, 255, 26); margin: 4px 12px; }");
 }
 
 class KisIOSTouchPopupAdapter final : public QObject, public KisPopupWidgetInterface
@@ -245,9 +233,7 @@ public:
 
         popupAdapter = new KisIOSTouchPopupAdapter(
             [this] {
-                return (brushPanel && brushPanel->isVisible())
-                    || (layerPanel && layerPanel->isVisible())
-                    || (colorPanel && colorPanel->isVisible());
+                return hasTemporaryPanel();
             },
             [this] {
                 hidePanels(false);
@@ -320,12 +306,18 @@ public:
         qDeleteAll(overlays);
         overlays.clear();
 
-        delete restoreControlsButton.data();
+        delete restoreControls.data();
         delete colorPanel.data();
         delete brushPanel.data();
         delete layerPanel.data();
+        delete toolPanel.data();
+        delete commandPanel.data();
+        delete valueBubble.data();
         delete sideBar.data();
-        delete topBar.data();
+        delete documentBar.data();
+        delete toolBar.data();
+        delete drawBar.data();
+        delete interfaceMenu;
     }
 
     bool eventFilter(QObject *watched, QEvent *event) override
@@ -409,7 +401,9 @@ private:
         }
 
         initialized = true;
-        createTopBar();
+        createDocumentBar();
+        createToolBar();
+        createDrawBar();
         createSideBar();
         createRestoreButton();
         connectResourceState();
@@ -431,147 +425,229 @@ private:
         }
     }
 
-    QToolButton *createActionButton(QWidget *parent,
-                                    const QString &actionId,
-                                    const QString &fallbackIcon,
-                                    const QString &fallbackToolTip,
-                                    bool brushRelated = false)
+    /// A button of an existing action. It closes the open panels.
+    IconButton *createActionButton(QWidget *parent, const QString &actionId, Glyph glyph, const QString &name)
     {
-        auto *button = new QToolButton(parent);
-        button->setAutoRaise(true);
-        button->setFixedSize(ToolButtonExtent, ToolButtonExtent);
-        button->setIconSize(QSize(30, 30));
-        button->setToolButtonStyle(Qt::ToolButtonIconOnly);
-
-        QAction *action = findAction(actionId);
-        if (action) {
+        auto *button = new IconButton(glyph, name, parent);
+        if (QAction *action = findAction(actionId)) {
             button->setDefaultAction(action);
-            button->setToolButtonStyle(Qt::ToolButtonIconOnly);
-            if (action->menu()) {
-                button->setMenu(action->menu());
-                button->setPopupMode(QToolButton::InstantPopup);
-            }
+            button->setToolTip(name);
             connect(button, &QToolButton::pressed, this, [this] {
                 hidePanels();
             });
         } else {
             button->setEnabled(false);
-            button->setToolTip(fallbackToolTip);
         }
-
-        if (button->icon().isNull() && !fallbackIcon.isEmpty()) {
-            button->setIcon(KisIconUtils::loadIcon(fallbackIcon));
-        }
-        if (button->toolTip().isEmpty()) {
-            button->setToolTip(fallbackToolTip);
-        }
-        if (brushRelated) {
-            connect(button, &QToolButton::pressed, this, [this] {
-                ensureStylusDevice();
-            });
-        }
-
         return button;
     }
 
-    QToolButton *createCustomButton(QWidget *parent,
-                                    const QString &iconName,
-                                    const QString &toolTip)
+    /// A button with its own behavior. A checkable button shows a state that
+    /// syncToolButtons() or syncPanelButtons() decide, not the tap itself.
+    template<typename Function>
+    IconButton *createButton(QWidget *parent, Glyph glyph, const QString &name, bool checkable, Function function)
     {
-        auto *button = new QToolButton(parent);
-        button->setAutoRaise(true);
-        button->setFixedSize(ToolButtonExtent, ToolButtonExtent);
-        button->setIconSize(QSize(30, 30));
-        button->setIcon(KisIconUtils::loadIcon(iconName));
-        button->setToolTip(toolTip);
+        auto *button = new IconButton(glyph, name, parent);
+        button->setCheckable(checkable);
+        connect(button, &QToolButton::clicked, this, function);
         return button;
     }
 
-    void createTopBar()
+    void createDocumentBar()
     {
-        topBar = new QFrame(mainWindow);
-        topBar->setObjectName(QStringLiteral("KisIOSTouchTopBar"));
-        topBar->setAttribute(Qt::WA_StyledBackground, true);
-        topBar->setStyleSheet(PanelStyle);
-
-        auto *layout = new QHBoxLayout(topBar);
-        layout->setContentsMargins(8, 5, 8, 5);
-        layout->setSpacing(3);
-
-        galleryButton = createCustomButton(topBar,
-                                           QStringLiteral("document-open-recent"),
-                                           i18n("Close document"));
-        galleryButton->setText(i18n("Gallery"));
-        galleryButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        // Translations of the label can be longer than the English text.
-        galleryButton->setFixedWidth(qMax(94, galleryButton->sizeHint().width()));
-        connect(galleryButton, &QToolButton::clicked, this, [this] {
+        documentBar = new Capsule(Qt::Horizontal, mainWindow);
+        galleryButton = createButton(documentBar, Glyph::Back, i18n("Close document"), false, [this] {
             hidePanels();
             triggerAction(QStringLiteral("file_close"));
         });
-        layout->addWidget(galleryButton);
+        galleryButton->setLabel(i18n("Gallery"));
+        documentBar->addWidget(galleryButton);
 
-        hideControlsButton = createCustomButton(topBar,
-                                                QStringLiteral("novisible"),
-                                                i18n("Hide Drawing Controls"));
-        connect(hideControlsButton, &QToolButton::clicked, this, [this] {
+        titleButton = new IconButton(Glyph::None, i18n("Document"), documentBar);
+        titleButton->setMaximumLabelWidth(MaximumTitleWidth);
+        auto *menu = new QMenu(titleButton);
+        menu->setStyleSheet(MenuStyle);
+        for (const QString &id : {QStringLiteral("file_save"),
+                                  QStringLiteral("file_save_as"),
+                                  QStringLiteral("file_export_file"),
+                                  QString(),
+                                  QStringLiteral("imagesize"),
+                                  QStringLiteral("canvassize"),
+                                  QStringLiteral("image_properties"),
+                                  QStringLiteral("mirror_canvas")}) {
+            if (id.isEmpty()) {
+                menu->addSeparator();
+            } else if (QAction *action = findAction(id)) {
+                menu->addAction(action);
+            }
+        }
+        titleButton->setMenu(menu);
+        titleButton->setPopupMode(QToolButton::InstantPopup);
+        connect(titleButton, &QToolButton::pressed, this, [this] {
+            hidePanels();
+        });
+        documentBar->addWidget(titleButton);
+
+        commandButton = createButton(documentBar, Glyph::More, i18n("All Commands"), true, [this] {
+            ensureCommandPanel();
+            togglePanel(commandPanel);
+        });
+        documentBar->addWidget(commandButton);
+        hideControlsButton = createButton(documentBar, Glyph::Hide, i18n("Hide Drawing Controls"), false, [this] {
             if (touchUiAction) {
                 touchUiAction->setChecked(false);
             }
         });
-        layout->addWidget(hideControlsButton);
+        documentBar->addWidget(hideControlsButton);
+        documentBar->hide();
+        addOverlay(documentBar);
+    }
 
-        const auto addSecondaryAction = [this, layout](const QString &id,
-                                                        const QString &icon,
-                                                        const QString &toolTip) {
-            QToolButton *button = createActionButton(topBar, id, icon, toolTip);
-            secondaryButtons.append(button);
-            layout->addWidget(button);
-        };
+    void createToolBar()
+    {
+        toolBar = new Capsule(Qt::Horizontal, mainWindow);
 
-        addSecondaryAction(QStringLiteral("options_configure"),
-                           QStringLiteral("configure"),
-                           i18n("Configure LibrePaint"));
-        addSecondaryAction(QStringLiteral("adjust_filters"),
-                           QStringLiteral("filter-color-curves"),
-                           i18n("Adjustments"));
-        addSecondaryAction(QStringLiteral("KisToolSelectOutline"),
-                           QStringLiteral("tool_outline_selection"),
-                           i18n("Selection"));
-        addSecondaryAction(QStringLiteral("KisToolTransform"),
-                           QStringLiteral("krita_tool_transform"),
-                           i18n("Transform"));
+        // The first buttons stay when the window is narrow.
+        addToolGroup(Glyph::Select,
+                     i18n("Selection"),
+                     {QStringLiteral("KisToolSelectOutline"),
+                      QStringLiteral("KisToolSelectRectangular"),
+                      QStringLiteral("KisToolSelectElliptical"),
+                      QStringLiteral("KisToolSelectPolygonal"),
+                      QStringLiteral("KisToolSelectContiguous"),
+                      QStringLiteral("KisToolSelectSimilar"),
+                      QStringLiteral("KisToolSelectMagnetic")});
+        addToolGroup(Glyph::Transform,
+                     i18n("Transform"),
+                     {QStringLiteral("KisToolTransform"),
+                      QStringLiteral("KritaTransform/KisToolMove"),
+                      QStringLiteral("KisToolCrop")});
+        addToolGroup(Glyph::Fill,
+                     i18n("Fill"),
+                     {QStringLiteral("KritaFill/KisToolFill"),
+                      QStringLiteral("KritaFill/KisToolGradient"),
+                      QStringLiteral("KisToolEncloseAndFill")});
+        addToolGroup(Glyph::Shapes,
+                     i18n("Shapes"),
+                     {QStringLiteral("KritaShape/KisToolLine"),
+                      QStringLiteral("KritaShape/KisToolRectangle"),
+                      QStringLiteral("KritaShape/KisToolEllipse"),
+                      QStringLiteral("KisToolPolygon"),
+                      QStringLiteral("KisToolPolyline"),
+                      QStringLiteral("KisToolPath")});
+        addToolGroup(Glyph::Assistants,
+                     i18n("Drawing Assistants"),
+                     {QStringLiteral("KisAssistantTool"), QStringLiteral("KritaShape/KisToolMeasure")});
+        addToolGroup(Glyph::Text, i18n("Text"), {QStringLiteral("SvgTextTool")});
+        addToolGroup(Glyph::Sampler, i18nc("Tool that picks a color from the image", "Eyedropper"), {QStringLiteral("KritaSelected/KisToolColorSampler")});
 
-        layout->addStretch(1);
+        moreToolsButton = new IconButton(Glyph::Expand, i18n("More Tools"), toolBar);
+        moreToolsButton->setCheckable(true);
+        auto *menu = new QMenu(moreToolsButton);
+        menu->setStyleSheet(MenuStyle);
+        connect(menu, &QMenu::aboutToShow, this, [this, menu] {
+            menu->clear();
+            for (int i = visibleToolGroups; i < toolGroups.size(); ++i) {
+                menu->addAction(toolGroups.at(i).name, this, [this, i] {
+                    activateToolGroup(i);
+                });
+            }
+        });
+        moreToolsButton->setMenu(menu);
+        moreToolsButton->setPopupMode(QToolButton::InstantPopup);
+        moreToolsButton->hide();
+        toolBar->addWidget(moreToolsButton);
 
-        brushButton = createCustomButton(topBar,
-                                         QStringLiteral("preset-switcher"),
-                                         i18n("Brush Library"));
-        brushButton->setCheckable(true);
-        connect(brushButton, &QToolButton::clicked, this, [this] {
-            activateBrush();
-            toggleBrushPanel();
+        connect(KoToolManager::instance(), &KoToolManager::changedTool, this, [this] {
             syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
         });
-        layout->addWidget(brushButton);
+        toolBar->hide();
+        addOverlay(toolBar);
+    }
 
-        smudgeButton = createCustomButton(topBar,
-                                          QStringLiteral("colorsmudge"),
-                                          i18n("Color Smudge"));
-        smudgeButton->setCheckable(true);
-        connect(smudgeButton, &QToolButton::clicked, this, [this] {
+    void addToolGroup(Glyph glyph, const QString &name, const QStringList &toolIds)
+    {
+        ToolGroup group;
+        for (const QString &id : toolIds) {
+            if (KoToolRegistry::instance()->value(id)) {
+                group.toolIds.append(id);
+            }
+        }
+        if (group.toolIds.isEmpty()) {
+            return;
+        }
+
+        group.name = name;
+        group.currentId = group.toolIds.constFirst();
+        const int index = toolGroups.size();
+        group.button = createButton(toolBar, glyph, name, true, [this, index] {
+            activateToolGroup(index);
+        });
+        toolBar->addWidget(group.button);
+        toolGroups.append(group);
+    }
+
+    int activeToolGroup() const
+    {
+        const QString id = KoToolManager::instance()->activeToolId();
+        for (int i = 0; i < toolGroups.size(); ++i) {
+            if (toolGroups.at(i).toolIds.contains(id)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    void activateToolGroup(int index)
+    {
+        if (activeToolGroup() == index) {
+            // A second tap opens the options of the active tool.
+            ensureToolPanel();
+            updateToolVariants(index);
+            togglePanel(toolPanel);
+        } else {
+            hidePanels();
+            ensureStylusDevice();
+            KoToolManager::instance()->switchToolRequested(toolGroups.at(index).currentId);
+            if (!toolHintShown) {
+                toolHintShown = true;
+                viewManager->showFloatingMessage(i18n("Tap the tool again to see its options"), QIcon(), 2500);
+            }
+        }
+        syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
+    }
+
+    void createDrawBar()
+    {
+        drawBar = new Capsule(Qt::Horizontal, mainWindow);
+        brushButton = createButton(drawBar, Glyph::Brush, i18n("Brush Library"), true, [this] {
+            if (brushIsActive()) {
+                ensureBrushPanel();
+                togglePanel(brushPanel);
+            } else {
+                hidePanels();
+                activateBrush();
+            }
+            syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
+        });
+        drawBar->addWidget(brushButton);
+
+        smudgeButton = createButton(drawBar, Glyph::Smudge, i18n("Color Smudge"), true, [this] {
             hidePanels();
             activateSmudge();
             syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
         });
-        layout->addWidget(smudgeButton);
+        drawBar->addWidget(smudgeButton);
 
         eraserAction = findAction(QStringLiteral("eraser_preset_action"));
-        eraserButton = createActionButton(topBar,
-                                          QStringLiteral("eraser_select_preset_action"),
-                                          QStringLiteral("draw-eraser"),
-                                          i18n("Eraser"),
-                                          true);
+        eraserButton = createButton(drawBar, Glyph::Eraser, i18n("Eraser"), true, [this] {
+            hidePanels();
+            ensureStylusDevice();
+            if (activeToolGroup() >= 0) {
+                KoToolManager::instance()->switchToolRequested(BrushToolId);
+            }
+            triggerAction(QStringLiteral("eraser_select_preset_action"));
+            syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
+        });
         if (eraserAction) {
             connect(eraserAction, &QAction::toggled, this, [this] {
                 syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
@@ -585,121 +661,108 @@ private:
                 syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
             });
         }
-        layout->addWidget(eraserButton);
+        drawBar->addWidget(eraserButton);
+        drawBar->addSeparator();
 
-        layerButton = createCustomButton(topBar,
-                                         QStringLiteral("view-list-details"),
-                                         i18n("Layers"));
-        layerButton->setCheckable(true);
-        connect(layerButton, &QToolButton::clicked, this, [this] {
-            toggleLayerPanel();
+        layerButton = createButton(drawBar, Glyph::Layers, i18n("Layers"), true, [this] {
+            ensureLayerPanel();
+            togglePanel(layerPanel);
         });
-        layout->addWidget(layerButton);
+        drawBar->addWidget(layerButton);
 
-        colorButton = createCustomButton(topBar, QString(), i18n("Foreground Color"));
-        colorButton->setCheckable(true);
-        connect(colorButton, &QToolButton::clicked, this, [this] {
+        colorButton = createButton(drawBar, Glyph::None, i18n("Foreground Color"), true, [this] {
             ensureStylusDevice();
             toggleColorPanel();
         });
-        layout->addWidget(colorButton);
-
-        topBar->hide();
-        addOverlay(topBar);
+        drawBar->addWidget(colorButton);
+        drawBar->hide();
+        addOverlay(drawBar);
     }
 
     void createRestoreButton()
     {
-        restoreControlsButton = createCustomButton(mainWindow,
-                                                   QStringLiteral("visible"),
-                                                   i18n("Show Drawing Controls"));
-        restoreControlsButton->setObjectName(QStringLiteral("KisIOSTouchRestoreButton"));
-        restoreControlsButton->setFocusPolicy(Qt::NoFocus);
-        restoreControlsButton->setStyleSheet(PanelStyle);
-        connect(restoreControlsButton, &QToolButton::clicked, this, [this] {
-            if (touchUiAction) {
-                touchUiAction->setChecked(true);
-            }
-        });
-        restoreControlsButton->hide();
-        addOverlay(restoreControlsButton);
+        restoreControls = new Capsule(Qt::Horizontal, mainWindow);
+        restoreControls->addWidget(
+            createButton(restoreControls, Glyph::Show, i18n("Show Drawing Controls"), false, [this] {
+                if (touchUiAction) {
+                    touchUiAction->setChecked(true);
+                }
+            }));
+        restoreControls->hide();
+        addOverlay(restoreControls);
     }
 
     void createSideBar()
     {
-        sideBar = new QFrame(mainWindow);
-        sideBar->setObjectName(QStringLiteral("KisIOSTouchSideBar"));
-        sideBar->setAttribute(Qt::WA_StyledBackground, true);
-        sideBar->setStyleSheet(PanelStyle);
+        sideBar = new Capsule(Qt::Vertical, mainWindow);
+        sideBar->layout()->setSpacing(6);
 
-        auto *layout = new QVBoxLayout(sideBar);
-        layout->setContentsMargins(7, 10, 7, 8);
-        layout->setSpacing(5);
+        sizeSlider = new TrackSlider(Qt::Vertical, i18n("Brush Size"), sideBar);
+        sizeSlider->setGlyph(Glyph::Size);
+        sideBar->addWidget(sizeSlider, 1);
+        opacitySlider = new TrackSlider(Qt::Vertical, i18n("Brush Opacity"), sideBar);
+        opacitySlider->setGlyph(Glyph::Opacity);
+        sideBar->addWidget(opacitySlider, 1);
+        sideBar->addWidget(createActionButton(sideBar, QStringLiteral("edit_undo"), Glyph::Undo, i18n("Undo")));
+        sideBar->addWidget(createActionButton(sideBar, QStringLiteral("edit_redo"), Glyph::Redo, i18n("Redo")));
 
-        sizeLabel = new QLabel(sideBar);
-        sizeLabel->setAlignment(Qt::AlignCenter);
-        sizeLabel->setToolTip(i18n("Brush Size"));
-        layout->addWidget(sizeLabel);
+        valueBubble = new ValueBubble(mainWindow);
+        valueBubble->hide();
+        addOverlay(valueBubble);
 
-        sizeSlider = new QSlider(Qt::Vertical, sideBar);
-        sizeSlider->setRange(0, SliderResolution);
-        sizeSlider->setTracking(true);
-        sizeSlider->setInvertedAppearance(false);
-        sizeSlider->setToolTip(i18n("Brush Size"));
-        // The width of the slider limits the touch target of its handle.
-        sizeSlider->setFixedWidth(ToolButtonExtent);
-        layout->addWidget(sizeSlider, 1, Qt::AlignHCenter);
-
-        opacityLabel = new QLabel(sideBar);
-        opacityLabel->setAlignment(Qt::AlignCenter);
-        opacityLabel->setToolTip(i18n("Brush Opacity"));
-        layout->addWidget(opacityLabel);
-
-        opacitySlider = new QSlider(Qt::Vertical, sideBar);
-        opacitySlider->setRange(0, 100);
-        opacitySlider->setTracking(true);
-        opacitySlider->setInvertedAppearance(false);
-        opacitySlider->setToolTip(i18n("Brush Opacity"));
-        opacitySlider->setFixedWidth(ToolButtonExtent);
-        layout->addWidget(opacitySlider, 1, Qt::AlignHCenter);
-
-        layout->addSpacing(3);
-        layout->addWidget(createActionButton(sideBar,
-                                             QStringLiteral("edit_undo"),
-                                             QStringLiteral("edit-undo"),
-                                             i18n("Undo")),
-                          0,
-                          Qt::AlignHCenter);
-        layout->addWidget(createActionButton(sideBar,
-                                             QStringLiteral("edit_redo"),
-                                             QStringLiteral("edit-redo"),
-                                             i18n("Redo")),
-                          0,
-                          Qt::AlignHCenter);
-
-        connect(sizeSlider, &QSlider::valueChanged, this, [this](int value) {
-            ensureStylusDevice();
-            const qreal size = sliderToBrushSize(value);
-            viewManager->canvasResourceProvider()->setSize(size);
-            updateSizeLabel(size);
+        for (TrackSlider *slider : {sizeSlider.data(), opacitySlider.data()}) {
+            connect(slider, &TrackSlider::dragStarted, this, [this, slider] {
+                ensureStylusDevice();
+                showValueBubble(slider);
+            });
+            connect(slider, &TrackSlider::dragFinished, this, [this] {
+                setOverlayVisible(valueBubble, false);
+            });
+        }
+        connect(sizeSlider, &TrackSlider::positionChanged, this, [this](qreal position) {
+            viewManager->canvasResourceProvider()->setSize(Dynamics::positionToSize(position, maximumBrushSize()));
+            showValueBubble(sizeSlider);
         });
-        connect(opacitySlider, &QSlider::valueChanged, this, [this](int value) {
-            ensureStylusDevice();
-            viewManager->canvasResourceProvider()->setOpacity(qreal(value) / 100.0);
-            updateOpacityLabel(qreal(value) / 100.0);
+        connect(opacitySlider, &TrackSlider::positionChanged, this, [this](qreal position) {
+            viewManager->canvasResourceProvider()->setOpacity(position);
+            showValueBubble(opacitySlider);
         });
 
         sideBar->hide();
         addOverlay(sideBar);
     }
 
+    void showValueBubble(TrackSlider *slider)
+    {
+        if (!valueBubble || !slider->isDragging()) {
+            return;
+        }
+
+        const KisCanvasResourceProvider *provider = viewManager->canvasResourceProvider();
+        const qreal size = provider->size();
+        qreal zoom = 1.0;
+        if (viewManager->canvasBase()) {
+            zoom = viewManager->canvasBase()->coordinatesConverter()->effectiveZoom();
+        }
+        valueBubble->setBrush(size * zoom,
+                              provider->opacity(),
+                              slider == sizeSlider ? sizeText(size) : opacityText(provider->opacity()));
+
+        const QSize extent = valueBubble->sizeHint();
+        const QRect bar = sideBarGeometry;
+        const int x = leftHanded() ? bar.left() - BubbleSpacing - extent.width() : bar.right() + BubbleSpacing;
+        const int sliderTop = bar.top() + slider->y();
+        const int y = qBound(0, sliderTop + (slider->height() - extent.height()) / 2, mainWindow->height() - extent.height());
+        setOverlayGeometry(valueBubble, QRect(QPoint(x, y), extent));
+        setOverlayVisible(valueBubble, true);
+        valueBubble->raise();
+    }
+
     void connectResourceState()
     {
         KisCanvasResourceProvider *provider = viewManager->canvasResourceProvider();
         connect(provider, &KisCanvasResourceProvider::sigOpacityChanged, this, [this](qreal value) {
-            QSignalBlocker blocker(opacitySlider);
-            opacitySlider->setValue(qRound(value * 100.0));
-            updateOpacityLabel(value);
+            updateOpacitySlider(value);
         });
         connect(provider, &KisCanvasResourceProvider::sigFGColorChanged, this, [this](const KoColor &color) {
             updateColorButton(color);
@@ -708,10 +771,6 @@ private:
             }
         });
         connect(provider, &KisCanvasResourceProvider::sigPaintOpPresetChanged, this, [this](const KisPaintOpPresetSP preset) {
-            if (brushChooser) {
-                QSignalBlocker blocker(brushChooser);
-                brushChooser->setCurrentResource(preset);
-            }
             rememberPreset(preset);
             syncToolButtons(preset);
         });
@@ -722,27 +781,35 @@ private:
                     this,
                     [this](int key, const QVariant &value) {
                         if (key == KoCanvasResource::Size) {
-                            const qreal size = value.toReal();
-                            QSignalBlocker blocker(sizeSlider);
-                            sizeSlider->setValue(brushSizeToSlider(size));
-                            updateSizeLabel(size);
+                            updateSizeSlider(value.toReal());
                         }
                     });
         }
 
-        {
-            QSignalBlocker blocker(sizeSlider);
-            sizeSlider->setValue(brushSizeToSlider(provider->size()));
-        }
-        {
-            QSignalBlocker blocker(opacitySlider);
-            opacitySlider->setValue(qRound(provider->opacity() * 100.0));
-        }
-        updateSizeLabel(provider->size());
-        updateOpacityLabel(provider->opacity());
+        updateSizeSlider(provider->size());
+        updateOpacitySlider(provider->opacity());
         updateColorButton(provider->fgColor());
         rememberPreset(provider->currentPreset());
         syncToolButtons(provider->currentPreset());
+    }
+
+    Panel *createPanel(const QString &title, IconButton *button)
+    {
+        auto *panel = new Panel(title, i18n("Keep open while drawing"), i18n("Close"), mainWindow);
+        connect(panel, &Panel::closeRequested, this, [this, panel] {
+            setOverlayVisible(panel, false);
+            updatePopupRegistration();
+            syncPanelButtons();
+        });
+        connect(panel, &Panel::pinnedChanged, this, [this] {
+            updatePopupRegistration();
+        });
+        if (button) {
+            panelButtons.insert(panel, button);
+        }
+        panel->hide();
+        addOverlay(panel);
+        return panel;
     }
 
     void ensureBrushPanel()
@@ -751,37 +818,101 @@ private:
             return;
         }
 
-        brushPanel = new QFrame(mainWindow);
-        brushPanel->setObjectName(QStringLiteral("KisIOSTouchBrushPanel"));
-        brushPanel->setAttribute(Qt::WA_StyledBackground, true);
-        brushPanel->setStyleSheet(PanelStyle);
+        brushPanel = createPanel(i18n("Brushes"), nullptr);
+        brushContent = new KisIOSTouchBrushPanel(viewManager, brushPanel);
+        brushPanel->contentLayout()->addWidget(brushContent);
+        connect(brushContent, &KisIOSTouchBrushPanel::presetChosen, this, [this](const KoResourceSP &resource) {
+            selectPreset(resource);
+        });
+        connect(brushContent, &KisIOSTouchBrushPanel::editorRequested, this, [this] {
+            hideEveryPanel();
+            triggerAction(QStringLiteral("show_brush_editor"));
+        });
+    }
 
-        auto *layout = new QVBoxLayout(brushPanel);
-        layout->setContentsMargins(8, 8, 8, 8);
-        brushChooser = new KisPresetChooser(brushPanel);
-        brushChooser->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-        brushChooser->setViewMode(KisPresetChooser::DETAIL);
-        brushChooser->showTaggingBar(true);
-        layout->addWidget(brushChooser);
+    void ensureCommandPanel()
+    {
+        if (!commandPanel) {
+            commandPanel = createPanel(i18n("All Commands"), commandButton);
+            commandList = new KisIOSTouchCommandList(i18n("Search commands"), i18n("Nothing found"), commandPanel);
+            KisKineticScroller::createPreconfiguredScroller(commandList->view());
+            commandPanel->contentLayout()->addWidget(commandList);
+            connect(commandList, &KisIOSTouchCommandList::commandChosen, this, [this] {
+                hidePanels();
+            });
 
-        connect(brushChooser,
-                &KisPresetChooser::resourceSelected,
-                this,
-                [this](KoResourceSP resource) {
-                    selectPreset(resource);
-                });
-        connect(brushChooser,
-                &KisPresetChooser::resourceClicked,
-                this,
-                [this](KoResourceSP resource) {
-                    selectPreset(resource);
-                });
-
-        if (KisPaintOpPresetSP preset = viewManager->canvasResourceProvider()->currentPreset()) {
-            brushChooser->setCurrentResource(preset);
+            interfaceMenu = new QMenu(i18n("Touch Interface"));
+            QAction *leftHandedAction = interfaceMenu->addAction(i18n("Left-Handed Layout"));
+            leftHandedAction->setCheckable(true);
+            leftHandedAction->setChecked(leftHanded());
+            connect(leftHandedAction, &QAction::toggled, this, [this](bool checked) {
+                KisConfig(false).writeEntry(LeftHandedKey, checked);
+                scheduleLayout();
+            });
         }
-        brushPanel->hide();
-        addOverlay(brushPanel);
+
+        // The menus change with the document, so the list is read every time.
+        QList<QAction *> menus {interfaceMenu->menuAction()};
+        if (const KisMainWindow *krita = viewManager->mainWindow()) {
+            menus += krita->menuBar()->actions();
+        }
+        commandList->setMenus(menus);
+    }
+
+    void ensureToolPanel()
+    {
+        if (toolPanel) {
+            return;
+        }
+
+        toolPanel = createPanel(i18n("Tool Options"), nullptr);
+        toolVariants = new ChipBar(toolPanel);
+        KisKineticScroller::createPreconfiguredScroller(toolVariants);
+        toolPanel->contentLayout()->addWidget(toolVariants);
+        connect(toolVariants, &ChipBar::activated, this, [this](int index) {
+            const int group = activeToolGroup();
+            if (group >= 0 && index < toolGroups.at(group).toolIds.size()) {
+                KoToolManager::instance()->switchToolRequested(toolGroups.at(group).toolIds.at(index));
+            }
+        });
+        toolPanel->contentLayout()->addWidget(
+            createDockerHost(QStringLiteral("iostouchui-tool"), QStringLiteral("sharedtooldocker")),
+            1);
+    }
+
+    void updateToolVariants(int index)
+    {
+        const ToolGroup &group = toolGroups.at(index);
+        QStringList names;
+        for (const QString &id : group.toolIds) {
+            QString name = KoToolRegistry::instance()->value(id)->toolTip();
+            // Some tool tips continue with a description on the next lines.
+            names.append(name.section(QLatin1Char('\n'), 0, 0));
+        }
+        toolVariants->setChips(names);
+        toolVariants->setCurrentIndex(group.toolIds.indexOf(KoToolManager::instance()->activeToolId()));
+        toolVariants->setVisible(names.size() > 1);
+    }
+
+    /// Shows a single docker without the controls that choose another one.
+    QWidget *createDockerHost(const QString &configId, const QString &dockerId)
+    {
+        {
+            KisConfig cfg(false);
+            cfg.writeList(configId + QStringLiteral("/dockerList"), QList<QString> {dockerId});
+            cfg.writeEntry(configId + QStringLiteral("/currentDocker"), dockerId);
+        }
+        auto *host = new KisDockerHud(i18n("Touch UI"), configId);
+        host->setAutoFillBackground(false);
+        host->layout()->setContentsMargins(0, 0, 0, 0);
+        const QList<QWidget *> children = host->findChildren<QWidget *>(Qt::FindDirectChildrenOnly);
+        for (QWidget *child : children) {
+            if (qobject_cast<QComboBox *>(child) || qobject_cast<QToolButton *>(child)
+                || child->inherits("KSeparator")) {
+                child->hide();
+            }
+        }
+        return host;
     }
 
     void ensureColorPanel()
@@ -805,7 +936,7 @@ private:
         colorPanel->setObjectName(QStringLiteral("KisIOSTouchColorPanel"));
         colorPanel->setWindowFlags(Qt::Widget);
         colorPanel->setAttribute(Qt::WA_StyledBackground, true);
-        colorPanel->setStyleSheet(PanelStyle);
+        colorPanel->setStyleSheet(ColorPanelStyle);
 
         connect(colorPanel,
                 &KisDlgInternalColorSelector::signalForegroundColorChosen,
@@ -813,13 +944,10 @@ private:
                 &KisCanvasResourceProvider::slotSetFGColor);
         connect(colorPanel, &QDialog::finished, this, [this] {
             setOverlayVisible(colorPanel, false);
-            if (colorButton) {
-                colorButton->setChecked(false);
-            }
-            if (popupAdapter) {
-                popupAdapter->finish();
-            }
+            updatePopupRegistration();
+            syncPanelButtons();
         });
+        panelButtons.insert(colorPanel, colorButton);
         colorPanel->hide();
         addOverlay(colorPanel);
     }
@@ -844,61 +972,28 @@ private:
             return;
         }
 
-        KisConfig cfg(false);
-        const QList<QString> layerDockers {QStringLiteral("KisLayerBox")};
-        cfg.writeList(QStringLiteral("iostouchui-layer/dockerList"), layerDockers);
-        cfg.writeEntry(QStringLiteral("iostouchui-layer/currentDocker"), QStringLiteral("KisLayerBox"));
-
-        layerPanel = new QFrame(mainWindow);
-        layerPanel->setObjectName(QStringLiteral("KisIOSTouchLayerPanel"));
-        layerPanel->setAttribute(Qt::WA_StyledBackground, true);
-        layerPanel->setStyleSheet(PanelStyle);
-
-        auto *layout = new QVBoxLayout(layerPanel);
-        layout->setContentsMargins(8, 8, 8, 8);
-        layerHud = new KisDockerHud(i18n("Touch UI"), QStringLiteral("iostouchui-layer"));
-        layout->addWidget(layerHud);
-        layerPanel->hide();
-        addOverlay(layerPanel);
+        layerPanel = createPanel(i18n("Layers"), layerButton);
+        layerPanel->contentLayout()->addWidget(
+            createDockerHost(QStringLiteral("iostouchui-layer"), QStringLiteral("KisLayerBox")));
     }
 
-    void toggleBrushPanel()
+    /// Only one panel is open at a time.
+    void togglePanel(QWidget *panel)
     {
-        ensureBrushPanel();
-        if (!brushPanel) {
+        if (!panel) {
             return;
         }
 
-        if (brushPanel->isVisible()) {
-            hidePanels();
-            return;
+        const bool show = !panel->isVisible();
+        hideEveryPanel();
+        if (show) {
+            refreshCanvasAndLayout();
+            setOverlayVisible(panel, true);
+            panel->raise();
+            updatePopupRegistration();
+            scheduleLayout();
         }
-
-        hidePanels();
-        refreshCanvasAndLayout();
-        setOverlayVisible(brushPanel, true);
-        popupAdapter->registerWith(viewManager->inputManager());
-        scheduleLayout();
-    }
-
-    void toggleLayerPanel()
-    {
-        ensureLayerPanel();
-        if (!layerPanel) {
-            return;
-        }
-
-        if (layerPanel->isVisible()) {
-            hidePanels();
-            return;
-        }
-
-        hidePanels();
-        refreshCanvasAndLayout();
-        setOverlayVisible(layerPanel, true);
-        layerButton->setChecked(true);
-        popupAdapter->registerWith(viewManager->inputManager());
-        scheduleLayout();
+        syncPanelButtons();
     }
 
     void toggleColorPanel()
@@ -908,47 +1003,106 @@ private:
             return;
         }
 
-        if (colorPanel->isVisible()) {
-            hidePanels();
-            return;
+        if (!colorPanel->isVisible()) {
+            const KoColor color = viewManager->canvasResourceProvider()->fgColor();
+            colorPanel->slotColorUpdated(color);
+            colorPanel->setPreviousColor(color);
+            updateColorPanelDisplayRenderer();
         }
-
-        hidePanels();
-        KisCanvasResourceProvider *provider = viewManager->canvasResourceProvider();
-        const KoColor color = provider->fgColor();
-        colorPanel->slotColorUpdated(color);
-        colorPanel->setPreviousColor(color);
-        updateColorPanelDisplayRenderer();
-        refreshCanvasAndLayout();
-        setOverlayVisible(colorPanel, true);
-        colorPanel->raise();
-        colorButton->setChecked(true);
-        popupAdapter->registerWith(viewManager->inputManager());
+        togglePanel(colorPanel);
     }
 
+    QList<QWidget *> panels() const
+    {
+        QList<QWidget *> result;
+        for (QWidget *panel : {static_cast<QWidget *>(brushPanel.data()),
+                               static_cast<QWidget *>(layerPanel.data()),
+                               static_cast<QWidget *>(toolPanel.data()),
+                               static_cast<QWidget *>(commandPanel.data()),
+                               static_cast<QWidget *>(colorPanel.data())}) {
+            if (panel) {
+                result.append(panel);
+            }
+        }
+        return result;
+    }
+
+    static bool isPinned(const QWidget *widget)
+    {
+        const auto *panel = qobject_cast<const Panel *>(widget);
+        return panel && panel->isPinned();
+    }
+
+    /// Whether a panel is open that the next touch of the canvas closes.
+    bool hasTemporaryPanel() const
+    {
+        const QList<QWidget *> candidates = panels();
+        return std::any_of(candidates.begin(), candidates.end(), [](const QWidget *panel) {
+            return panel->isVisible() && !isPinned(panel);
+        });
+    }
+
+    void updatePopupRegistration()
+    {
+        if (!popupAdapter) {
+            return;
+        }
+        if (hasTemporaryPanel()) {
+            popupAdapter->registerWith(viewManager->inputManager());
+        } else {
+            popupAdapter->finish();
+        }
+    }
+
+    /// Closes the panels that are not pinned.
     void hidePanels(bool finishPopup = true)
     {
-        setOverlayVisible(brushPanel, false);
-        setOverlayVisible(layerPanel, false);
-        setOverlayVisible(colorPanel, false);
-        if (layerButton) {
-            layerButton->setChecked(false);
+        for (QWidget *panel : panels()) {
+            if (!isPinned(panel)) {
+                setOverlayVisible(panel, false);
+            }
         }
-        if (colorButton) {
-            colorButton->setChecked(false);
-        }
+        syncPanelButtons();
         if (finishPopup && popupAdapter) {
             popupAdapter->finish();
         }
     }
 
+    void hideEveryPanel()
+    {
+        for (QWidget *panel : panels()) {
+            setOverlayVisible(panel, false);
+        }
+        syncPanelButtons();
+        if (popupAdapter) {
+            popupAdapter->finish();
+        }
+    }
+
+    void syncPanelButtons()
+    {
+        for (auto it = panelButtons.cbegin(); it != panelButtons.cend(); ++it) {
+            if (it.value()) {
+                it.value()->setChecked(it.key()->isVisible());
+            }
+        }
+    }
+
     void hideAllOverlays()
     {
-        hidePanels();
+        hideEveryPanel();
         clearAvailableViewport();
+        hideBars();
+        setOverlayVisible(restoreControls, false);
+    }
+
+    void hideBars()
+    {
+        setOverlayVisible(valueBubble, false);
         setOverlayVisible(sideBar, false);
-        setOverlayVisible(topBar, false);
-        setOverlayVisible(restoreControlsButton, false);
+        setOverlayVisible(documentBar, false);
+        setOverlayVisible(toolBar, false);
+        setOverlayVisible(drawBar, false);
     }
 
     void applyCanvasOnlyStartupMode()
@@ -983,7 +1137,7 @@ private:
 
         ensureStylusDevice();
         leaveEraserMode();
-        KoToolManager::instance()->switchToolRequested(QStringLiteral("KritaShape/KisToolBrush"));
+        KoToolManager::instance()->switchToolRequested(BrushToolId);
         viewManager->paintOpBox()->resourceSelected(resource);
     }
 
@@ -991,7 +1145,7 @@ private:
     {
         ensureStylusDevice();
         leaveEraserMode();
-        KoToolManager::instance()->switchToolRequested(QStringLiteral("KritaShape/KisToolBrush"));
+        KoToolManager::instance()->switchToolRequested(BrushToolId);
 
         KisPaintOpPresetSP current = viewManager->canvasResourceProvider()->currentPreset();
         if (current && current->paintOp().id() == QStringLiteral("colorsmudge") && lastBrushPreset) {
@@ -1027,16 +1181,11 @@ private:
         if (!smudgePreset) {
             viewManager->showFloatingMessage(i18n("No Color Smudge preset is available"), QIcon(), 2500);
             ensureBrushPanel();
-            if (brushPanel) {
-                refreshCanvasAndLayout();
-                setOverlayVisible(brushPanel, true);
-                popupAdapter->registerWith(viewManager->inputManager());
-                scheduleLayout();
-            }
+            togglePanel(brushPanel);
             return;
         }
 
-        KoToolManager::instance()->switchToolRequested(QStringLiteral("KritaShape/KisToolBrush"));
+        KoToolManager::instance()->switchToolRequested(BrushToolId);
         viewManager->paintOpBox()->resourceSelected(smudgePreset);
     }
 
@@ -1071,24 +1220,47 @@ private:
         }
     }
 
+    bool isErasing() const
+    {
+        return (eraserAction && eraserAction->isChecked()) || (eraseModeAction && eraseModeAction->isChecked());
+    }
+
+    static bool isSmudge(const KisPaintOpPresetSP &preset)
+    {
+        return preset && preset->paintOp().id() == QStringLiteral("colorsmudge");
+    }
+
+    bool brushIsActive() const
+    {
+        return activeToolGroup() < 0 && !isErasing()
+            && !isSmudge(viewManager->canvasResourceProvider()->currentPreset());
+    }
+
     void syncToolButtons(const KisPaintOpPresetSP &preset)
     {
-        if (!brushButton || !smudgeButton) {
+        if (!brushButton || !smudgeButton || !eraserButton) {
             return;
         }
 
-        const bool erasing = (eraserAction && eraserAction->isChecked())
-            || (eraseModeAction && eraseModeAction->isChecked());
-        const bool smudging = !erasing && preset
-            && preset->paintOp().id() == QStringLiteral("colorsmudge");
-        QSignalBlocker brushBlocker(brushButton);
-        QSignalBlocker smudgeBlocker(smudgeButton);
-        brushButton->setChecked(!erasing && !smudging);
-        smudgeButton->setChecked(smudging);
-        if (eraserButton) {
-            QSignalBlocker eraserBlocker(eraserButton);
-            eraserButton->setChecked(erasing);
+        const int activeGroup = activeToolGroup();
+        for (int i = 0; i < toolGroups.size(); ++i) {
+            ToolGroup &group = toolGroups[i];
+            group.button->setChecked(i == activeGroup);
+            if (i == activeGroup) {
+                // The button returns to the variant that was used last.
+                group.currentId = KoToolManager::instance()->activeToolId();
+            }
         }
+        if (moreToolsButton) {
+            moreToolsButton->setChecked(activeGroup >= visibleToolGroups);
+        }
+
+        const bool painting = activeGroup < 0;
+        const bool erasing = isErasing();
+        const bool smudging = !erasing && isSmudge(preset);
+        brushButton->setChecked(painting && !erasing && !smudging);
+        smudgeButton->setChecked(painting && smudging);
+        eraserButton->setChecked(painting && erasing);
     }
 
     qreal maximumBrushSize() const
@@ -1096,56 +1268,62 @@ private:
         return qMax<qreal>(1.0, KisImageConfig(true).maxBrushSize());
     }
 
-    qreal sliderToBrushSize(int value) const
+    static QString sizeText(qreal size)
     {
-        const qreal maximum = maximumBrushSize();
-        const qreal ratio = maximum / MinimumBrushSize;
-        const qreal position = qreal(value) / qreal(SliderResolution);
-        return MinimumBrushSize * std::pow(ratio, position);
+        return i18nc("Brush size in pixels",
+                     "%1 px",
+                     size < 10.0 ? QString::number(size, 'f', 1) : QString::number(qRound(size)));
     }
 
-    int brushSizeToSlider(qreal size) const
+    static QString opacityText(qreal opacity)
     {
-        const qreal maximum = maximumBrushSize();
-        const qreal clamped = qBound(MinimumBrushSize, size, maximum);
-        const qreal position = std::log(clamped / MinimumBrushSize)
-            / std::log(maximum / MinimumBrushSize);
-        return qRound(position * SliderResolution);
+        return i18nc("Brush opacity percentage", "%1%", qRound(opacity * 100.0));
     }
 
-    void updateSizeLabel(qreal size)
+    void updateSizeSlider(qreal size)
     {
-        if (!sizeLabel) {
-            return;
+        if (sizeSlider) {
+            sizeSlider->setPosition(Dynamics::sizeToPosition(size, maximumBrushSize()));
+            sizeSlider->setValueText(sizeText(size));
         }
-        sizeLabel->setText(size < 10.0
-                               ? i18nc("Brush size in pixels", "%1 px", QString::number(size, 'f', 1))
-                               : i18nc("Brush size in pixels", "%1 px", qRound(size)));
     }
 
-    void updateOpacityLabel(qreal opacity)
+    void updateOpacitySlider(qreal opacity)
     {
-        if (opacityLabel) {
-            opacityLabel->setText(i18nc("Brush opacity percentage", "%1%", qRound(opacity * 100.0)));
+        if (opacitySlider) {
+            opacitySlider->setPosition(opacity);
+            opacitySlider->setValueText(opacityText(opacity));
         }
     }
 
     void updateColorButton(const KoColor &color)
     {
-        if (!colorButton) {
-            return;
+        if (colorButton) {
+            colorButton->setWell(color.toQColor());
+        }
+    }
+
+    void updateDocument()
+    {
+        KisDocument *document = viewManager ? viewManager->document() : nullptr;
+        if (document != currentDocument) {
+            QObject::disconnect(documentPathConnection);
+            currentDocument = document;
+            if (document) {
+                documentPathConnection = connect(document, &KisDocument::sigPathChanged, this, [this] {
+                    updateDocument();
+                    scheduleLayout();
+                });
+            }
         }
 
-        const qreal pixelRatio = colorButton->devicePixelRatioF();
-        QPixmap swatch(QSize(34, 34) * pixelRatio);
-        swatch.setDevicePixelRatio(pixelRatio);
-        swatch.fill(Qt::transparent);
-        QPainter painter(&swatch);
-        painter.setRenderHint(QPainter::Antialiasing, true);
-        painter.setPen(QPen(QColor(235, 235, 235), 2));
-        painter.setBrush(color.toQColor());
-        painter.drawEllipse(QRectF(3, 3, 28, 28));
-        colorButton->setIcon(QIcon(swatch));
+        const QString fileName = document ? QFileInfo(document->path()).completeBaseName() : QString();
+        titleButton->setLabel(fileName.isEmpty() ? i18nc("Name of a new document", "Untitled") : fileName);
+    }
+
+    static bool leftHanded()
+    {
+        return KisConfig(true).readEntry<bool>(LeftHandedKey, false);
     }
 
     void scheduleLayout()
@@ -1239,39 +1417,32 @@ private:
             return;
         }
 
-        const QRect inner = contentRect.adjusted(OverlayMargin,
-                                                 OverlayMargin,
-                                                 -OverlayMargin,
-                                                 -OverlayMargin);
-        if (inner.width() < ToolButtonExtent || inner.height() < ToolButtonExtent) {
+        QRect inner = contentRect.adjusted(OverlayMargin, OverlayMargin, -OverlayMargin, -OverlayMargin);
+        QRect topRow = inner;
+        topRow.setLeft(topRow.left() + windowControlsInset());
+        if (topRow.width() < CapsuleHeight || inner.height() < CapsuleHeight) {
             hideAllOverlays();
             return;
         }
 
         const bool controlsVisible = !touchUiAction || touchUiAction->isChecked();
         if (!controlsVisible) {
-            hidePanels();
+            hideEveryPanel();
             clearAvailableViewport();
-            setOverlayVisible(sideBar, false);
-            setOverlayVisible(topBar, false);
-            if (restoreControlsButton) {
-                setOverlayGeometry(restoreControlsButton,
-                                   QRect(inner.x(), inner.y(), ToolButtonExtent, ToolButtonExtent));
-                setOverlayVisible(restoreControlsButton, true);
-                restoreControlsButton->raise();
-            }
+            hideBars();
+            setOverlayGeometry(restoreControls, QRect(topRow.topLeft(), QSize(CapsuleHeight, CapsuleHeight)));
+            setOverlayVisible(restoreControls, true);
+            restoreControls->raise();
             return;
         }
 
-        setOverlayVisible(restoreControlsButton, false);
-        const QRect topBarGeometry(contentRect.x(),
-                                   contentRect.y(),
-                                   contentRect.width(),
-                                   TopBarHeight);
-        setOverlayGeometry(topBar, topBarGeometry);
+        setOverlayVisible(restoreControls, false);
+        updateDocument();
+        layoutTopRow(topRow);
 
+        // A fitted image stays clear of the floating bars at the top.
         QRect availableViewport = contentRect;
-        availableViewport.setTop(topBarGeometry.bottom() + 1);
+        availableViewport.setTop(inner.top() + CapsuleHeight);
         const QRect localAvailableViewport(
             canvas->mapFrom(mainWindow, availableViewport.topLeft()),
             availableViewport.size());
@@ -1279,54 +1450,142 @@ private:
             KisQuickPinchTransform::availableViewportPropertyName(),
             QRectF(localAvailableViewport.intersected(canvas->rect())));
 
-        const bool showSecondary = inner.width() >= 720;
-        galleryButton->show();
-        for (const QPointer<QToolButton> &button : std::as_const(secondaryButtons)) {
-            button->setVisible(showSecondary);
+        inner.setTop(inner.top() + CapsuleHeight + BarSpacing);
+        layoutSideBar(inner);
+        layoutPanels(inner);
+    }
+
+    /// The width that the window controls of iPadOS take from the top row.
+    int windowControlsInset() const
+    {
+#ifdef Q_OS_IOS
+        if (window && window->screen()) {
+            const QSize screenSize = window->screen()->size();
+            const bool fillsScreen = window->width() >= screenSize.width() && window->height() >= screenSize.height();
+            return fillsScreen ? 0 : WindowControlsWidth;
+        }
+#endif
+        return 0;
+    }
+
+    /// The width of a bar that shows only this number of icon buttons.
+    static int buttonRowWidth(int count)
+    {
+        return 2 * CapsulePadding + count * TouchTarget + qMax(0, count - 1);
+    }
+
+    void layoutTopRow(const QRect &row)
+    {
+        const int drawWidth = drawBar->sizeHint().width();
+        const int groupCount = toolGroups.size();
+
+        const auto toolWidth = [groupCount](int visible) {
+            return buttonRowWidth(visible < groupCount ? visible + 1 : groupCount);
+        };
+
+        // The title gives way first. Then the last tools move to a menu.
+        int titleWidth = MaximumTitleWidth;
+        int visible = groupCount;
+        int documentWidth = documentBarWidth(titleWidth);
+        const auto fits = [&] {
+            return documentWidth + toolWidth(visible) + drawWidth + 2 * BarSpacing <= row.width();
+        };
+        for (const int narrower : {110, 64, 0}) {
+            if (fits()) {
+                break;
+            }
+            titleWidth = narrower;
+            documentWidth = documentBarWidth(titleWidth);
+        }
+        while (visible > 0 && !fits()) {
+            --visible;
         }
 
-        const int sideTop = topBarGeometry.bottom() + 1 + OverlayMargin;
-        const int sideHeight = inner.bottom() - sideTop + 1;
-        setOverlayGeometry(sideBar, QRect(inner.x(), sideTop, SideBarWidth, qMax(0, sideHeight)));
-        setOverlayVisible(sideBar, sideHeight >= 260);
+        visibleToolGroups = visible;
+        for (int i = 0; i < groupCount; ++i) {
+            toolGroups.at(i).button->setVisible(i < visible);
+        }
+        moreToolsButton->setVisible(visible < groupCount);
+        syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
 
-        if (sideHeight < 240) {
-            hidePanels();
-        }
+        const QSize documentSize(documentWidth, CapsuleHeight);
+        const QSize toolSize(toolWidth(visible), CapsuleHeight);
+        const QSize drawSize(drawWidth, CapsuleHeight);
+        const bool mirrored = leftHanded();
+        const int leftWidth = mirrored ? drawWidth : documentWidth;
+        const int rightWidth = mirrored ? documentWidth : drawWidth;
 
-        if (brushPanel) {
-            const int panelWidth = qMin(inner.width(), qMin(480, qMax(340, inner.width() * 2 / 5)));
-            const int panelHeight = qMin(650, qMax(0, sideHeight));
-            setOverlayGeometry(brushPanel,
-                               QRect(inner.right() - panelWidth + 1, sideTop, panelWidth, panelHeight));
-        }
-        if (layerPanel) {
-            const int panelWidth = qMin(inner.width(), qMin(480, qMax(300, inner.width() / 2)));
-            const int panelHeight = qMin(650, qMax(0, sideHeight));
-            setOverlayGeometry(layerPanel,
-                               QRect(inner.right() - panelWidth + 1, sideTop, panelWidth, panelHeight));
-        }
-        if (colorPanel) {
-            const QSize preferredSize = colorPanel->sizeHint().expandedTo(QSize(360, 420));
-            const int panelWidth = qMin(inner.width(), qMin(520, preferredSize.width()));
-            const int panelHeight = qMin(qMax(0, sideHeight), qMin(650, preferredSize.height()));
-            setOverlayGeometry(colorPanel,
-                               QRect(inner.right() - panelWidth + 1, sideTop, panelWidth, panelHeight));
-        }
+        const QPoint left = row.topLeft();
+        const QPoint right(row.right() + 1 - rightWidth, row.top());
+        setOverlayGeometry(documentBar, QRect(mirrored ? right : left, documentSize));
+        setOverlayGeometry(drawBar, QRect(mirrored ? left : right, drawSize));
 
-        setOverlayVisible(topBar, true);
-        topBar->raise();
-        if (sideBar->isVisible()) {
+        const int freeLeft = row.left() + leftWidth;
+        const int freeWidth = right.x() - freeLeft;
+        toolBarGeometry = QRect(QPoint(freeLeft + (freeWidth - toolSize.width()) / 2, row.top()), toolSize);
+        setOverlayGeometry(toolBar, toolBarGeometry);
+
+        for (Capsule *bar : {documentBar.data(), toolBar.data(), drawBar.data()}) {
+            setOverlayVisible(bar, true);
+            bar->raise();
+        }
+    }
+
+    /// Applies a width of the title and returns the width of the whole bar.
+    int documentBarWidth(int titleWidth)
+    {
+        titleButton->setVisible(titleWidth > 0);
+        if (titleWidth > 0) {
+            titleButton->setMaximumLabelWidth(titleWidth);
+        }
+        return documentBar->sizeHint().width();
+    }
+
+    void layoutSideBar(const QRect &area)
+    {
+        const int width = sideBar->sizeHint().width();
+        const int height = qMin(SideBarHeight, area.height());
+        const int x = leftHanded() ? area.right() + 1 - width : area.left();
+        sideBarGeometry = QRect(x, area.top() + (area.height() - height) / 2, width, height);
+        setOverlayGeometry(sideBar, sideBarGeometry);
+        const bool visible = height >= MinimumSideBarHeight;
+        setOverlayVisible(sideBar, visible);
+        if (visible) {
             sideBar->raise();
         }
-        if (brushPanel && brushPanel->isVisible()) {
-            brushPanel->raise();
+    }
+
+    void layoutPanels(const QRect &area)
+    {
+        if (area.height() < MinimumPanelHeight) {
+            hideEveryPanel();
+            return;
         }
-        if (layerPanel && layerPanel->isVisible()) {
-            layerPanel->raise();
-        }
-        if (colorPanel && colorPanel->isVisible()) {
-            colorPanel->raise();
+
+        const bool mirrored = leftHanded();
+        const auto place = [&](QWidget *panel, int width, int height, int left) {
+            if (!panel) {
+                return;
+            }
+            const QSize size(qMin(width, area.width()), qMin(height, area.height()));
+            const int x = qBound(area.left(), left, area.right() + 1 - size.width());
+            setOverlayGeometry(panel, QRect(QPoint(x, area.top()), size));
+            if (panel->isVisible()) {
+                panel->raise();
+            }
+        };
+
+        // Each panel opens below the bar with its button.
+        const int drawSide = mirrored ? area.left() : area.right() + 1 - PanelWidth;
+        const int documentSide = mirrored ? area.right() + 1 - PanelWidth : area.left();
+        place(brushPanel, PanelWidth, 720, drawSide);
+        place(layerPanel, PanelWidth, 600, drawSide);
+        place(commandPanel, PanelWidth, 720, documentSide);
+        place(toolPanel, PanelWidth, 460, toolBarGeometry.center().x() - PanelWidth / 2);
+        if (colorPanel) {
+            const QSize preferred = colorPanel->sizeHint().expandedTo(QSize(360, 420));
+            const int width = qMin(520, preferred.width());
+            place(colorPanel, width, qMin(650, preferred.height()), mirrored ? area.left() : area.right() + 1 - width);
         }
     }
 
@@ -1368,28 +1627,54 @@ private:
     /// Empty on iPadOS, see addOverlay().
     QHash<QWidget *, KisCanvasOverlay *> overlays;
 
-    QPointer<QFrame> topBar;
-    QPointer<QFrame> sideBar;
-    QPointer<QFrame> brushPanel;
-    QPointer<QFrame> layerPanel;
-    QPointer<KisPresetChooser> brushChooser;
-    QPointer<KisDockerHud> layerHud;
+    struct ToolGroup {
+        QString name;
+        QStringList toolIds;
+        /// The tool that the button activates.
+        QString currentId;
+        QPointer<IconButton> button;
+    };
+
+    QPointer<Capsule> documentBar;
+    QPointer<Capsule> toolBar;
+    QPointer<Capsule> drawBar;
+    QPointer<Capsule> sideBar;
+    QPointer<Capsule> restoreControls;
+    QPointer<ValueBubble> valueBubble;
+    QRect toolBarGeometry;
+    QRect sideBarGeometry;
+
+    QPointer<Panel> brushPanel;
+    QPointer<Panel> layerPanel;
+    QPointer<Panel> toolPanel;
+    QPointer<Panel> commandPanel;
     QPointer<KisDlgInternalColorSelector> colorPanel;
+    /// The buttons that are highlighted while their panel is open.
+    QHash<QWidget *, QPointer<IconButton>> panelButtons;
+    QPointer<KisIOSTouchBrushPanel> brushContent;
+    QPointer<KisIOSTouchCommandList> commandList;
+    QPointer<ChipBar> toolVariants;
+    QMenu *interfaceMenu {nullptr};
 
-    QPointer<QToolButton> galleryButton;
-    QPointer<QToolButton> hideControlsButton;
-    QPointer<QToolButton> restoreControlsButton;
-    QPointer<QToolButton> brushButton;
-    QPointer<QToolButton> smudgeButton;
-    QPointer<QToolButton> eraserButton;
-    QPointer<QToolButton> layerButton;
-    QPointer<QToolButton> colorButton;
-    QList<QPointer<QToolButton>> secondaryButtons;
+    QPointer<IconButton> galleryButton;
+    QPointer<IconButton> titleButton;
+    QPointer<IconButton> commandButton;
+    QPointer<IconButton> hideControlsButton;
+    QPointer<IconButton> moreToolsButton;
+    QPointer<IconButton> brushButton;
+    QPointer<IconButton> smudgeButton;
+    QPointer<IconButton> eraserButton;
+    QPointer<IconButton> layerButton;
+    QPointer<IconButton> colorButton;
+    QList<ToolGroup> toolGroups;
+    int visibleToolGroups {0};
+    bool toolHintShown {false};
 
-    QPointer<QLabel> sizeLabel;
-    QPointer<QLabel> opacityLabel;
-    QPointer<QSlider> sizeSlider;
-    QPointer<QSlider> opacitySlider;
+    QPointer<TrackSlider> sizeSlider;
+    QPointer<TrackSlider> opacitySlider;
+
+    QPointer<KisDocument> currentDocument;
+    QMetaObject::Connection documentPathConnection;
 
     QPointer<KisResourceModel> resourceModel;
     KisPaintOpPresetSP lastBrushPreset;

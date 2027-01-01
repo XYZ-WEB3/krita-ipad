@@ -72507,6 +72507,144 @@ msgctxt "action"
 msgid "Show Drawing Controls"
 msgstr "Показать элементы управления рисованием"
 
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:174
+msgctxt "Tab of the brush panel"
+msgid "Library"
+msgstr "Библиотека"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:175
+msgctxt "Tab of the brush panel"
+msgid "Settings"
+msgstr "Настройки"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:287
+msgid "Brush Flow"
+msgstr "Поток кисти"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:293
+msgid "Line Smoothing"
+msgstr "Сглаживание линий"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:297
+msgid "Pen pressure changes"
+msgstr "Нажим пера меняет"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:301
+msgctxt "Changed by pen pressure"
+msgid "Size"
+msgstr "Размер"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:302
+msgctxt "Changed by pen pressure"
+msgid "Opacity"
+msgstr "Непрозрачность"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:304
+msgid "Pressure sensitivity for all brushes"
+msgstr "Чувствительность к нажиму для всех кистей"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:305
+msgctxt "Pressure sensitivity"
+msgid "Soft"
+msgstr "Мягкая"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:306
+msgctxt "Pressure sensitivity"
+msgid "Normal"
+msgstr "Обычная"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:307
+msgctxt "Pressure sensitivity"
+msgid "Firm"
+msgstr "Жёсткая"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:319
+msgid "Tilt changes the size"
+msgstr "Наклон меняет размер"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:320
+msgid "Barrel roll turns the brush"
+msgstr "Вращение пера поворачивает кисть"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:338
+msgctxt "Undo the changes of a brush"
+msgid "Reset"
+msgstr "Сбросить"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:340
+msgctxt "Keep the changes of a brush"
+msgid "Save"
+msgstr "Сохранить"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:358
+msgid "All Brush Settings"
+msgstr "Все настройки кисти"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:422
+msgctxt "Favorite brushes"
+msgid "Favorites"
+msgstr "Избранное"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:423
+msgctxt "All brushes"
+msgid "All"
+msgstr "Все"
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:598
+msgctxt "Line smoothing"
+msgid "Off"
+msgstr "Выкл."
+
+#: plugins/extensions/iostouchui/KisIOSTouchBrushPanel.cpp:606
+msgid "Stabilizer"
+msgstr "Стабилизатор"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:490
+msgid "All Commands"
+msgstr "Все команды"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:538
+msgid "Drawing Assistants"
+msgstr "Вспомогательные линии"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:543
+msgid "More Tools"
+msgstr "Другие инструменты"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:613
+msgid "Tap the tool again to see its options"
+msgstr "Коснитесь инструмента ещё раз, чтобы открыть его параметры"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:798
+msgid "Keep open while drawing"
+msgstr "Не закрывать во время рисования"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:837
+msgid "Search commands"
+msgstr "Поиск команд"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:837
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:844
+msgid "Touch Interface"
+msgstr "Сенсорный интерфейс"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:845
+msgid "Left-Handed Layout"
+msgstr "Расположение для левши"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:1321
+msgctxt "Name of a new document"
+msgid "Untitled"
+msgstr "Без имени"
+
+#: plugins/extensions/iostouchui/iostouchui.cpp:541
+msgctxt "Tool that picks a color from the image"
+msgid "Eyedropper"
+msgstr "Пипетка"
+
 #, kde-format
 msgctxt "action"
 msgid "Show the drawing controls in Canvas-only mode"
