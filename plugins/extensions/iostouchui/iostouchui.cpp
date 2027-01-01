@@ -87,6 +87,8 @@ constexpr int BarSpacing = 10;
 constexpr int SideBarHeight = 470;
 constexpr int MinimumSideBarHeight = 250;
 constexpr int PanelWidth = 336;
+/// The options of the fill and selection tools do not fit in a usual panel.
+constexpr int ToolPanelWidth = 420;
 constexpr int MinimumPanelHeight = 190;
 constexpr int BubbleSpacing = 14;
 constexpr int MaximumTitleWidth = 180;
@@ -114,6 +116,7 @@ const QString MenuStyle = QStringLiteral(
     "  background-color: rgb(44, 44, 46);"
     "  color: white;"
     "  border: 1px solid rgba(255, 255, 255, 26);"
+    "  border-radius: 14px;"
     "  padding: 6px;"
     "}"
     "QMenu::item { padding: 12px 22px; border-radius: 8px; }"
@@ -454,6 +457,15 @@ private:
         return button;
     }
 
+    static void prepareMenu(QMenu *menu)
+    {
+        // The corners outside of the rounded border stay transparent.
+        menu->setWindowFlag(Qt::FramelessWindowHint);
+        menu->setWindowFlag(Qt::NoDropShadowWindowHint);
+        menu->setAttribute(Qt::WA_TranslucentBackground);
+        menu->setStyleSheet(MenuStyle);
+    }
+
     void createDocumentBar()
     {
         documentBar = new Capsule(Qt::Horizontal, mainWindow);
@@ -467,7 +479,7 @@ private:
         titleButton = new IconButton(Glyph::None, i18n("Document"), documentBar);
         titleButton->setMaximumLabelWidth(MaximumTitleWidth);
         auto *menu = new QMenu(titleButton);
-        menu->setStyleSheet(MenuStyle);
+        prepareMenu(menu);
         for (const QString &id : {QStringLiteral("file_save"),
                                   QStringLiteral("file_save_as"),
                                   QStringLiteral("file_export_file"),
@@ -545,7 +557,7 @@ private:
         moreToolsButton = new IconButton(Glyph::Expand, i18n("More Tools"), toolBar);
         moreToolsButton->setCheckable(true);
         auto *menu = new QMenu(moreToolsButton);
-        menu->setStyleSheet(MenuStyle);
+        prepareMenu(menu);
         connect(menu, &QMenu::aboutToShow, this, [this, menu] {
             menu->clear();
             for (int i = visibleToolGroups; i < toolGroups.size(); ++i) {
@@ -1598,7 +1610,7 @@ private:
         place(brushPanel, PanelWidth, 720, drawSide);
         place(layerPanel, PanelWidth, 600, drawSide);
         place(commandPanel, PanelWidth, 720, documentSide);
-        place(toolPanel, PanelWidth, 460, toolBarGeometry.center().x() - PanelWidth / 2);
+        place(toolPanel, ToolPanelWidth, 560, toolBarGeometry.center().x() - ToolPanelWidth / 2);
         if (colorPanel) {
             const QSize preferred = colorPanel->sizeHint().expandedTo(QSize(360, 420));
             const int width = qMin(520, preferred.width());

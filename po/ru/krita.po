@@ -72119,7 +72119,7 @@ msgstr "Нет доступных профилей кисти «Цветное �
 #, kde-format
 msgctxt "Brush size in pixels"
 msgid "%1 px"
-msgstr "%1 px"
+msgstr "%1 пикс."
 
 #: plugins/extensions/iostouchui/iostouchui.cpp
 #, kde-format
