@@ -591,18 +591,18 @@ bool KisView::queryClose()
             name = i18n("Untitled");
 
         int res = QMessageBox::warning(this,
-                                       i18nc("@title:window", "LibrePaint"),
-                                       i18n("<p>The document <b>'%1'</b> has been modified.</p><p>Do you want to save it?</p>", name),
-                                       QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::Yes);
+                                       i18nc("@title:window", "Save the changes?"),
+                                       i18n("The picture '%1' has changes that are not saved. They will be lost if you do not save them.", name),
+                                       QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
 
         switch (res) {
-        case QMessageBox::Yes : {
+        case QMessageBox::Save : {
             bool isNative = (document()->mimeType() == document()->nativeFormatMimeType());
             if (!viewManager()->mainWindow()->saveDocument(document(), !isNative, false))
                 return false;
             break;
         }
-        case QMessageBox::No : {
+        case QMessageBox::Discard : {
             canvasBase()->requestStrokeCancellationForTool();
             viewManager()->blockUntilOperationsFinishedForced(image());
             Krita::Document::KisDocumentAutoSaveFiles::removeForDocument(

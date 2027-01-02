@@ -1442,6 +1442,27 @@ void installPythonPluginUITranslator(KisApplication &app)
     KisApplication::installTranslator(translator);
 }
 
+/// The catalog of Qt calls this button "Discard", which does not tell that it
+/// closes a picture without saving.
+class DiscardButtonTranslator : public QTranslator
+{
+public:
+    using QTranslator::QTranslator;
+
+    bool isEmpty() const override
+    {
+        return false;
+    }
+
+    QString translate(const char *context, const char *sourceText, const char *, int) const override
+    {
+        if (qstrcmp(context, "QPlatformTheme") == 0 && qstrcmp(sourceText, "Discard") == 0) {
+            return i18nc("@action:button Closes without saving the changes", "Don't Save");
+        }
+        return QString();
+    }
+};
+
 void installQtTranslations(KisApplication &app)
 {
     const QStringList qtCatalogs = {
@@ -1583,6 +1604,8 @@ void installTranslators(KisApplication &app)
     installPythonPluginUITranslator(app);
     installQtTranslations(app);
     installEcmTranslations(app);
+    // The translator that was installed last is asked first.
+    KisApplication::installTranslator(new DiscardButtonTranslator(&app));
 }
 
 } // namespace

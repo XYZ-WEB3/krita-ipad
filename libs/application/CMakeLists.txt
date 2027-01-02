@@ -123,6 +123,8 @@ set(kritaapplicationui_LIB_SRCS
     ui/orchestration/KisQtWidgetsTweaker.h
     ui/orchestration/KisResourceServerProvider.cpp
     ui/orchestration/KisResourceServerProvider.h
+    ui/orchestration/KisTouchDialogStyle.cpp
+    ui/orchestration/KisTouchDialogStyle.h
     ui/orchestration/kis_action.cpp
     ui/orchestration/kis_action.h
     ui/orchestration/kis_action_manager.cpp

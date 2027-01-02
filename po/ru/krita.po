@@ -37471,6 +37471,25 @@ msgstr "Слой заблокирован."
 msgid "Layer is invisible."
 msgstr "Слой невидим."
 
+#: libs/application/ui/workspace/KisView.cpp
+msgctxt "@title:window"
+msgid "Save the changes?"
+msgstr "Сохранить изменения?"
+
+#: libs/application/ui/workspace/KisView.cpp
+#, kde-format
+msgid ""
+"The picture '%1' has changes that are not saved. They will be lost if you do "
+"not save them."
+msgstr ""
+"В рисунке «%1» есть несохранённые изменения. Если их не сохранить, они "
+"пропадут."
+
+#: krita/main.cc
+msgctxt "@action:button Closes without saving the changes"
+msgid "Don't Save"
+msgstr "Не сохранять"
+
 #: libs/ui/KisView.cpp:1171
 #, kde-format
 msgid ""

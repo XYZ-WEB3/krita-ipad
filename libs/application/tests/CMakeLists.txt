@@ -5,6 +5,15 @@ kis_add_test(
 )
 
 kis_add_test(
+    KisTouchDialogStyleTest.cpp
+    ../ui/orchestration/KisTouchDialogStyle.cpp
+    TEST_NAME KisTouchDialogStyleTest
+    LINK_LIBRARIES
+        Qt${QT_MAJOR_VERSION}::Test
+        Qt${QT_MAJOR_VERSION}::Widgets
+)
+
+kis_add_test(
     KisSnapConfigContractTest.cpp
     TEST_NAME KisSnapConfigContractTest
     LINK_LIBRARIES
