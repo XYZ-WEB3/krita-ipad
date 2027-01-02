@@ -20,24 +20,29 @@
 
 struct KisSelectionActionsPanelHandle::Private
 {
-    Private(int size) { this->size = size;};
+    Private(const QSize &handleSize, bool isTouch)
+        : size(handleSize.width())
+        , touch(isTouch)
+    {
+    }
     QCursor default_cursor;
     QCursor held_cursor;
     QIcon handle_icon;
     int size;
+    bool touch;
     Orientation orientation;
 };
 
-KisSelectionActionsPanelHandle::KisSelectionActionsPanelHandle(int size, Orientation orientation, QWidget *parent)
+KisSelectionActionsPanelHandle::KisSelectionActionsPanelHandle(const QSize &size, bool touch, Orientation orientation, QWidget *parent)
     : QWidget(parent)
-    , d(new Private(size))
+    , d(new Private(size, touch))
 {
     d->orientation = orientation;
     d->default_cursor = Qt::OpenHandCursor;
     d->held_cursor = Qt::ClosedHandCursor;
     d->handle_icon = KisIconUtils::loadIcon("drag-handle");
     this->setCursor(d->default_cursor);
-    setFixedSize(size, size);
+    setFixedSize(size);
     setAttribute(Qt::WA_AcceptTouchEvents);
 }
 
@@ -60,6 +65,19 @@ void KisSelectionActionsPanelHandle::set_held(bool held)
 void KisSelectionActionsPanelHandle::draw(QPainter& painter, const KoColorDisplayRendererInterface *renderInterface)
 {
     QRect rect = geometry();
+    if (d->touch) {
+        painter.save();
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(255, 255, 255, 120));
+        for (int column = -1; column <= 1; column += 2) {
+            for (int row = -1; row <= 1; ++row) {
+                painter.drawEllipse(QRectF(rect).center() + QPointF(column * 3.5, row * 7), 2, 2);
+            }
+        }
+        painter.restore();
+        return;
+    }
     QPoint offset;
 
     // Adjust the rect a bit to fill the right side of the bar properly

@@ -14,7 +14,7 @@ class KoColorDisplayRendererInterface;
 ///Custom widget for selection actions panel buttons, to prevent them being drawn over the pop-up palette
 class KisSelectionActionsPanelButton : public QAbstractButton {
   public:
-    KisSelectionActionsPanelButton(const QString& iconName, const QString &tooltip, int size, QWidget *parent);
+    KisSelectionActionsPanelButton(const QString& iconName, const QString &tooltip, const QSize &size, const QString &caption, QWidget *parent);
     ~KisSelectionActionsPanelButton();
     void draw(QPainter &painter, const KoColorDisplayRendererInterface *displayRendererInterface);
 protected:
@@ -23,6 +23,10 @@ protected:
     bool event(QEvent* event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
     void mousePressEvent(QMouseEvent* event) override;
+private:
+    void drawWithCaption(QPainter &painter);
+
+    QString m_caption;
 };
 
 

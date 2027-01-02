@@ -172,6 +172,11 @@ void KoDialogPrivate::init(KoDialog *q)
 
     dirty = false;
 
+    if (qApp->property("kritaTouchInterface").toBool()) {
+        // The touch style paints the dialog as a rounded card.
+        q->setAttribute(Qt::WA_TranslucentBackground);
+    }
+
     q->setButtons(KoDialog::Ok | KoDialog::Cancel);
     q->setDefaultButton(KoDialog::Ok);
 

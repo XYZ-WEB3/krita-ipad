@@ -16,7 +16,7 @@
 class QAction;
 class QAbstractButton;
 class QPainter;
-class QSize;
+#include <QSize>
 class QWidget;
 
 namespace KisSelectionActionsPanelSource
@@ -39,6 +39,8 @@ struct ActionButtonData
     QString iconName;
     QString tooltip;
     Action action;
+    /// Shown below the icon on the large buttons of the touch interface.
+    QString caption {};
 };
 
 struct PanelConfig
@@ -48,6 +50,13 @@ struct PanelConfig
     Behavior behavior {Behavior::FreeFloating};
 };
 
+struct Metrics
+{
+    QSize button;
+    QSize handle;
+};
+
+Metrics metrics();
 QVector<ActionButtonData> actionButtons();
 QWidget *canvasWidget(KisViewManager *viewManager);
 QWidget *canvasWidget(KisCanvasWidgetBase *canvas);
@@ -56,12 +65,12 @@ QRectF selectionRect(KisViewManager *viewManager);
 const KoColorDisplayRendererInterface *displayRenderer(KisViewManager *viewManager);
 
 QAbstractButton *createActionButton(const ActionButtonData &data,
-                                    int size,
+                                    const QSize &size,
                                     QWidget *parent);
 void connectActionButton(QAbstractButton *button,
                          KisViewManager *viewManager,
                          Action action);
-QWidget *createHandle(int size, Orientation orientation, QWidget *parent);
+QWidget *createHandle(const QSize &size, Orientation orientation, QWidget *parent);
 QAction *createDisableAction(QObject *parent);
 QAction *configureAction(KisViewManager *viewManager);
 void connectEnvironment(KisViewManager *viewManager, QObject *panel);

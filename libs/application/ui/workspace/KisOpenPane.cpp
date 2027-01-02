@@ -122,6 +122,10 @@ KisOpenPane::KisOpenPane(QWidget *parent, const QStringList& mimeFilter, const Q
     : QDialog(parent)
     , d(new KisOpenPanePrivate)
 {
+    if (qApp->property("kritaTouchInterface").toBool()) {
+        // The touch style paints the dialog as a rounded card.
+        setAttribute(Qt::WA_TranslucentBackground);
+    }
     d->setupUi(this);
 
     m_mimeFilter = mimeFilter;

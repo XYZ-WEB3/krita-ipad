@@ -8,6 +8,7 @@
 
 #include <QDialogButtonBox>
 #include <QMessageBox>
+#include <QLabel>
 #include <QPushButton>
 #include <QStyleFactory>
 #include <QTest>
@@ -20,6 +21,8 @@ private Q_SLOTS:
     void answersAreLargeAndHaveNoIcons();
     void defaultAnswerHasTheAccentColor();
     void otherButtonsKeepTheirSize();
+    void modalDialogIsACardAboveADimmedWindow();
+    void windowsThatAreNotModalAreNotDimmed();
 };
 
 void KisTouchDialogStyleTest::initTestCase()
@@ -70,6 +73,58 @@ void KisTouchDialogStyleTest::otherButtonsKeepTheirSize()
     QScopedPointer<QStyle> fusion(QStyleFactory::create(QStringLiteral("fusion")));
     button.setStyle(fusion.data());
     QCOMPARE(styled, button.sizeHint());
+}
+
+namespace
+{
+QWidget *backdrop(const QWidget &window)
+{
+    return window.findChild<QWidget *>(QStringLiteral("touch-dialog-backdrop"), Qt::FindDirectChildrenOnly);
+}
+}
+
+void KisTouchDialogStyleTest::modalDialogIsACardAboveADimmedWindow()
+{
+    QWidget window;
+    window.resize(600, 400);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+    {
+        QDialog dialog(&window);
+        dialog.ensurePolished();
+        dialog.resize(300, 200);
+        dialog.setModal(true);
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+
+        QVERIFY(backdrop(window));
+        QVERIFY(backdrop(window)->isVisible());
+        QCOMPARE(backdrop(window)->geometry(), window.geometry());
+
+        QImage image(dialog.size(), QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        dialog.render(&image, QPoint(), QRegion(), QWidget::DrawChildren);
+        QCOMPARE(image.pixelColor(1, 1).alpha(), 0);
+        QCOMPARE(image.pixelColor(150, 100), dialog.palette().color(QPalette::Window));
+
+        dialog.hide();
+        QVERIFY(!backdrop(window));
+        dialog.show();
+        QVERIFY(backdrop(window));
+    }
+    // A dialog that is destroyed while it is open must not leave the window dimmed.
+    QVERIFY(!backdrop(window));
+}
+
+void KisTouchDialogStyleTest::windowsThatAreNotModalAreNotDimmed()
+{
+    QWidget window;
+    window.show();
+    QDialog dialog(&window);
+    dialog.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+    QVERIFY(!backdrop(window));
 }
 
 QTEST_MAIN(KisTouchDialogStyleTest)

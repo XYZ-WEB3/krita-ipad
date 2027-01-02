@@ -68,6 +68,9 @@ KisFloatingMessage::KisFloatingMessage(const QString &message, QWidget *parent, 
     setWindowFlags(Qt::FramelessWindowHint | Qt::ToolTip | Qt::WindowTransparentForInput);
     setFocusPolicy(Qt::NoFocus);
     setAttribute(Qt::WA_ShowWithoutActivating);
+    if (qApp->property("kritaTouchInterface").toBool()) {
+        setAttribute(Qt::WA_TranslucentBackground);
+    }
 
     m_messageLabel = new QLabel(message, this);
     m_messageLabel->setAttribute(Qt::WA_TranslucentBackground);
@@ -84,6 +87,20 @@ KisFloatingMessage::KisFloatingMessage(const QString &message, QWidget *parent, 
     m_timer.setSingleShot( true );
     connect(&m_timer, SIGNAL(timeout()), SLOT(startFade()));
     connect(this, SIGNAL(destroyed()), SLOT(widgetDeleted()));
+}
+
+void KisFloatingMessage::paintEvent(QPaintEvent *event)
+{
+    if (!testAttribute(Qt::WA_TranslucentBackground)) {
+        QWidget::paintEvent(event);
+        return;
+    }
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(palette().color(QPalette::Window));
+    const qreal radius = qMin<qreal>(18, height() / 2.0);
+    painter.drawRoundedRect(rect(), radius, radius);
 }
 
 void KisFloatingMessage::tryOverrideMessage(const QString message,

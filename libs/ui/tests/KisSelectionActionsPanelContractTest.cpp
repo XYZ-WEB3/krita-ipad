@@ -34,6 +34,7 @@ struct TestState
     QAction configureAction;
     QRectF selectionRect {100.0, 100.0, 200.0, 100.0};
     Source::PanelConfig config;
+    Source::Metrics metrics {QSize(30, 30), QSize(30, 30)};
     QPoint dragOffset;
     QList<Source::Action> triggeredActions;
     QList<QPoint> writtenOffsets;
@@ -131,6 +132,11 @@ public:
 namespace KisSelectionActionsPanelSource
 {
 
+Metrics metrics()
+{
+    return state->metrics;
+}
+
 QVector<ActionButtonData> actionButtons()
 {
     return {{QStringLiteral("select-all"), QStringLiteral("Select All"), Action::SelectAll},
@@ -169,12 +175,12 @@ const KoColorDisplayRendererInterface *displayRenderer(KisViewManager *)
 }
 
 QAbstractButton *createActionButton(const ActionButtonData &data,
-                                    int size,
+                                    const QSize &size,
                                     QWidget *parent)
 {
     auto *button = new QPushButton(parent);
     button->setToolTip(data.tooltip);
-    button->setFixedSize(size, size);
+    button->setFixedSize(size);
     return button;
 }
 
@@ -187,10 +193,10 @@ void connectActionButton(QAbstractButton *button,
     });
 }
 
-QWidget *createHandle(int size, Orientation, QWidget *parent)
+QWidget *createHandle(const QSize &size, Orientation, QWidget *parent)
 {
     auto *widget = new QWidget(parent);
-    widget->setFixedSize(size, size);
+    widget->setFixedSize(size);
     return widget;
 }
 
@@ -291,6 +297,7 @@ private Q_SLOTS:
     void publicTypesAndConstructionRegisterStableActions();
     void visibilityAndEnablementFollowSelectionState();
     void orientationHandleAndCanvasChangesRelayoutWidgets();
+    void wideButtonsAndNarrowHandleShareOneBar();
     void drawDispatchesOnlyForVisibleEnabledSelections();
     void pointerEventsMoveAndPersistThePanel();
     void backgroundPressDoesNotStartADrag();
@@ -369,6 +376,22 @@ void KisSelectionActionsPanelContractTest::visibilityAndEnablementFollowSelectio
     }
     QVERIFY(handleWidget->isHidden());
     QVERIFY(!fixture.data.configureAction.isVisible());
+}
+
+void KisSelectionActionsPanelContractTest::wideButtonsAndNarrowHandleShareOneBar()
+{
+    Fixture fixture;
+    fixture.data.metrics = {QSize(60, 54), QSize(32, 54)};
+    KisSelectionActionsPanel panel(viewManager());
+    panel.setVisible(true);
+
+    const QList<QAbstractButton *> actionButtons = buttons(fixture.data.canvas);
+    const QWidget *handleWidget = handle(fixture.data.canvas);
+    QCOMPARE(actionButtons[1]->pos() - actionButtons[0]->pos(), QPoint(60, 0));
+    QCOMPARE(handleWidget->pos() - actionButtons[7]->pos(), QPoint(60, 0));
+    const QRect content = actionButtons[0]->geometry() | handleWidget->geometry();
+    QCOMPARE(content.size(), QSize(8 * 60 + 32, 54));
+    QVERIFY(container(fixture.data.canvas)->rect().contains(content));
 }
 
 void KisSelectionActionsPanelContractTest::orientationHandleAndCanvasChangesRelayoutWidgets()

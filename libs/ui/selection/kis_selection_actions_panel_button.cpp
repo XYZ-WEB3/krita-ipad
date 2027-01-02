@@ -18,20 +18,25 @@
 #include <qpaintdevice.h>
 #include <qpainter.h>
 #include <qpainterpath.h>
+#include <qpixmap.h>
 #include <KoColorDisplayRendererInterface.h>
 #include <QtGlobal>
 #include <qwidget.h>
 
 static constexpr int ICON_SIZE_OFFSET = 6;
 
-KisSelectionActionsPanelButton::KisSelectionActionsPanelButton(const QString& iconName, const QString &tooltip, int size, QWidget *parent)
+KisSelectionActionsPanelButton::KisSelectionActionsPanelButton(const QString& iconName, const QString &tooltip, const QSize &size, const QString &caption, QWidget *parent)
     : QAbstractButton(parent)
+    , m_caption(caption)
 {
     setIcon(KisIconUtils::loadIcon(iconName));
-    setFixedSize(size, size);
-    setToolTip(tooltip);
+    setFixedSize(size);
+    setAccessibleName(tooltip);
+    if (caption.isEmpty()) {
+        setToolTip(tooltip);
+    }
     setCursor(Qt::PointingHandCursor);
-    setIconSize(QSize(size - ICON_SIZE_OFFSET, size - ICON_SIZE_OFFSET));
+    setIconSize(size - QSize(ICON_SIZE_OFFSET, ICON_SIZE_OFFSET));
     setAttribute(Qt::WA_AcceptTouchEvents);
     setProperty(KisLongPressEventFilter::ENABLED_PROPERTY, true);
 }
@@ -41,8 +46,45 @@ KisSelectionActionsPanelButton::~KisSelectionActionsPanelButton()
 
 }
 
+void KisSelectionActionsPanelButton::drawWithCaption(QPainter &painter)
+{
+    constexpr int iconSize = 24;
+    const QRect rect = geometry();
+
+    painter.save();
+    painter.setRenderHint(QPainter::Antialiasing);
+    if (isDown() || (isCheckable() && isChecked())) {
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(255, 255, 255, isDown() ? 70 : 45));
+        painter.drawRoundedRect(QRectF(rect).adjusted(2, 2, -2, -2), 12, 12);
+    }
+
+    // The bar is dark in every theme, so the icon is always white.
+    QPixmap picture = icon().pixmap(QSize(iconSize, iconSize), devicePixelRatioF());
+    {
+        QPainter tint(&picture);
+        tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        tint.fillRect(QRect(QPoint(0, 0), picture.deviceIndependentSize().toSize()), Qt::white);
+    }
+    const QSize size = picture.deviceIndependentSize().toSize();
+    painter.drawPixmap(rect.center().x() + 1 - size.width() / 2, rect.top() + 7 + (iconSize - size.height()) / 2, picture);
+
+    QFont captionFont = font();
+    captionFont.setPixelSize(11);
+    painter.setFont(captionFont);
+    painter.setPen(QColor(255, 255, 255, 200));
+    const QRect text(rect.left() + 2, rect.bottom() - 19, rect.width() - 4, 16);
+    painter.drawText(text, Qt::AlignCenter, QFontMetrics(captionFont).elidedText(m_caption, Qt::ElideRight, text.width()));
+    painter.restore();
+}
+
 void KisSelectionActionsPanelButton::draw(QPainter &painter, const KoColorDisplayRendererInterface *displayRendererInterface)
 {
+    if (!m_caption.isEmpty()) {
+        drawWithCaption(painter);
+        return;
+    }
+
     QRect rect = geometry();
     //Draw an outline when the button is pressed
 

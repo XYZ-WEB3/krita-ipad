@@ -72826,6 +72826,92 @@ msgid "Eyedropper"
 msgstr "Пипетка"
 
 #, kde-format
+msgctxt "Short caption of a button: remove the selection"
+msgid "Deselect"
+msgstr "Снять"
+
+#, kde-format
+msgctxt "Short caption of a button: select everything"
+msgid "All"
+msgstr "Всё"
+
+#, kde-format
+msgctxt "Short caption of a button: invert the selection"
+msgid "Invert"
+msgstr "Обратить"
+
+#, kde-format
+msgctxt "Short caption of a button: fill the selection"
+msgid "Fill"
+msgstr "Залить"
+
+#, kde-format
+msgctxt "Short caption of a button: erase what is selected"
+msgid "Erase"
+msgstr "Стереть"
+
+#, kde-format
+msgctxt "Short caption of a button: copy to a new layer"
+msgid "To Layer"
+msgstr "На слой"
+
+#, kde-format
+msgctxt "Short caption of a button: crop to the selection"
+msgid "Crop"
+msgstr "Обрезать"
+
+#, kde-format
+msgctxt "Short caption of a button: keep the bar in place"
+msgid "Pin"
+msgstr "Закрепить"
+
+#, kde-format
+msgid "Unsaved picture"
+msgstr "Несохранённый рисунок"
+
+#, kde-format
+msgctxt "Open the pictures that were not saved"
+msgid "Recover"
+msgstr "Восстановить"
+
+#, kde-format
+msgctxt "Decide about the unsaved pictures at the next start"
+msgid "Later"
+msgstr "Позже"
+
+#, kde-format
+msgctxt "Delete the unsaved pictures"
+msgid "Delete All"
+msgstr "Удалить все"
+
+#, kde-format
+msgid "Recover the unsaved picture?"
+msgstr "Восстановить несохранённый рисунок?"
+
+#, kde-format
+msgid "Recover the unsaved pictures?"
+msgstr "Восстановить несохранённые рисунки?"
+
+#, kde-format
+msgid "Recover opens the selected pictures and deletes the others. Later keeps them all until the next start."
+msgstr "«Восстановить» откроет отмеченные рисунки, а остальные удалит. «Позже» сохранит их все до следующего запуска."
+
+#, kde-format
+msgctxt "Title of the start screen with the pictures of the user"
+msgid "Gallery"
+msgstr "Галерея"
+
+#, kde-format
+msgctxt "Button of the start screen"
+msgid "New Picture"
+msgstr "Новый рисунок"
+
+#, kde-format
+msgctxt "Button of the start screen"
+msgid "Open"
+msgstr "Открыть"
+
+#, kde-format
 msgctxt "action"
 msgid "Show the drawing controls in Canvas-only mode"
 msgstr "Показать элементы управления рисованием в режиме «Только холст»"

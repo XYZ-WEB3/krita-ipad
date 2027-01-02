@@ -8,6 +8,7 @@
 #include <recovery/KisAutoSaveRecoveryDialog.h>
 
 #include <QCheckBox>
+#include <QLabel>
 
 class KisDocumentAutoSaveRecoveryDialogTest : public QObject
 {
@@ -16,6 +17,7 @@ class KisDocumentAutoSaveRecoveryDialogTest : public QObject
 private Q_SLOTS:
     void keepsRecoverableFilesSelectedUntilTheyAreDiscarded();
     void togglesRecoverableFilesFromVisibleItems();
+    void unsavedPicturesHaveNoTechnicalNames();
 };
 
 void KisDocumentAutoSaveRecoveryDialogTest::keepsRecoverableFilesSelectedUntilTheyAreDiscarded()
@@ -51,6 +53,22 @@ void KisDocumentAutoSaveRecoveryDialogTest::togglesRecoverableFilesFromVisibleIt
     }
 
     QVERIFY(dialog.recoverableFiles().isEmpty());
+}
+
+void KisDocumentAutoSaveRecoveryDialogTest::unsavedPicturesHaveNoTechnicalNames()
+{
+    const QString technicalName = QStringLiteral(".librepaint-565-document_0-autosave.kra");
+    KisAutoSaveRecoveryDialog dialog({{technicalName, {}, {}, {}}, {QStringLiteral("portrait.kra-autosave.kra"), {}, {}, {}}});
+    dialog.show();
+
+    QTRY_COMPARE_WITH_TIMEOUT(dialog.findChildren<QCheckBox *>().size(), 2, 1000);
+    QStringList texts;
+    for (const QLabel *label : dialog.findChildren<QLabel *>()) {
+        texts.append(label->text());
+    }
+    QVERIFY(!texts.contains(technicalName));
+    QVERIFY(texts.contains(QStringLiteral("portrait.kra-autosave.kra")));
+    QVERIFY(dialog.recoverableFiles().contains(technicalName));
 }
 
 QTEST_MAIN(KisDocumentAutoSaveRecoveryDialogTest)

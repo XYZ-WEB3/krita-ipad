@@ -33,7 +33,22 @@
 #include <QHeaderView>
 #include <QPainter>
 #include <QCheckBox>
+#include <QRegularExpression>
 
+
+namespace
+{
+constexpr int ThumbnailSize = 112;
+constexpr int RowHeight = 136;
+constexpr int RowWidth = 560;
+
+/// A picture that was never saved has no name of its own, only a technical one.
+QString pictureTitle(const QString &fileName)
+{
+    static const QRegularExpression unnamed(QStringLiteral("^\\.?(librepaint|krita)-\\d+-.+-autosave\\.kra$"));
+    return unnamed.match(fileName).hasMatch() ? i18n("Unsaved picture") : fileName;
+}
+}
 
 struct FileItem {
 
@@ -41,6 +56,7 @@ struct FileItem {
 
     QImage thumbnail;
     QString name;
+    QString title;
     QString date;
     bool checked;
 };
@@ -69,12 +85,18 @@ public:
         QLabel *filename = new QLabel;
         QLabel *dateModified = new QLabel;
 
+        layout->setContentsMargins(12, 12, 12, 12);
+        layout->setSpacing(14);
+        thumbnail->setFixedSize(ThumbnailSize, ThumbnailSize);
+        thumbnail->setAlignment(Qt::AlignCenter);
+        dateModified->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+
         layout->addWidget(checkBox);
         layout->addWidget(thumbnail);
-        layout->addWidget(filename);
+        layout->addWidget(filename, 1);
         layout->addWidget(dateModified);
 
-        page->setFixedSize(600, 200);
+        page->setFixedSize(RowWidth, RowHeight);
 
         return QList<QWidget*>() << page;
     }
@@ -102,7 +124,7 @@ public:
 
         checkBox->setChecked(fileItem->checked);
         thumbnail->setPixmap(QPixmap::fromImage(fileItem->thumbnail));
-        filename->setText(fileItem->name);
+        filename->setText(fileItem->title);
         modified->setText(fileItem->date);
 
         // move the page _up_ otherwise it will draw relative to the actual position
@@ -118,7 +140,7 @@ public:
 
     QSize sizeHint(const QStyleOptionViewItem&, const QModelIndex&) const override
     {
-        return QSize(600, 200);
+        return QSize(RowWidth, RowHeight);
     }
 
 
@@ -158,7 +180,7 @@ public:
                 return QVariant::fromValue<void*>((void*)item);
             }
             case Qt::SizeHintRole:
-                return QSize(600, 200);
+                return QSize(RowWidth, RowHeight);
             }
         }
         return QVariant();
@@ -184,19 +206,23 @@ KisAutoSaveRecoveryDialog::KisAutoSaveRecoveryDialog(
 {
     setCaption(i18nc("@title:window", "Recover Files"));
     setButtons( KoDialog::Ok | KoDialog::Cancel | KoDialog::User1 );
-    setButtonText(KoDialog::User1, i18n("Discard All"));
-    setMinimumSize(650, 500);
+    setButtonText(KoDialog::Ok, i18nc("Open the pictures that were not saved", "Recover"));
+    setButtonText(KoDialog::Cancel, i18nc("Decide about the unsaved pictures at the next start", "Later"));
+    setButtonText(KoDialog::User1, i18nc("Delete the unsaved pictures", "Delete All"));
+    setMinimumSize(620, 420);
     QWidget *page = new QWidget(this);
     QVBoxLayout *layout = new QVBoxLayout(page);
-    if (files.size() == 1) {
-        layout->addWidget(new QLabel(i18n("The following autosave file can be recovered:")));
-    }
-    else {
-        layout->addWidget(new QLabel(i18n("The following autosave files can be recovered:")));
-    }
+    layout->setSpacing(12);
+    QLabel *title = new QLabel(files.size() == 1 ? i18n("Recover the unsaved picture?") : i18n("Recover the unsaved pictures?"));
+    QFont titleFont = title->font();
+    titleFont.setBold(true);
+    titleFont.setPointSizeF(titleFont.pointSizeF() * 1.3);
+    title->setFont(titleFont);
+    layout->addWidget(title);
 
     m_listView = new QListView();
     m_listView->setAcceptDrops(false);
+    m_listView->setFrameShape(QFrame::NoFrame);
     KWidgetItemDelegate *delegate = new FileItemDelegate(m_listView, this);
     m_listView->setItemDelegate(delegate);
 
@@ -205,15 +231,15 @@ KisAutoSaveRecoveryDialog::KisAutoSaveRecoveryDialog(
 
         FileItem *file = new FileItem();
         file->name = recoveryFile.fileName;
+        file->title = pictureTitle(recoveryFile.fileName);
 
         QImage preview;
         if (preview.loadFromData(recoveryFile.previewData)) {
             file->thumbnail = preview.scaled(
-                QSize(200, 200), Qt::KeepAspectRatio, Qt::SmoothTransformation);
+                QSize(ThumbnailSize, ThumbnailSize), Qt::KeepAspectRatio, Qt::SmoothTransformation);
         }
 
-        file->date = "(" + QLocale::system().toString(
-            recoveryFile.lastModified, QLocale::ShortFormat) + ")";
+        file->date = QLocale::system().toString(recoveryFile.lastModified, QLocale::ShortFormat);
 
         fileItems.append(file);
     }
@@ -228,7 +254,9 @@ KisAutoSaveRecoveryDialog::KisAutoSaveRecoveryDialog(
     }
 
     layout->addWidget(m_listView);
-    layout->addWidget(new QLabel(i18n("If you select Cancel, all recoverable files will be kept.\nIf you press OK, selected files will be recovered, the unselected files discarded.")));
+    QLabel *explanation = new QLabel(i18n("Recover opens the selected pictures and deletes the others. Later keeps them all until the next start."));
+    explanation->setWordWrap(true);
+    layout->addWidget(explanation);
     setMainWidget(page);
     
     setAttribute(Qt::WA_DeleteOnClose, false);

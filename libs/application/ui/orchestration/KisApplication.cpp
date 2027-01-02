@@ -332,6 +332,14 @@ KisApplication::KisApplication(const QString &key, int &argc, char **argv)
     if (!style()->property("kritaIosWidgetStyle").toBool()) {
         qApp->setStyle(new KisIosWidgetStyle(style()));
     }
+    // Windows and canvas overlays read this to choose their touch layout.
+    setProperty("kritaTouchInterface", true);
+#else
+    // Shows the look of the tablet on a desktop.
+    if (qEnvironmentVariableIsSet("LIBREPAINT_TOUCH_INTERFACE")) {
+        setStyle(new KisTouchDialogStyle(QStyleFactory::create(style()->objectName())));
+        setProperty("kritaTouchInterface", true);
+    }
 #endif
 
     /**

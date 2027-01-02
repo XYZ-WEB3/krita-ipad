@@ -31,7 +31,6 @@
 
 namespace Source = KisSelectionActionsPanelSource;
 
-static constexpr int BUTTON_SIZE = 30;
 static constexpr int BUFFER_SPACE = 5;
 
 static constexpr int BIG_BUFFER_SPACE_X = 30;
@@ -66,12 +65,12 @@ struct KisSelectionActionsPanel::Private {
     QPointer<QWidget> m_canvasWidget;
     QWidget *m_handleWidget {nullptr};
     QList<QAbstractButton *> m_buttons;
-    int m_buttonCount = 1;
+    const Source::Metrics m_metrics = Source::metrics();
 
-    int m_actionBarWidth = m_buttonCount * BUTTON_SIZE;
-    int m_actionBarHeight = BUTTON_SIZE;
-    int m_innerActionBarWidth = (m_buttonCount - 1) * BUTTON_SIZE;
-    int m_innerActionBarHeight = BUTTON_SIZE;
+    int m_actionBarWidth = 0;
+    int m_actionBarHeight = 0;
+    int m_innerActionBarWidth = 0;
+    int m_innerActionBarHeight = 0;
 
     QAction *disable_action {nullptr};
     QAction *configure_action {nullptr};
@@ -96,7 +95,7 @@ KisSelectionActionsPanel::KisSelectionActionsPanel(KisViewManager *viewManager)
     QWidget *canvas = Source::canvasWidget(viewManager);
     for (int i = 0; i < data.length(); i++) {
         const Source::ActionButtonData &buttonData = data[i];
-        QAbstractButton *button = Source::createActionButton(buttonData, BUTTON_SIZE, canvas);
+        QAbstractButton *button = Source::createActionButton(buttonData, d->m_metrics.button, canvas);
         button->setObjectName(buttonData.iconName);
         Source::connectActionButton(button, viewManager, buttonData.action);
         connect(button, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(showContextMenu(QPoint)));
@@ -107,9 +106,8 @@ KisSelectionActionsPanel::KisSelectionActionsPanel(KisViewManager *viewManager)
             button->setCheckable(true);
         }
     }
-    d->m_buttonCount = d->m_buttons.size() + 1;
 
-    d->m_handleWidget = Source::createHandle(BUTTON_SIZE, d->orientation, canvas);
+    d->m_handleWidget = Source::createHandle(d->m_metrics.handle, d->orientation, canvas);
     d->m_handleWidget->setObjectName(QStringLiteral("selection-actions-handle"));
     connect(d->m_handleWidget, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(showContextMenu(QPoint)));
 
@@ -139,6 +137,7 @@ KisSelectionActionsPanel::KisSelectionActionsPanel(KisViewManager *viewManager)
     Source::connectEnvironment(viewManager, this);
     d->m_dragHandle.dragOffset = Source::dragOffset();
 
+    recalculateDimensions();
     configChanged(true);
 
 }
@@ -201,12 +200,10 @@ void KisSelectionActionsPanel::setHandleEnabled(bool enabled)
 {
     if (enabled && !d->m_handleWidget->isEnabled()) {
         d->m_handleWidget->setEnabled(enabled);
-        d->m_buttonCount++;
     }
 
     if (!enabled && d->m_handleWidget->isEnabled()) {
         d->m_handleWidget->setEnabled(enabled);
-        d->m_buttonCount--;
     }
     recalculateDimensions();
 }
@@ -263,18 +260,17 @@ void KisSelectionActionsPanel::recalculateDimensions()
 {
     if (!d->m_handleWidget) return;
 
+    const QSize button = d->m_metrics.button;
+    const QSize handle = d->m_handleWidget->isEnabled() ? d->m_metrics.handle : QSize(0, 0);
+    const int count = int(d->m_buttons.size());
     if (d->orientation == Orientation::Horizontal) {
-        d->m_innerActionBarHeight = d->m_actionBarHeight = BUTTON_SIZE;
-        d->m_innerActionBarWidth = d->m_actionBarWidth = BUTTON_SIZE * d->m_buttonCount;
-        if (d->m_handleWidget->isEnabled()) {
-            d->m_innerActionBarWidth = BUTTON_SIZE * (d->m_buttonCount - 1);
-        }
+        d->m_innerActionBarHeight = d->m_actionBarHeight = button.height();
+        d->m_innerActionBarWidth = button.width() * count;
+        d->m_actionBarWidth = d->m_innerActionBarWidth + handle.width();
     } else if (d->orientation == Orientation::Vertical) {
-        d->m_innerActionBarHeight = d->m_actionBarHeight = BUTTON_SIZE * d->m_buttonCount;
-        d->m_innerActionBarWidth = d->m_actionBarWidth = BUTTON_SIZE;
-        if (d->m_handleWidget->isEnabled()) {
-            d->m_innerActionBarHeight = BUTTON_SIZE * (d->m_buttonCount - 1);
-        }
+        d->m_innerActionBarWidth = d->m_actionBarWidth = button.width();
+        d->m_innerActionBarHeight = button.height() * count;
+        d->m_actionBarHeight = d->m_innerActionBarHeight + handle.height();
     }
 
     movePanelWidgets();
@@ -759,21 +755,19 @@ void KisSelectionActionsPanel::movePanelWidgets()
     const QPoint contentOrigin(CONTAINER_MARGIN, CONTAINER_MARGIN);
     if (d->orientation == Orientation::Vertical) {
         d->m_handleWidget->move(contentOrigin.x(),
-                                contentOrigin.y() + d->m_buttons.size() * BUTTON_SIZE);
+                                contentOrigin.y() + d->m_innerActionBarHeight);
     } else if (d->orientation == Orientation::Horizontal) {
-        d->m_handleWidget->move(contentOrigin.x() + d->m_buttons.size() * BUTTON_SIZE,
+        d->m_handleWidget->move(contentOrigin.x() + d->m_innerActionBarWidth,
                                 contentOrigin.y());
     }
     d->m_handleWidget->show();
 
     int i = 0;
     Q_FOREACH (QAbstractButton *button, d->m_buttons) {
-        int buttonPosition = i * BUTTON_SIZE;
-
         if (d->orientation == Orientation::Vertical) {
-            button->move(contentOrigin.x(), contentOrigin.y() + buttonPosition);
+            button->move(contentOrigin.x(), contentOrigin.y() + i * d->m_metrics.button.height());
         } else if (d->orientation == Orientation::Horizontal) {
-            button->move(contentOrigin.x() + buttonPosition, contentOrigin.y());
+            button->move(contentOrigin.x() + i * d->m_metrics.button.width(), contentOrigin.y());
         }
         button->show();
 

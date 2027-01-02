@@ -81,9 +81,13 @@ protected:
 private:
     void showDevVersionHighlight();
 
-    static void updateShortcutLink(QToolButton *button, QLabel *label, QAction *action);
+    void updateShortcutLink(QToolButton *button, QLabel *label, QAction *action);
+
+    /// A heading with large buttons above the recent pictures.
+    void setupTouchLayout();
 
     KisMainWindow *m_mainWindow {nullptr};
+    bool m_touchLayout {false};
 
     // keeping track of link colors with theme change
     QColor textColor;

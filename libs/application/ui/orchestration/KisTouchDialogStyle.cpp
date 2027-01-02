@@ -6,9 +6,12 @@
 
 #include "KisTouchDialogStyle.h"
 
+#include <QDialog>
 #include <QDialogButtonBox>
+#include <QEvent>
 #include <QMessageBox>
 #include <QPainter>
+#include <QPointer>
 #include <QPushButton>
 #include <QStyleOptionButton>
 
@@ -18,6 +21,8 @@ constexpr int AnswerHeight = 44;
 constexpr int AnswerWidth = 104;
 constexpr int AnswerPadding = 20;
 constexpr int AnswerRadius = 14;
+constexpr int CardRadius = 22;
+constexpr int TipRadius = 8;
 
 /// Buttons with a menu keep the base style, which draws their arrow.
 bool isAnswer(const QWidget *widget)
@@ -32,11 +37,159 @@ QFont answerFont(const QWidget *widget, bool isDefault)
     font.setWeight(isDefault ? QFont::DemiBold : QFont::Normal);
     return font;
 }
+
+/// Dims the window behind a modal dialog.
+class Backdrop : public QWidget
+{
+public:
+    explicit Backdrop(QWidget *window)
+        : QWidget(window, Qt::Tool | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint | Qt::WindowDoesNotAcceptFocus)
+    {
+        setObjectName(QStringLiteral("touch-dialog-backdrop"));
+        setAttribute(Qt::WA_TranslucentBackground);
+        setAttribute(Qt::WA_ShowWithoutActivating);
+        setFocusPolicy(Qt::NoFocus);
+        setGeometry(window->geometry());
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter(this).fillRect(rect(), QColor(0, 0, 0, 110));
+    }
+};
+
+/// Belongs to one dialog: paints its card and keeps its backdrop.
+class DialogCard : public QObject
+{
+public:
+    explicit DialogCard(QDialog *dialog)
+        : QObject(dialog)
+        , m_dialog(dialog)
+    {
+        setObjectName(QStringLiteral("touch-dialog-card"));
+        // Only a window that does not exist yet can become translucent.
+        if (!dialog->testAttribute(Qt::WA_WState_Created)) {
+            dialog->setAttribute(Qt::WA_TranslucentBackground);
+        }
+        dialog->installEventFilter(this);
+    }
+
+    ~DialogCard() override
+    {
+        delete m_backdrop;
+    }
+
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (watched != m_dialog) {
+            if (event->type() == QEvent::Resize && m_backdrop) {
+                m_backdrop->setGeometry(static_cast<QWidget *>(watched)->geometry());
+            }
+            return false;
+        }
+        switch (event->type()) {
+        case QEvent::Show:
+            if (!event->spontaneous()) {
+                showBackdrop();
+            }
+            break;
+        case QEvent::Hide:
+            if (!event->spontaneous()) {
+                delete m_backdrop;
+            }
+            break;
+        case QEvent::Paint:
+            paintCard();
+            break;
+        default:
+            break;
+        }
+        return false;
+    }
+
+private:
+    void showBackdrop()
+    {
+        // The system shows its own alerts, with their own backdrop.
+        if (m_backdrop || !m_dialog->isWindow() || !m_dialog->isModal() || !m_dialog->parentWidget()
+            || m_dialog->testAttribute(Qt::WA_DontShowOnScreen)) {
+            return;
+        }
+        QWidget *window = m_dialog->parentWidget()->window();
+        if (!window->isVisible()) {
+            return;
+        }
+        m_backdrop = new Backdrop(window);
+        window->installEventFilter(this);
+        m_backdrop->show();
+    }
+
+    void paintCard()
+    {
+        if (!m_dialog->isWindow() || !m_dialog->testAttribute(Qt::WA_TranslucentBackground)) {
+            return;
+        }
+        QPainter painter(m_dialog);
+        painter.setRenderHint(QPainter::Antialiasing);
+        QColor border = m_dialog->palette().color(QPalette::WindowText);
+        border.setAlphaF(0.16f);
+        painter.setPen(QPen(border, 1));
+        painter.setBrush(m_dialog->palette().color(QPalette::Window));
+        painter.drawRoundedRect(QRectF(m_dialog->rect()).adjusted(0.5, 0.5, -0.5, -0.5), CardRadius, CardRadius);
+    }
+
+    QDialog *m_dialog;
+    QPointer<Backdrop> m_backdrop;
+};
+
+DialogCard *dialogCard(const QWidget *dialog)
+{
+    return static_cast<DialogCard *>(
+        dialog->findChild<QObject *>(QStringLiteral("touch-dialog-card"), Qt::FindDirectChildrenOnly));
+}
 }
 
 KisTouchDialogStyle::KisTouchDialogStyle(QStyle *baseStyle)
     : QProxyStyle(baseStyle)
 {
+}
+
+void KisTouchDialogStyle::polish(QWidget *widget)
+{
+    QProxyStyle::polish(widget);
+    if (auto *dialog = qobject_cast<QDialog *>(widget)) {
+        if (!dialogCard(dialog)) {
+            new DialogCard(dialog);
+        }
+    } else if (widget->inherits("QTipLabel") && !widget->testAttribute(Qt::WA_WState_Created)) {
+        widget->setAttribute(Qt::WA_TranslucentBackground);
+    }
+}
+
+void KisTouchDialogStyle::unpolish(QWidget *widget)
+{
+    if (qobject_cast<QDialog *>(widget)) {
+        delete dialogCard(widget);
+    }
+    QProxyStyle::unpolish(widget);
+}
+
+void KisTouchDialogStyle::drawPrimitive(PrimitiveElement element,
+                                        const QStyleOption *option,
+                                        QPainter *painter,
+                                        const QWidget *widget) const
+{
+    if (element == PE_PanelTipLabel && widget && widget->testAttribute(Qt::WA_TranslucentBackground)) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(option->palette.color(QPalette::ToolTipBase));
+        painter->drawRoundedRect(option->rect, TipRadius, TipRadius);
+        painter->restore();
+        return;
+    }
+    QProxyStyle::drawPrimitive(element, option, painter, widget);
 }
 
 int KisTouchDialogStyle::styleHint(StyleHint hint,

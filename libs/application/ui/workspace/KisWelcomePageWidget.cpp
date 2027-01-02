@@ -91,12 +91,53 @@ KisWelcomePageWidget::KisWelcomePageWidget(QWidget *parent)
     recentDocumentsListView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(recentDocumentsListView, SIGNAL(customContextMenuRequested(QPoint)), SLOT(slotRecentDocContextMenuRequest(QPoint)));
 
+    if (qApp->property("kritaTouchInterface").toBool()) {
+        m_touchLayout = true;
+        setupTouchLayout();
+    }
+
     // Drop area..
     setAcceptDrops(true);
 
 #ifdef ENABLE_UPDATERS
     setupUpdater();
 #endif
+}
+
+void KisWelcomePageWidget::setupTouchLayout()
+{
+    // One heading with the two main buttons, and the pictures below them.
+    welcomePageLayout->setContentsMargins(12, 4, 12, 12);
+    contentLayout->setDirection(QBoxLayout::TopToBottom);
+    contentLayout->setSpacing(4);
+    startColumnLayout->setDirection(QBoxLayout::LeftToRight);
+    startColumnLayout->setSpacing(12);
+    startColumnLayout->setContentsMargins(8, 8, 8, 8);
+    startColumnLayout->setStretchFactor(startHeadingLayout, 1);
+    for (QSpacerItem *spacer : {startSectionSpacer, leftBottomSpacer}) {
+        spacer->changeSize(0, 0, QSizePolicy::Fixed, QSizePolicy::Fixed);
+    }
+    startColumn->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+    recentColumnLayout->setContentsMargins(8, 0, 8, 8);
+
+    startTitleLabel->setText(i18nc("Title of the start screen with the pictures of the user", "Gallery"));
+    newFileLink->setText(i18nc("Button of the start screen", "New Picture"));
+    openFileLink->setText(i18nc("Button of the start screen", "Open"));
+    QFont font = startTitleLabel->font();
+    font.setPixelSize(32);
+    font.setBold(true);
+    startTitleLabel->setFont(font);
+    font.setPixelSize(20);
+    recentDocumentsLabel->setFont(font);
+    font.setPixelSize(17);
+    for (QToolButton *button : {newFileLink, openFileLink}) {
+        font.setBold(button == newFileLink);
+        button->setFont(font);
+        button->setAutoRaise(false);
+        button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    }
+    helpTitleLabel->hide();
+    sourceCodeIcon->hide();
 }
 
 KisWelcomePageWidget::~KisWelcomePageWidget()
@@ -201,6 +242,19 @@ void KisWelcomePageWidget::slotUpdateThemeColors()
     const QColor frameColor = KisPaintingTweaks::blendColors(textColor, backgroundColor, 0.1);
     const QString &frameQss = "{border: 1px solid " + frameColor.name() + "}";
     recentDocsStackedWidget->setStyleSheet("QStackedWidget#recentDocsStackedWidget" + frameQss);
+
+    if (m_touchLayout) {
+        const QString button = QStringLiteral(
+            "QToolButton { color: %1; background: %2; border: 0; border-radius: 14px; padding: 0 22px; min-height: 48px; }"
+            "QToolButton:pressed { background: %3; }");
+        const QColor fill = KisPaintingTweaks::blendColors(textColor, backgroundColor, 0.14);
+        const QColor pressed = KisPaintingTweaks::blendColors(textColor, backgroundColor, 0.28);
+        newFileLink->setStyleSheet(button.arg(QStringLiteral("white"), QStringLiteral("#0a84ff"), QStringLiteral("#0868c9")));
+        openFileLink->setStyleSheet(button.arg(textColor.name(), fill.name(), pressed.name()));
+        const QColor card = KisPaintingTweaks::blendColors(textColor, backgroundColor, 0.05);
+        recentDocsStackedWidget->setStyleSheet(
+            QStringLiteral("QStackedWidget#recentDocsStackedWidget { background: %1; border: 0; border-radius: 22px; }").arg(card.name()));
+    }
 
     // show the dev version labels, if dev version is detected
     showDevVersionHighlight();
@@ -450,7 +504,7 @@ void KisWelcomePageWidget::updateShortcutLink(QToolButton *button, QLabel *label
             label->setText(QStringLiteral("(%1)").arg(shortcutText));
         }
         button->show();
-        label->show();
+        label->setVisible(!m_touchLayout);
     } else {
         button->hide();
         label->hide();

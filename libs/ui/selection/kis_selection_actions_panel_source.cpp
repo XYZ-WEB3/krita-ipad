@@ -61,8 +61,28 @@ KisSelectionActionsPanelHandle *panelHandle(QWidget *handle)
 
 }
 
+bool isTouchInterface()
+{
+    return qApp->property("kritaTouchInterface").toBool();
+}
+
+Metrics metrics()
+{
+    return isTouchInterface() ? Metrics{QSize(68, 54), QSize(32, 54)} : Metrics{QSize(30, 30), QSize(30, 30)};
+}
+
 QVector<ActionButtonData> actionButtons()
 {
+    if (isTouchInterface()) {
+        return {{QStringLiteral("select-clear"), i18n("Deselect"), Action::Deselect, i18nc("Short caption of a button: remove the selection", "Deselect")},
+                {QStringLiteral("select-all"), i18n("Select All"), Action::SelectAll, i18nc("Short caption of a button: select everything", "All")},
+                {QStringLiteral("select-invert"), i18n("Invert Selection"), Action::Invert, i18nc("Short caption of a button: invert the selection", "Invert")},
+                {QStringLiteral("krita_tool_color_fill"), i18n("Fill Selection with Color"), Action::FillForegroundColor, i18nc("Short caption of a button: fill the selection", "Fill")},
+                {QStringLiteral("draw-eraser"), i18n("Clear Selection"), Action::Clear, i18nc("Short caption of a button: erase what is selected", "Erase")},
+                {QStringLiteral("duplicatelayer"), i18n("Copy To New Layer"), Action::CopyToNewLayer, i18nc("Short caption of a button: copy to a new layer", "To Layer")},
+                {QStringLiteral("tool_crop"), i18n("Crop to Selection"), Action::CropToSelection, i18nc("Short caption of a button: crop to the selection", "Crop")},
+                {QStringLiteral("krita_tool_reference_images"), i18n("Toggle pin selection actions bar"), Action::TogglePin, i18nc("Short caption of a button: keep the bar in place", "Pin")}};
+    }
     return {{QStringLiteral("select-all"), i18n("Select All"), Action::SelectAll},
             {QStringLiteral("select-invert"), i18n("Invert Selection"), Action::Invert},
             {QStringLiteral("select-clear"), i18n("Deselect"), Action::Deselect},
@@ -119,10 +139,10 @@ const KoColorDisplayRendererInterface *displayRenderer(KisViewManager *viewManag
 }
 
 QAbstractButton *createActionButton(const ActionButtonData &data,
-                                    int size,
+                                    const QSize &size,
                                     QWidget *parent)
 {
-    return new KisSelectionActionsPanelButton(data.iconName, data.tooltip, size, parent);
+    return new KisSelectionActionsPanelButton(data.iconName, data.tooltip, size, data.caption, parent);
 }
 
 void connectActionButton(QAbstractButton *button,
@@ -166,9 +186,9 @@ void connectActionButton(QAbstractButton *button,
     }
 }
 
-QWidget *createHandle(int size, Orientation orientation, QWidget *parent)
+QWidget *createHandle(const QSize &size, Orientation orientation, QWidget *parent)
 {
-    return new KisSelectionActionsPanelHandle(size, orientation, parent);
+    return new KisSelectionActionsPanelHandle(size, isTouchInterface(), orientation, parent);
 }
 
 QAction *createDisableAction(QObject *parent)
@@ -241,6 +261,16 @@ void drawBackground(QPainter &painter,
                     const QSize &outerSize,
                     const QSize &innerSize)
 {
+    if (isTouchInterface()) {
+        painter.save();
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(QPen(QColor(255, 255, 255, 28), 1));
+        painter.setBrush(QColor(28, 28, 30, 240));
+        painter.drawRoundedRect(QRectF(QPointF(position), QSizeF(outerSize)).adjusted(-3.5, -3.5, 3.5, 3.5), 18, 18);
+        painter.restore();
+        return;
+    }
+
     const int cornerRadius = 4;
     QColor outlineColor = qApp->palette().window().color();
     QColor backgroundColor = outlineColor;

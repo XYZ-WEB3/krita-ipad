@@ -11,7 +11,8 @@
 
 /**
  * Draws the answers of a dialog as large rounded buttons without icons. The
- * default answer has the accent color. Everything else keeps the base style.
+ * default answer has the accent color. A dialog is a rounded card, and a modal
+ * one dims the window behind it. Everything else keeps the base style.
  */
 class KisTouchDialogStyle : public QProxyStyle
 {
@@ -19,6 +20,14 @@ class KisTouchDialogStyle : public QProxyStyle
 public:
     explicit KisTouchDialogStyle(QStyle *baseStyle);
 
+    using QProxyStyle::polish;
+    using QProxyStyle::unpolish;
+    void polish(QWidget *widget) override;
+    void unpolish(QWidget *widget) override;
+    void drawPrimitive(PrimitiveElement element,
+                       const QStyleOption *option,
+                       QPainter *painter,
+                       const QWidget *widget = nullptr) const override;
     int styleHint(StyleHint hint,
                   const QStyleOption *option = nullptr,
                   const QWidget *widget = nullptr,
