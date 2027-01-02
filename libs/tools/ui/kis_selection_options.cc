@@ -177,22 +177,22 @@ KisSelectionOptions::KisSelectionOptions(QWidget *parent)
     // Create widgets
     m_d->optionButtonStripMode = new KisOptionButtonStrip;
     m_d->optionButtonStripMode->addButton(
-        KisIconUtils::loadIcon("select-pixel"));
+        KisIconUtils::loadIcon("select-pixel"), i18nc("Short name of a tool option", "Pixels"));
     m_d->optionButtonStripMode->addButton(
-        KisIconUtils::loadIcon("select-shape"));
+        KisIconUtils::loadIcon("select-shape"), i18nc("Short name of a tool option", "Shape"));
     m_d->optionButtonStripMode->button(0)->setChecked(true);
 
     m_d->optionButtonStripAction = new KisOptionButtonStrip;
     m_d->optionButtonStripAction->addButton(
-        KisIconUtils::loadIcon("selection_replace"));
+        KisIconUtils::loadIcon("selection_replace"), i18nc("Short name of a tool option", "Replace"));
     m_d->optionButtonStripAction->addButton(
-        KisIconUtils::loadIcon("selection_intersect"));
+        KisIconUtils::loadIcon("selection_intersect"), i18nc("Short name of a tool option", "Intersect"));
     m_d->optionButtonStripAction->addButton(
-        KisIconUtils::loadIcon("selection_add"));
+        KisIconUtils::loadIcon("selection_add"), i18nc("Short name of a tool option", "Add"));
     m_d->optionButtonStripAction->addButton(
-        KisIconUtils::loadIcon("selection_subtract"));
+        KisIconUtils::loadIcon("selection_subtract"), i18nc("Short name of a tool option", "Subtract"));
     m_d->optionButtonStripAction->addButton(
-        KisIconUtils::loadIcon("selection_symmetric_difference"));
+        KisIconUtils::loadIcon("selection_symmetric_difference"), i18nc("Short name of a tool option", "Exclude"));
     m_d->optionButtonStripAction->button(0)->setChecked(true);
 
     m_d->checkBoxSelectionActionsPanel = new QCheckBox(i18n("Enable Selection Actions Bar"));
@@ -233,10 +233,10 @@ KisSelectionOptions::KisSelectionOptions(QWidget *parent)
 
     m_d->optionButtonStripReference = new KisOptionButtonStrip;
     m_d->optionButtonStripReference->addButton(
-        KisIconUtils::loadIcon("current-layer"));
+        KisIconUtils::loadIcon("current-layer"), i18nc("Short name of a tool option", "This Layer"));
     m_d->optionButtonStripReference->addButton(
-        KisIconUtils::loadIcon("all-layers"));
-    m_d->optionButtonStripReference->addButton(KisIconUtils::loadIcon("tag"));
+        KisIconUtils::loadIcon("all-layers"), i18nc("Short name of a tool option", "All Layers"));
+    m_d->optionButtonStripReference->addButton(KisIconUtils::loadIcon("tag"), i18nc("Short name of a tool option", "Labels"));
     m_d->optionButtonStripReference->button(0)->setChecked(true);
     m_d->widgetLabels = new KisColorLabelSelectorWidget;
     m_d->widgetLabels->setExclusive(false);
@@ -316,6 +316,14 @@ KisSelectionOptions::KisSelectionOptions(QWidget *parent)
                                      m_d->sliderFeatherSelection);
     appendWidget("sectionAdjustments", sectionAdjustments);
 
+
+    m_d->buttonStopGrowingAtDarkestPixel->setText(i18nc("Short name of a tool option", "Stop at dark lines"));
+    // The touch interface shows these options after the main ones.
+    sectionMode->setProperty("secondaryOption", true);
+    sectionReference->setProperty("secondaryOption", true);
+    m_d->checkBoxSelectionActionsPanel->setProperty("secondaryOption", true);
+    m_d->checkBoxAntiAliasSelection->setProperty("secondaryOption", true);
+    m_d->buttonStopGrowingAtDarkestPixel->setProperty("secondaryOption", true);
 
     // Make connections
     connect(m_d->optionButtonStripMode,

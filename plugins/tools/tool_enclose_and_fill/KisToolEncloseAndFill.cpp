@@ -400,16 +400,16 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
         new KisOptionButtonStrip;
     m_buttonEnclosingMethodRectangle =
         optionButtonStripEnclosingMethod->addButton(
-            KisIconUtils::loadIcon("tool_rect_selection"));
+            KisIconUtils::loadIcon("tool_rect_selection"), i18nc("Short name of a tool option", "Rectangle"));
     m_buttonEnclosingMethodEllipse =
         optionButtonStripEnclosingMethod->addButton(
-            KisIconUtils::loadIcon("tool_elliptical_selection"));
+            KisIconUtils::loadIcon("tool_elliptical_selection"), i18nc("Short name of a tool option", "Ellipse"));
     m_buttonEnclosingMethodPath = optionButtonStripEnclosingMethod->addButton(
-        KisIconUtils::loadIcon("tool_path_selection"));
+        KisIconUtils::loadIcon("tool_path_selection"), i18nc("Short name of a tool option", "Curve"));
     m_buttonEnclosingMethodLasso = optionButtonStripEnclosingMethod->addButton(
-        KisIconUtils::loadIcon("tool_outline_selection"));
+        KisIconUtils::loadIcon("tool_outline_selection"), i18nc("Short name of a tool option", "Lasso"));
     m_buttonEnclosingMethodBrush = optionButtonStripEnclosingMethod->addButton(
-        KisIconUtils::loadIcon("krita_tool_freehand"));
+        KisIconUtils::loadIcon("krita_tool_freehand"), i18nc("Short name of a tool option", "Brush"));
     m_buttonEnclosingMethodLasso->setChecked(true);
 
     m_comboBoxRegionSelectionMethod = new QComboBox;
@@ -475,11 +475,11 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
 
     KisOptionButtonStrip *optionButtonStripFillWith = new KisOptionButtonStrip;
     m_buttonFillWithFG = optionButtonStripFillWith->addButton(
-        KisIconUtils::loadIcon("object-order-lower-calligra"));
+        KisIconUtils::loadIcon("object-order-lower-calligra"), i18nc("Short name of a tool option", "Foreground"));
     m_buttonFillWithBG = optionButtonStripFillWith->addButton(
-        KisIconUtils::loadIcon("object-order-raise-calligra"));
+        KisIconUtils::loadIcon("object-order-raise-calligra"), i18nc("Short name of a tool option", "Background"));
     m_buttonFillWithPattern =
-        optionButtonStripFillWith->addButton(KisIconUtils::loadIcon("pattern"));
+        optionButtonStripFillWith->addButton(KisIconUtils::loadIcon("pattern"), i18nc("Short name of a tool option", "Pattern"));
     m_buttonFillWithFG->setChecked(true);
     m_sliderPatternScale = new KisDoubleSliderSpinBox;
     m_sliderPatternScale->setRange(0, 10000, 2);
@@ -541,11 +541,11 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
 
     KisOptionButtonStrip *optionButtonStripReference = new KisOptionButtonStrip;
     m_buttonReferenceCurrent = optionButtonStripReference->addButton(
-        KisIconUtils::loadIcon("current-layer"));
+        KisIconUtils::loadIcon("current-layer"), i18nc("Short name of a tool option", "This Layer"));
     m_buttonReferenceAll = optionButtonStripReference->addButton(
-        KisIconUtils::loadIcon("all-layers"));
+        KisIconUtils::loadIcon("all-layers"), i18nc("Short name of a tool option", "All Layers"));
     m_buttonReferenceLabeled =
-        optionButtonStripReference->addButton(KisIconUtils::loadIcon("tag"));
+        optionButtonStripReference->addButton(KisIconUtils::loadIcon("tag"), i18nc("Short name of a tool option", "Labels"));
     m_buttonReferenceCurrent->setChecked(true);
     m_widgetLabels = new KisColorLabelSelectorWidget;
     m_widgetLabels->setExclusive(false);
@@ -662,6 +662,23 @@ QWidget* KisToolEncloseAndFill::createOptionWidget()
     m_optionWidget->appendWidget("sectionAdjustments", sectionAdjustments);
 
     m_optionWidget->appendWidget("buttonReset", buttonReset);
+
+    m_buttonStopGrowingAtDarkestPixel->setText(i18nc("Short name of a tool option", "Stop at dark lines"));
+    m_angleSelectorPatternRotation->setAccessibleName(i18nc("Short name of a tool option", "Rotation"));
+    m_buttonRegionSelectionColor->setAccessibleName(i18nc("The color of an option", "Color"));
+    // The touch interface shows these options after the main ones.
+    m_checkBoxRegionSelectionInvert->setProperty("secondaryOption", true);
+    m_checkBoxRegionSelectionIncludeContourRegions->setProperty("secondaryOption", true);
+    m_checkBoxCustomBlendingOptions->setProperty("secondaryOption", true);
+    m_sliderCustomOpacity->setProperty("secondaryOption", true);
+    m_comboBoxCustomCompositeOp->setProperty("secondaryOption", true);
+    m_sliderFillOpacitySpread->setProperty("secondaryOption", true);
+    m_checkBoxSelectionAsBoundary->setProperty("secondaryOption", true);
+    m_checkBoxAntiAlias->setProperty("secondaryOption", true);
+    m_buttonStopGrowingAtDarkestPixel->setProperty("secondaryOption", true);
+    m_sliderFeather->setProperty("secondaryOption", true);
+    sectionReference->setProperty("secondaryOption", true);
+    buttonReset->setProperty("secondaryOption", true);
 
     // Initialize widgets
     if (m_enclosingMethod == Rectangle) {

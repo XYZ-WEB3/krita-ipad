@@ -6,11 +6,13 @@
 
 #include "KisIOSTouchControls.h"
 
+#include <QApplication>
 #include <QBoxLayout>
 #include <QFocusEvent>
 #include <QFontMetricsF>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
@@ -20,7 +22,9 @@
 #include <QSignalBlocker>
 #include <QSvgRenderer>
 
+#include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace KisIOSTouch
 {
@@ -464,6 +468,14 @@ void TrackSlider::setPosition(qreal position)
     }
 }
 
+void TrackSlider::setOrigin(qreal origin)
+{
+    if (!qFuzzyCompare(1.0 + m_origin, 1.0 + origin)) {
+        m_origin = origin;
+        update();
+    }
+}
+
 void TrackSlider::setGlyph(Glyph glyph)
 {
     m_glyph = glyph;
@@ -526,11 +538,20 @@ void TrackSlider::paintEvent(QPaintEvent *)
     if (vertical) {
         filled.setTop(track.bottom() - track.height() * m_position);
     } else {
-        filled.setWidth(track.width() * m_position);
+        filled.setLeft(track.left() + track.width() * qMin(m_origin, m_position));
+        filled.setRight(track.left() + track.width() * qMax(m_origin, m_position));
     }
     painter.save();
     painter.setClipPath(outline);
     painter.fillRect(filled, vertical ? QColor(242, 242, 247) : QColor(255, 255, 255, isEnabled() ? 51 : 20));
+    if (!vertical) {
+        // The grip shows that the row can be dragged.
+        constexpr qreal GripWidth = 18;
+        const qreal x = track.left() + 10 + (track.width() - 20 - GripWidth) * m_position;
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(255, 255, 255, isEnabled() ? 230 : 76));
+        painter.drawRoundedRect(QRectF(x, track.bottom() - 7, GripWidth, 4), 2, 2);
+    }
     painter.restore();
 
     if (vertical) {
@@ -1017,6 +1038,7 @@ void ChoiceRow::paintEvent(QPaintEvent *)
     painter.setPen(Qt::NoPen);
     painter.setBrush(isDown() ? Colors::strongFill() : Colors::group());
     painter.drawRoundedRect(rect(), 14, 14);
+    painter.setOpacity(isEnabled() ? 1.0 : 0.4);
 
     constexpr int Extent = 20;
     const QRectF area = QRectF(rect()).adjusted(12, 0, -12 - Extent - 4, 0);
@@ -1030,6 +1052,288 @@ void ChoiceRow::paintEvent(QPaintEvent *)
     painter.drawText(area.adjusted(0, height() / 2.0 - 2, 0, -7),
                      Qt::AlignVCenter | Qt::AlignLeft,
                      painter.fontMetrics().elidedText(m_options.value(m_current), Qt::ElideRight, int(area.width())));
+}
+
+OptionStrip::OptionStrip(const QString &name, QWidget *parent)
+    : QWidget(parent)
+{
+    setAccessibleName(name);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+}
+
+void OptionStrip::setOptions(const QList<Option> &options)
+{
+    m_options = options;
+    m_visible.clear();
+    QStringList checked;
+    for (int i = 0; i < m_options.size(); ++i) {
+        if (m_options.at(i).visible) {
+            m_visible.append(i);
+            if (m_options.at(i).checked) {
+                checked.append(m_options.at(i).name);
+            }
+        }
+    }
+    setAccessibleDescription(checked.join(QStringLiteral(", ")));
+    updateGeometry();
+    update();
+}
+
+int OptionStrip::columns() const
+{
+    const int count = int(m_visible.size());
+    return count <= 5 ? qMax(1, count) : (count % 3 == 0 ? 3 : 4);
+}
+
+int OptionStrip::rows() const
+{
+    return (int(m_visible.size()) + columns() - 1) / columns();
+}
+
+int OptionStrip::cellHeight() const
+{
+    const bool icons = std::any_of(m_options.cbegin(), m_options.cend(), [](const Option &option) {
+        return !option.icon.isNull();
+    });
+    return icons ? 70 : TouchTarget;
+}
+
+QSize OptionStrip::sizeHint() const
+{
+    return QSize(240, rows() * cellHeight());
+}
+
+QSize OptionStrip::minimumSizeHint() const
+{
+    return QSize(120, rows() * cellHeight());
+}
+
+QRectF OptionStrip::cellRect(int position) const
+{
+    const qreal extent = qreal(width()) / columns();
+    return QRectF(position % columns() * extent, position / columns() * cellHeight(), extent, cellHeight());
+}
+
+int OptionStrip::optionAt(const QPointF &point) const
+{
+    for (int i = 0; i < m_visible.size(); ++i) {
+        if (cellRect(i).contains(point)) {
+            return m_visible.at(i);
+        }
+    }
+    return -1;
+}
+
+void OptionStrip::paintEvent(QPaintEvent *)
+{
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(Colors::group());
+    painter.drawRoundedRect(rect(), 14, 14);
+
+    const int nameSize = columns() > 4 ? 11 : 12;
+    for (int i = 0; i < m_visible.size(); ++i) {
+        const Option &option = m_options.at(m_visible.at(i));
+        const QRectF cell = cellRect(i).adjusted(3, 3, -3, -3);
+        if (option.checked || m_visible.at(i) == m_pressed) {
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(option.checked ? Colors::tint() : Colors::strongFill());
+            painter.drawRoundedRect(cell, 11, 11);
+        }
+        QColor color = Colors::text();
+        color.setAlphaF(option.enabled && isEnabled() ? 1.0 : 0.35);
+
+        QRectF nameArea = cell;
+        if (!option.icon.isNull()) {
+            constexpr int Extent = 24;
+            // The icons of the application follow its theme. Here they are always light.
+            QPixmap icon = option.icon.pixmap(QSize(Extent, Extent), devicePixelRatioF());
+            QPainter tint(&icon);
+            tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            tint.fillRect(QRect(0, 0, Extent, Extent), color);
+            tint.end();
+            painter.drawPixmap(QPointF(cell.center().x() - Extent / 2.0, cell.top() + 6), icon);
+            nameArea.setTop(cell.top() + 6 + Extent + 2);
+        }
+        painter.setPen(color);
+        // A long name is a little smaller, a name of several words takes two lines.
+        int pixels = option.icon.isNull() ? 15 : nameSize;
+        painter.setFont(KisIOSTouch::font(this, pixels, QFont::DemiBold));
+        const auto longestWord = [&painter, &option] {
+            qreal width = 0;
+            const QStringList words = option.name.split(QLatin1Char(' '));
+            for (const QString &word : words) {
+                width = qMax(width, QFontMetricsF(painter.font()).horizontalAdvance(word));
+            }
+            return width;
+        };
+        while (pixels > 11 && longestWord() > nameArea.width()) {
+            painter.setFont(KisIOSTouch::font(this, --pixels, QFont::DemiBold));
+        }
+        const QFontMetricsF metrics(painter.font());
+        if (metrics.horizontalAdvance(option.name) > nameArea.width() && option.name.contains(QLatin1Char(' '))
+            && nameArea.height() >= 2 * metrics.height() - 2) {
+            painter.drawText(nameArea, Qt::AlignCenter | Qt::TextWordWrap, option.name);
+        } else {
+            painter.drawText(nameArea, Qt::AlignCenter, metrics.elidedText(option.name, Qt::ElideRight, nameArea.width()));
+        }
+    }
+}
+
+void OptionStrip::mousePressEvent(QMouseEvent *event)
+{
+    event->accept();
+    m_pressed = optionAt(event->position());
+    if (m_pressed >= 0 && !m_options.at(m_pressed).enabled) {
+        m_pressed = -1;
+    }
+    update();
+}
+
+void OptionStrip::mouseReleaseEvent(QMouseEvent *event)
+{
+    event->accept();
+    const int pressed = std::exchange(m_pressed, -1);
+    update();
+    if (pressed >= 0 && pressed < m_options.size() && pressed == optionAt(event->position())) {
+        Q_EMIT activated(pressed);
+    }
+}
+
+namespace
+{
+class StepButton final : public QAbstractButton
+{
+public:
+    StepButton(const QString &name, bool increase, QWidget *parent)
+        : QAbstractButton(parent)
+        , m_increase(increase)
+    {
+        setAccessibleName(name);
+        setFixedSize(TouchTarget + 4, TouchTarget);
+        setAutoRepeat(true);
+        setAutoRepeatDelay(400);
+        setAutoRepeatInterval(60);
+    }
+
+protected:
+    bool hitButton(const QPoint &) const override
+    {
+        return true;
+    }
+
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(isDown() ? Colors::strongFill() : Colors::fill());
+        painter.drawRoundedRect(rect().adjusted(0, 4, 0, -4), 10, 10);
+        QColor color = Colors::text();
+        color.setAlphaF(isEnabled() ? 1.0 : 0.35);
+        painter.setPen(QPen(color, 2, Qt::SolidLine, Qt::RoundCap));
+        const QPointF center = QRectF(rect()).center();
+        painter.drawLine(center - QPointF(7, 0), center + QPointF(7, 0));
+        if (m_increase) {
+            painter.drawLine(center - QPointF(0, 7), center + QPointF(0, 7));
+        }
+    }
+
+private:
+    bool m_increase;
+};
+}
+
+StepperRow::StepperRow(const QString &name, QWidget *parent)
+    : QWidget(parent)
+    , m_edit(new QLineEdit(this))
+{
+    setAccessibleName(name);
+    setFixedHeight(RowHeight + 4);
+    auto *layout = new QHBoxLayout(this);
+    layout->setContentsMargins(12, 0, 8, 0);
+    layout->setSpacing(6);
+
+    auto *label = new QLabel(name, this);
+    label->setFont(KisIOSTouch::font(this, 15));
+    label->setStyleSheet(QStringLiteral("color: white; background: transparent;"));
+    label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    label->setWordWrap(true);
+    layout->addWidget(label, 1);
+
+    m_edit->setAccessibleName(name);
+    m_edit->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_edit->setFixedSize(92, TouchTarget);
+    m_edit->installEventFilter(this);
+    m_edit->setFont(KisIOSTouch::font(this, 15, QFont::DemiBold));
+    m_edit->setInputMethodHints(Qt::ImhFormattedNumbersOnly);
+    m_edit->setStyleSheet(QStringLiteral(
+        "QLineEdit { background: rgba(120, 120, 128, 61); color: white; border: 0; border-radius: 10px;"
+        " margin: 4px 0; padding: 0 8px; selection-background-color: #0a84ff; }"));
+    layout->addWidget(m_edit);
+    connect(m_edit, &QLineEdit::editingFinished, this, [this] {
+        if (m_edit->text() != m_text) {
+            Q_EMIT edited(m_edit->text());
+        }
+        // The text of a refused number returns to the last one.
+        m_edit->setText(m_text);
+    });
+
+    auto *less = new StepButton(QStringLiteral("−"), false, this);
+    auto *more = new StepButton(QStringLiteral("+"), true, this);
+    connect(less, &QAbstractButton::clicked, this, [this] { Q_EMIT stepped(-1); });
+    connect(more, &QAbstractButton::clicked, this, [this] { Q_EMIT stepped(1); });
+    layout->addWidget(less);
+    layout->addWidget(more);
+}
+
+bool StepperRow::eventFilter(QObject *watched, QEvent *event)
+{
+    switch (event->type()) {
+    case QEvent::FocusIn:
+        if (watched == m_edit) {
+            qApp->installEventFilter(this);
+        }
+        break;
+    case QEvent::FocusOut:
+    case QEvent::Hide:
+        if (watched == m_edit) {
+            qApp->removeEventFilter(this);
+        }
+        break;
+    case QEvent::MouseButtonPress:
+    case QEvent::TabletPress:
+    case QEvent::TouchBegin:
+        // A tap anywhere else commits the number, as nothing there takes the focus.
+        if (watched != m_edit && watched->isWidgetType() && m_edit->hasFocus()) {
+            m_edit->clearFocus();
+        }
+        break;
+    default:
+        break;
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
+void StepperRow::setValueText(const QString &text)
+{
+    m_text = text;
+    if (!m_edit->hasFocus() || !m_edit->isModified()) {
+        m_edit->setText(text);
+        // The whole number is visible, also a long one.
+        const int width = QFontMetrics(m_edit->font()).horizontalAdvance(text) + 28;
+        m_edit->setFixedWidth(qBound(92, width, 130));
+    }
+}
+
+void StepperRow::paintEvent(QPaintEvent *)
+{
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(Colors::group());
+    painter.drawRoundedRect(rect(), 14, 14);
 }
 
 Panel::Panel(const QString &title, const QString &pinName, const QString &closeName, QWidget *parent)

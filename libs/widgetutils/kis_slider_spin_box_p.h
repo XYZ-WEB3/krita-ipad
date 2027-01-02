@@ -374,6 +374,11 @@ public:
         m_sliderAnimation.start();
     }
 
+    double exponentRatio() const
+    {
+        return m_exponentRatio;
+    }
+
     void setExponentRatio(double newExponentRatio)
     {
         m_exponentRatio = newExponentRatio;

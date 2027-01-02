@@ -88,6 +88,8 @@ private:
 
     KisMainWindow *m_mainWindow {nullptr};
     bool m_touchLayout {false};
+    /// Opens the settings and the information about the application.
+    QToolButton *m_moreButton {nullptr};
 
     // keeping track of link colors with theme change
     QColor textColor;

@@ -375,12 +375,10 @@ QWidget* KisToolSelectContiguous::createOptionWidget()
         new KisOptionButtonStrip;
     KoGroupButton *buttonContiguousSelectionModeFloodFill =
         optionButtonStripContiguousSelectionMode->addButton(
-            KisIconUtils::loadIcon("region-filling-flood-fill")
-        );
+            KisIconUtils::loadIcon("region-filling-flood-fill"), i18nc("Short name of a tool option", "Similar Color"));
     KoGroupButton *buttonContiguousSelectionModeBoundaryFill =
         optionButtonStripContiguousSelectionMode->addButton(
-            KisIconUtils::loadIcon("region-filling-boundary-fill")
-        );
+            KisIconUtils::loadIcon("region-filling-boundary-fill"), i18nc("Short name of a tool option", "Up to a Color"));
     buttonContiguousSelectionModeFloodFill->setChecked(true);
     KisColorButton *buttonContiguousSelectionBoundaryColor = new KisColorButton;
     KisSliderSpinBox *sliderThreshold = new KisSliderSpinBox;
@@ -401,6 +399,12 @@ QWidget* KisToolSelectContiguous::createOptionWidget()
         "Use selection as boundary"));
     checkBoxSelectionAsBoundary->setSizePolicy(QSizePolicy::Ignored,
                                                QSizePolicy::Preferred);
+
+    buttonContiguousSelectionBoundaryColor->setAccessibleName(i18n("Boundary color"));
+    // The touch interface shows these options after the main ones.
+    optionButtonStripContiguousSelectionMode->setProperty("secondaryOption", true);
+    sliderSpread->setProperty("secondaryOption", true);
+    checkBoxSelectionAsBoundary->setProperty("secondaryOption", true);
 
     // Set the tooltips
     buttonContiguousSelectionModeFloodFill->setToolTip(

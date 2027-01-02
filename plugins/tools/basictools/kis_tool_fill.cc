@@ -547,20 +547,20 @@ QWidget* KisToolFill::createOptionWidget()
     KisOptionButtonStrip *optionButtonStripWhatToFill =
         new KisOptionButtonStrip;
     m_buttonWhatToFillSelection = optionButtonStripWhatToFill->addButton(
-        KisIconUtils::loadIcon("tool_outline_selection"));
+        KisIconUtils::loadIcon("tool_outline_selection"), i18nc("Short name of a tool option", "Everything"));
     m_buttonWhatToFillContiguous = optionButtonStripWhatToFill->addButton(
-        KisIconUtils::loadIcon("contiguous-selection"));
+        KisIconUtils::loadIcon("contiguous-selection"), i18nc("Short name of a tool option", "One Area"));
     m_buttonWhatToFillSimilar = optionButtonStripWhatToFill->addButton(
-        KisIconUtils::loadIcon("similar-selection"));
+        KisIconUtils::loadIcon("similar-selection"), i18nc("Short name of a tool option", "Same Color"));
     m_buttonWhatToFillContiguous->setChecked(true);
 
     KisOptionButtonStrip *optionButtonStripFillWith = new KisOptionButtonStrip;
     m_buttonFillWithFG = optionButtonStripFillWith->addButton(
-        KisIconUtils::loadIcon("object-order-lower-calligra"));
+        KisIconUtils::loadIcon("object-order-lower-calligra"), i18nc("Short name of a tool option", "Foreground"));
     m_buttonFillWithBG = optionButtonStripFillWith->addButton(
-        KisIconUtils::loadIcon("object-order-raise-calligra"));
+        KisIconUtils::loadIcon("object-order-raise-calligra"), i18nc("Short name of a tool option", "Background"));
     m_buttonFillWithPattern =
-        optionButtonStripFillWith->addButton(KisIconUtils::loadIcon("pattern"));
+        optionButtonStripFillWith->addButton(KisIconUtils::loadIcon("pattern"), i18nc("Short name of a tool option", "Pattern"));
     m_buttonFillWithFG->setChecked(true);
     m_sliderPatternScale = new KisDoubleSliderSpinBox;
     m_sliderPatternScale->setRange(0, 10000, 2);
@@ -581,9 +581,9 @@ QWidget* KisToolFill::createOptionWidget()
 
     KisOptionButtonStrip *optionButtonStripContiguousFillMode = new KisOptionButtonStrip;
     m_buttonContiguousFillModeFloodFill = optionButtonStripContiguousFillMode->addButton(
-        KisIconUtils::loadIcon("region-filling-flood-fill"));
+        KisIconUtils::loadIcon("region-filling-flood-fill"), i18nc("Short name of a tool option", "Similar Color"));
     m_buttonContiguousFillModeBoundaryFill = optionButtonStripContiguousFillMode->addButton(
-        KisIconUtils::loadIcon("region-filling-boundary-fill"));
+        KisIconUtils::loadIcon("region-filling-boundary-fill"), i18nc("Short name of a tool option", "Up to a Color"));
     m_buttonContiguousFillModeFloodFill->setChecked(true);
     m_buttonContiguousFillBoundaryColor = new KisColorButton;
     m_sliderThreshold = new KisSliderSpinBox;
@@ -631,11 +631,11 @@ QWidget* KisToolFill::createOptionWidget()
 
     KisOptionButtonStrip *optionButtonStripReference = new KisOptionButtonStrip;
     m_buttonReferenceCurrent = optionButtonStripReference->addButton(
-        KisIconUtils::loadIcon("current-layer"));
+        KisIconUtils::loadIcon("current-layer"), i18nc("Short name of a tool option", "This Layer"));
     m_buttonReferenceAll = optionButtonStripReference->addButton(
-        KisIconUtils::loadIcon("all-layers"));
+        KisIconUtils::loadIcon("all-layers"), i18nc("Short name of a tool option", "All Layers"));
     m_buttonReferenceLabeled =
-        optionButtonStripReference->addButton(KisIconUtils::loadIcon("tag"));
+        optionButtonStripReference->addButton(KisIconUtils::loadIcon("tag"), i18nc("Short name of a tool option", "Labels"));
     m_buttonReferenceCurrent->setChecked(true);
     m_widgetLabels = new KisColorLabelSelectorWidget;
     m_widgetLabels->setExclusive(false);
@@ -647,11 +647,11 @@ QWidget* KisToolFill::createOptionWidget()
     KisOptionButtonStrip *optionButtonStripDragFill =
         new KisOptionButtonStrip;
     m_buttonDragFillDoNotUse = optionButtonStripDragFill->addButton(
-        KisIconUtils::loadIcon("dialog-cancel"));
+        KisIconUtils::loadIcon("dialog-cancel"), i18nc("Short name of a tool option", "Off"));
     m_buttonDragFillAny = optionButtonStripDragFill->addButton(
-        KisIconUtils::loadIcon("different-regions"));
+        KisIconUtils::loadIcon("different-regions"), i18nc("Short name of a tool option", "Any Color"));
     m_buttonDragFillSimilar = optionButtonStripDragFill->addButton(
-        KisIconUtils::loadIcon("similar-regions"));
+        KisIconUtils::loadIcon("similar-regions"), i18nc("Short name of a tool option", "Same Color"));
     m_buttonDragFillAny->setChecked(true);
 
     QPushButton *buttonReset = new QPushButton(i18nc("The 'reset' button in fill tool options", "Reset"));
@@ -764,6 +764,22 @@ QWidget* KisToolFill::createOptionWidget()
     m_optionWidget->appendWidget("sectionDragFill", sectionDragFill);
 
     m_optionWidget->appendWidget("buttonReset", buttonReset);
+
+    m_buttonStopGrowingAtDarkestPixel->setText(i18nc("Short name of a tool option", "Stop at dark lines"));
+    m_angleSelectorPatternRotation->setAccessibleName(i18nc("Short name of a tool option", "Rotation"));
+    m_buttonContiguousFillBoundaryColor->setAccessibleName(i18n("Boundary color"));
+    // The touch interface shows these options after the main ones.
+    m_checkBoxCustomBlendingOptions->setProperty("secondaryOption", true);
+    m_sliderCustomOpacity->setProperty("secondaryOption", true);
+    m_comboBoxCustomCompositeOp->setProperty("secondaryOption", true);
+    optionButtonStripContiguousFillMode->setProperty("secondaryOption", true);
+    m_sliderSpread->setProperty("secondaryOption", true);
+    m_checkBoxSelectionAsBoundary->setProperty("secondaryOption", true);
+    m_checkBoxAntiAlias->setProperty("secondaryOption", true);
+    m_buttonStopGrowingAtDarkestPixel->setProperty("secondaryOption", true);
+    m_sliderFeather->setProperty("secondaryOption", true);
+    sectionDragFill->setProperty("secondaryOption", true);
+    buttonReset->setProperty("secondaryOption", true);
 
     // Initialize widgets
     if (m_fillMode == FillMode_FillSelection) {

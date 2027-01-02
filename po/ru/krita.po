@@ -15659,7 +15659,7 @@ msgstr "Сглаживание"
 #, kde-format
 msgctxt "action"
 msgid "Enable Selection Actions Bar"
-msgstr "Включить панель действий выделения"
+msgstr "Кнопки действий у выделения"
 
 #. i18n: context: text @ Action (configure_sap), Actions (Select), ActionCollection (Menu)
 #: krita/kritamenu.action:1621
@@ -31156,7 +31156,7 @@ msgstr ""
 #: libs/ui/widgets/kis_selection_options.cc:175
 #, kde-format
 msgid "Enable Selection Actions Bar"
-msgstr "Включить панель действий выделения"
+msgstr "Кнопки действий у выделения"
 
 #. i18n: ectx: attribute (title), widget (QWidget, Animation)
 #: libs/ui/forms/wdggeneralsettings.ui:1195
@@ -40506,25 +40506,25 @@ msgstr ""
 #, kde-format
 msgctxt "The 'mode' section label in selection tools options"
 msgid "Mode"
-msgstr "Режим"
+msgstr "Вид выделения"
 
 #: libs/ui/widgets/kis_selection_options.cc:272
 #, kde-format
 msgctxt "The 'action' section label in selection tools options"
 msgid "Action"
-msgstr "Действие"
+msgstr "Как соединить с прежним выделением"
 
 #: libs/ui/widgets/kis_selection_options.cc:279
 #, kde-format
 msgctxt "The 'reference' section label in selection tools options"
 msgid "Reference"
-msgstr "Эталон"
+msgstr "Какие слои учитывать"
 
 #: libs/ui/widgets/kis_selection_options.cc:290
 #, kde-format
 msgctxt "The 'adjustments' section label in selection tools options"
 msgid "Adjustments"
-msgstr "Коррекция"
+msgstr "Края"
 
 #: libs/ui/widgets/kis_selection_options.cc:478
 #, kde-format
@@ -66791,7 +66791,7 @@ msgstr "Масштаб: {n}%"
 #: plugins/tools/tool_enclose_and_fill/KisToolEncloseAndFill.cpp:482
 #, kde-format
 msgid "Use custom blending options"
-msgstr "Использовать нестандартные параметры наложения"
+msgstr "Своя непрозрачность и наложение"
 
 #: plugins/tools/basictools/kis_tool_fill.cc:570
 #, kde-format
@@ -67022,37 +67022,37 @@ msgstr "Восстановить стандартные значения пар�
 #, kde-format
 msgctxt "The 'fill mode' section label in fill tool options"
 msgid "Fill mode"
-msgstr "Режим заливки"
+msgstr "Что залить"
 
 #: plugins/tools/basictools/kis_tool_fill.cc:691
 #, kde-format
 msgctxt "The 'fill source' section label in fill tool options"
 msgid "Fill source"
-msgstr "Источник заливки"
+msgstr "Чем залить"
 
 #: plugins/tools/basictools/kis_tool_fill.cc:710
 #, kde-format
 msgctxt "The 'reference' section label in fill tool options"
 msgid "Reference"
-msgstr "Эталон"
+msgstr "Какие слои учитывать"
 
 #: plugins/tools/basictools/kis_tool_fill.cc:719
 #, kde-format
 msgctxt "The 'fill extent' section label in fill tool options"
 msgid "Fill extent"
-msgstr "Охват заливки"
+msgstr "До какого места заливать"
 
 #: plugins/tools/basictools/kis_tool_fill.cc:732
 #, kde-format
 msgctxt "The 'adjustments' section label in fill tool options"
 msgid "Adjustments"
-msgstr "Коррекция"
+msgstr "Края"
 
 #: plugins/tools/basictools/kis_tool_fill.cc:741
 #, kde-format
 msgctxt "The 'drag-fill mode' section label in fill tool options"
 msgid "Drag-fill mode"
-msgstr "Режим заливки перетаскиванием"
+msgstr "Заливка ведением пера"
 
 #: plugins/tools/basictools/kis_tool_gradient.cc:157
 msgctxt "(qtundo-format)"
@@ -67084,7 +67084,7 @@ msgstr ""
 #: plugins/tools/basictools/kis_tool_line.cc:102
 #, kde-format
 msgid "Use sensors"
-msgstr "Использовать сенсоры"
+msgstr "Учитывать нажим пера"
 
 #: plugins/tools/basictools/kis_tool_line.cc:105
 #, kde-format
@@ -67372,7 +67372,7 @@ msgstr ""
 #: plugins/tools/basictools/wdgcolorsampler.ui:251
 #, kde-format
 msgid "Update color"
-msgstr "Обновить цвет"
+msgstr "Менять текущий цвет"
 
 #. i18n: ectx: property (toolTip), widget (QLabel, lblPreviewStyle)
 #. i18n: ectx: property (toolTip), widget (QComboBox, cmbPreviewStyle)
@@ -69871,7 +69871,7 @@ msgstr "Метод охвата"
 #, kde-format
 msgctxt "The 'reference' section label in enclose and fill tool options"
 msgid "Reference"
-msgstr "Эталон"
+msgstr "Какие слои учитывать"
 
 #: plugins/tools/tool_enclose_and_fill/KisToolEncloseAndFill.cpp:611
 #, kde-format
@@ -69883,19 +69883,19 @@ msgstr "Целевые области"
 #, kde-format
 msgctxt "The 'fill source' section label in enclose and fill tool options"
 msgid "Fill source"
-msgstr "Источник заливки"
+msgstr "Чем залить"
 
 #: plugins/tools/tool_enclose_and_fill/KisToolEncloseAndFill.cpp:635
 #, kde-format
 msgctxt "The 'fill extent' section label in enclose and fill tool options"
 msgid "Fill extent"
-msgstr "Охват заливки"
+msgstr "До какого места заливать"
 
 #: plugins/tools/tool_enclose_and_fill/KisToolEncloseAndFill.cpp:645
 #, kde-format
 msgctxt "The 'adjustments' section label in enclose and fill tool options"
 msgid "Adjustments"
-msgstr "Коррекция"
+msgstr "Края"
 
 #: plugins/tools/tool_enclose_and_fill/KisToolEncloseAndFill.cpp:906
 #, kde-format
@@ -70355,7 +70355,7 @@ msgstr "Искажение"
 #, kde-format
 msgctxt "Liquify Transform Tab Label"
 msgid "Liquify"
-msgstr "Обтекающая"
+msgstr "Пластика"
 
 #: plugins/tools/tool_transform2/kis_tool_transform.cc:125
 #, kde-format
@@ -70367,7 +70367,7 @@ msgstr "Сетка"
 #, kde-format
 msgctxt "Cage Transform Tab Label"
 msgid "Cage"
-msgstr "Клетка"
+msgstr "Каркас"
 
 #: plugins/tools/tool_transform2/kis_tool_transform.cc:127
 #, kde-format
@@ -70709,7 +70709,7 @@ msgstr "Свободная"
 #: plugins/tools/tool_transform2/wdg_tool_transform.ui:304
 #, kde-format
 msgid "Free Transform"
-msgstr "Свободная трансформация"
+msgstr "Свободная"
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, warpButton)
 #. i18n: ectx: property (text), widget (QToolButton, warpButton)
@@ -70725,7 +70725,7 @@ msgstr "Искажение"
 #: plugins/tools/tool_transform2/wdg_tool_transform.ui:220
 #, kde-format
 msgid "Cage"
-msgstr "Клетка"
+msgstr "Каркас"
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, liquifyButton)
 #. i18n: ectx: property (text), widget (QToolButton, liquifyButton)
@@ -70733,7 +70733,7 @@ msgstr "Клетка"
 #: plugins/tools/tool_transform2/wdg_tool_transform.ui:245
 #, kde-format
 msgid "Liquify"
-msgstr "Обтекающая"
+msgstr "Пластика"
 
 #. i18n: ectx: property (toolTip), widget (QToolButton, meshButton)
 #. i18n: ectx: property (text), widget (QToolButton, meshButton)
@@ -73085,6 +73085,357 @@ msgstr "Новый рисунок"
 msgctxt "Button of the start screen"
 msgid "Open"
 msgstr "Открыть"
+
+#: plugins/tools/basictools/wdgcolorsampler.ui
+msgid "Take the color from"
+msgstr "Откуда брать цвет"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Lasso"
+msgstr "Лассо"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Rectangle"
+msgstr "Прямоугольник"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Ellipse"
+msgstr "Овал"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Polygon"
+msgstr "Многоугольник"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Wand"
+msgstr "Волшебная палочка"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "By Color"
+msgstr "По цвету"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Magnetic"
+msgstr "Магнит"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Transform"
+msgstr "Трансформация"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Move"
+msgstr "Сдвиг"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Crop"
+msgstr "Обрезка"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Fill"
+msgstr "Заливка"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Gradient"
+msgstr "Градиент"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Enclose"
+msgstr "Охват"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Line"
+msgstr "Линия"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Polyline"
+msgstr "Ломаная"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Curve"
+msgstr "Кривая"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Assistants"
+msgstr "Помощники"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool"
+msgid "Measure"
+msgstr "Измерение"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Pixels"
+msgstr "По пикселям"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Shape"
+msgstr "Векторное"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Replace"
+msgstr "Заменить"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Intersect"
+msgstr "Пересечь"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Add"
+msgstr "Добавить"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Subtract"
+msgstr "Вычесть"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Exclude"
+msgstr "Исключить"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "This Layer"
+msgstr "Этот слой"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "All Layers"
+msgstr "Все слои"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Labels"
+msgstr "По меткам"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Everything"
+msgstr "Всё"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "One Area"
+msgstr "Область"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Same Color"
+msgstr "Тот же цвет"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Foreground"
+msgstr "Основной цвет"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Background"
+msgstr "Фоновый цвет"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Pattern"
+msgstr "Текстура"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Similar Color"
+msgstr "Похожий цвет"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Up to a Color"
+msgstr "До границы"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Off"
+msgstr "Нет"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Any Color"
+msgstr "Любой цвет"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Rectangle"
+msgstr "Рамка"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Ellipse"
+msgstr "Овал"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Curve"
+msgstr "Кривая"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Lasso"
+msgstr "Лассо"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Brush"
+msgstr "Кисть"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Stop at dark lines"
+msgstr "Останавливаться у тёмных линий"
+
+#: plugins/extensions/iostouchui
+msgctxt "Short name of a tool option"
+msgid "Rotation"
+msgstr "Поворот"
+
+#: plugins/extensions/iostouchui
+msgctxt "Alignment of text"
+msgid "Start"
+msgstr "Слева"
+
+#: plugins/extensions/iostouchui
+msgctxt "Alignment of text"
+msgid "Center"
+msgstr "По центру"
+
+#: plugins/extensions/iostouchui
+msgctxt "Alignment of text"
+msgid "End"
+msgstr "Справа"
+
+#: plugins/extensions/iostouchui
+msgctxt "Style of text"
+msgid "Bold"
+msgstr "Жирный"
+
+#: plugins/extensions/iostouchui
+msgctxt "Style of text"
+msgid "Italic"
+msgstr "Курсив"
+
+#: plugins/extensions/iostouchui
+msgctxt "Style of text"
+msgid "Underline"
+msgstr "Подчёркнутый"
+
+#: plugins/extensions/iostouchui
+msgctxt "The angle of an option"
+msgid "Angle"
+msgstr "Угол"
+
+#: plugins/extensions/iostouchui
+msgctxt "The color of an option"
+msgid "Color"
+msgstr "Цвет"
+
+#: plugins/extensions/iostouchui
+msgctxt "The font of the text"
+msgid "Font: %1"
+msgstr "Шрифт: %1"
+
+#: plugins/extensions/iostouchui
+msgctxt "The size of text in points"
+msgid "%1 pt"
+msgstr "%1 пт"
+
+#: plugins/extensions/iostouchui
+msgctxt "The way in which a tool works"
+msgid "Mode"
+msgstr "Режим"
+
+#: plugins/extensions/iostouchui
+msgctxt "Button of the start screen with the settings"
+msgid "More"
+msgstr "Ещё"
+
+#: plugins/extensions/iostouchui
+msgctxt "Start screen"
+msgid "Settings…"
+msgstr "Настройки…"
+
+#: plugins/extensions/iostouchui
+msgctxt "Start screen"
+msgid "About the Application"
+msgstr "О программе"
+
+#: plugins/extensions/iostouchui
+msgid "All Options of the Tool…"
+msgstr "Все настройки инструмента…"
+
+#: plugins/extensions/iostouchui
+msgid "All Text Properties…"
+msgstr "Все свойства текста…"
+
+#: plugins/extensions/iostouchui
+msgid "Back to the Main Options"
+msgstr "Назад к основным настройкам"
+
+#: plugins/extensions/iostouchui
+msgid "Back to the Text Properties"
+msgstr "Назад к свойствам текста"
+
+#: plugins/extensions/iostouchui
+msgid "Choose a Font…"
+msgstr "Выбрать шрифт…"
+
+#: plugins/extensions/iostouchui
+msgid "Color Labels"
+msgstr "Цветные метки"
+
+#: plugins/extensions/iostouchui
+msgid "Fewer Options"
+msgstr "Меньше настроек"
+
+#: plugins/extensions/iostouchui
+msgid "More Options"
+msgstr "Ещё настройки"
+
+#: plugins/extensions/iostouchui
+msgid "Search Fonts"
+msgstr "Поиск шрифта"
+
+#: plugins/extensions/iostouchui
+msgid "Tap the canvas and type. To change only a part of the text, select it first. The text has the current color."
+msgstr "Коснитесь холста и печатайте. Чтобы изменить часть текста, сначала выделите её. Цвет текста — текущий цвет кисти."
+
+#: plugins/extensions/iostouchui
+msgid "Text Alignment"
+msgstr "Выравнивание текста"
+
+#: plugins/extensions/iostouchui
+msgid "Text Size"
+msgstr "Размер текста"
+
+#: plugins/extensions/iostouchui
+msgid "Text Style"
+msgstr "Начертание текста"
 
 #, kde-format
 msgctxt "action"

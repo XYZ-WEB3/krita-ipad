@@ -13,6 +13,8 @@
 #include "KisIOSTouchCommandList.h"
 #include "KisIOSTouchControls.h"
 #include "KisIOSTouchLayerPanel.h"
+#include "KisIOSTouchTextPanel.h"
+#include "KisIOSTouchToolOptions.h"
 
 #include <KisDockerHud.h>
 #include <KisDlgInternalColorSelector.h>
@@ -34,6 +36,7 @@
 #include <KoCompositeOpIds.h>
 #include <KoInputDevice.h>
 #include <KoResource.h>
+#include <KoToolBase.h>
 #include <KoToolFactoryBase.h>
 #include <KoToolManager.h>
 #include <KoToolRegistry.h>
@@ -70,6 +73,7 @@
 #include <QPointer>
 #include <QScreen>
 #include <QSignalBlocker>
+#include <QStackedWidget>
 #include <QStringList>
 #include <QStyle>
 #include <QStyleOption>
@@ -98,6 +102,7 @@ constexpr int MinimumSideBarHeight = 320;
 constexpr int PanelWidth = 336;
 /// The options of the fill and selection tools do not fit in a usual panel.
 constexpr int ToolPanelWidth = 420;
+constexpr int ToolPanelHeight = 640;
 constexpr int MinimumPanelHeight = 190;
 constexpr int BubbleSpacing = 14;
 constexpr int MaximumTitleWidth = 180;
@@ -116,6 +121,7 @@ const QString StartupRememberLast = QStringLiteral("remember-last");
 const QString StartupShowControls = QStringLiteral("show-controls");
 const QString StartupHideControls = QStringLiteral("hide-controls");
 const QString BrushToolId = QStringLiteral("KritaShape/KisToolBrush");
+const QString TextToolId = QStringLiteral("SvgTextTool");
 const QString SamplerToolId = QStringLiteral("KritaSelected/KisToolColorSampler");
 const QString FavoriteBrushesUrl = QStringLiteral("★ My Favorites");
 /// The Apple Pencil handler of the application reads these entries.
@@ -584,6 +590,15 @@ private:
 
         connect(KoToolManager::instance(), &KoToolManager::changedTool, this, [this] {
             syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
+            if (toolPanel && toolPanel->isVisible()) {
+                const int group = activeToolGroup();
+                if (group >= 0) {
+                    updateToolVariants(group);
+                } else {
+                    toolVariants->hide();
+                }
+                showToolOptions();
+            }
         });
         toolBar->hide();
         addOverlay(toolBar);
@@ -628,6 +643,7 @@ private:
             // A second tap opens the options of the active tool.
             ensureToolPanel();
             updateToolVariants(index);
+            showToolOptions();
             togglePanel(toolPanel);
         } else {
             hidePanels();
@@ -972,9 +988,125 @@ private:
                 KoToolManager::instance()->switchToolRequested(toolGroups.at(group).toolIds.at(index));
             }
         });
-        toolPanel->contentLayout()->addWidget(
-            createDockerHost(QStringLiteral("iostouchui-tool"), QStringLiteral("sharedtooldocker")),
-            1);
+        toolPages = new QStackedWidget(toolPanel);
+        toolPanel->contentLayout()->addWidget(toolPages, 1);
+        toolOptions = new KisIOSTouchToolOptions(toolPages);
+        toolPages->addWidget(toolOptions);
+        connect(toolOptions, &KisIOSTouchToolOptions::contentChanged, this, [this] { scheduleLayout(); });
+        connect(toolOptions, &KisIOSTouchToolOptions::completeOptionsRequested, this, [this] {
+            showCompleteToolOptions();
+        });
+    }
+
+    /// Shows the large controls of the active tool.
+    void showToolOptions()
+    {
+        KoCanvasBase *canvas = viewManager->canvasBase();
+        const QString id = KoToolManager::instance()->activeToolId();
+        if (!toolPages || !canvas) {
+            return;
+        }
+        if (id == TextToolId) {
+            if (!textPanel) {
+                textPanel = new KisIOSTouchTextPanel(viewManager->canvasResourceProvider(), toolPages);
+                toolPages->addWidget(textPanel);
+                connect(textPanel, &KisIOSTouchTextPanel::contentChanged, this, [this] { scheduleLayout(); });
+                connect(textPanel, &KisIOSTouchTextPanel::toolOptionsRequested, this, [this] {
+                    showCompleteToolOptions();
+                });
+                connect(textPanel, &KisIOSTouchTextPanel::everyPropertyRequested, this, [this] {
+                    if (!textPropertiesPage) {
+                        textPropertiesPage = createCompletePage(QStringLiteral("iostouchui-text"), QStringLiteral("TextProperties"));
+                    }
+                    toolPages->setCurrentWidget(textPropertiesPage);
+                    scheduleLayout();
+                });
+            }
+            textPanel->showProperties();
+            toolPages->setCurrentWidget(textPanel);
+        } else {
+            KoToolBase *tool = KoToolManager::instance()->toolById(canvas, id);
+            toolOptions->setOptionWidgets(tool ? tool->optionWidgets() : QList<QPointer<QWidget>>());
+            toolPages->setCurrentWidget(toolOptions);
+        }
+        scheduleLayout();
+    }
+
+    /// Shows the options of the tool as the usual interface does.
+    void showCompleteToolOptions()
+    {
+        if (!completeToolPage) {
+            completeToolPage = createCompletePage(QStringLiteral("iostouchui-tool"), QStringLiteral("sharedtooldocker"));
+        }
+        toolPages->setCurrentWidget(completeToolPage);
+        scheduleLayout();
+    }
+
+    QWidget *createCompletePage(const QString &configId, const QString &dockerId)
+    {
+        auto *page = new QWidget(toolPages);
+        auto *layout = new QVBoxLayout(page);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->setSpacing(8);
+        auto *back = new WideButton(i18n("Back to the Main Options"), page);
+        connect(back, &QAbstractButton::clicked, this, [this] {
+            showToolOptions();
+        });
+        layout->addWidget(back);
+        layout->addWidget(createDockerHost(configId, dockerId), 1);
+        toolPages->addWidget(page);
+        return page;
+    }
+
+    /// The height that shows every control without an empty place below them.
+    int toolPanelHeight() const
+    {
+        if (!toolPanel || !toolPages->currentWidget()) {
+            return ToolPanelHeight;
+        }
+        if (toolPages->currentWidget() != toolOptions && toolPages->currentWidget() != textPanel) {
+            return ToolPanelHeight;
+        }
+        const QMargins margins = toolPanel->contentLayout()->contentsMargins();
+        int around = toolPanel->layout()->contentsMargins().top() + toolPanel->layout()->itemAt(0)->sizeHint().height()
+            + margins.top() + margins.bottom();
+        if (!toolVariants->isHidden()) {
+            around += toolVariants->sizeHint().height() + toolPanel->contentLayout()->spacing();
+        }
+        return qBound(MinimumPanelHeight, around + toolPages->currentWidget()->heightForWidth(ToolPanelWidth - 24), ToolPanelHeight);
+    }
+
+    static QString toolName(const QString &id)
+    {
+        // Short names fit on the panel side by side.
+        static const QHash<QString, KLocalizedString> Names {
+            {QStringLiteral("KisToolSelectOutline"), ki18nc("Short name of a tool", "Lasso")},
+            {QStringLiteral("KisToolSelectRectangular"), ki18nc("Short name of a tool", "Rectangle")},
+            {QStringLiteral("KisToolSelectElliptical"), ki18nc("Short name of a tool", "Ellipse")},
+            {QStringLiteral("KisToolSelectPolygonal"), ki18nc("Short name of a tool", "Polygon")},
+            {QStringLiteral("KisToolSelectContiguous"), ki18nc("Short name of a tool", "Wand")},
+            {QStringLiteral("KisToolSelectSimilar"), ki18nc("Short name of a tool", "By Color")},
+            {QStringLiteral("KisToolSelectMagnetic"), ki18nc("Short name of a tool", "Magnetic")},
+            {QStringLiteral("KisToolTransform"), ki18nc("Short name of a tool", "Transform")},
+            {QStringLiteral("KritaTransform/KisToolMove"), ki18nc("Short name of a tool", "Move")},
+            {QStringLiteral("KisToolCrop"), ki18nc("Short name of a tool", "Crop")},
+            {QStringLiteral("KritaFill/KisToolFill"), ki18nc("Short name of a tool", "Fill")},
+            {QStringLiteral("KritaFill/KisToolGradient"), ki18nc("Short name of a tool", "Gradient")},
+            {QStringLiteral("KisToolEncloseAndFill"), ki18nc("Short name of a tool", "Enclose")},
+            {QStringLiteral("KritaShape/KisToolLine"), ki18nc("Short name of a tool", "Line")},
+            {QStringLiteral("KritaShape/KisToolRectangle"), ki18nc("Short name of a tool", "Rectangle")},
+            {QStringLiteral("KritaShape/KisToolEllipse"), ki18nc("Short name of a tool", "Ellipse")},
+            {QStringLiteral("KisToolPolygon"), ki18nc("Short name of a tool", "Polygon")},
+            {QStringLiteral("KisToolPolyline"), ki18nc("Short name of a tool", "Polyline")},
+            {QStringLiteral("KisToolPath"), ki18nc("Short name of a tool", "Curve")},
+            {QStringLiteral("KisAssistantTool"), ki18nc("Short name of a tool", "Assistants")},
+            {QStringLiteral("KritaShape/KisToolMeasure"), ki18nc("Short name of a tool", "Measure")}};
+        const auto name = Names.constFind(id);
+        if (name != Names.constEnd()) {
+            return name->toString();
+        }
+        // Some tool tips continue with a description on the next lines.
+        return KoToolRegistry::instance()->value(id)->toolTip().section(QLatin1Char('\n'), 0, 0);
     }
 
     void updateToolVariants(int index)
@@ -982,9 +1114,7 @@ private:
         const ToolGroup &group = toolGroups.at(index);
         QStringList names;
         for (const QString &id : group.toolIds) {
-            QString name = KoToolRegistry::instance()->value(id)->toolTip();
-            // Some tool tips continue with a description on the next lines.
-            names.append(name.section(QLatin1Char('\n'), 0, 0));
+            names.append(toolName(id));
         }
         toolVariants->setChips(names);
         toolVariants->setCurrentIndex(group.toolIds.indexOf(KoToolManager::instance()->activeToolId()));
@@ -1971,7 +2101,7 @@ private:
         place(layerPanel, PanelWidth, 600, drawSide);
         place(commandPanel, PanelWidth, 720, documentSide);
         place(pencilPanel, PanelWidth, 260, documentSide);
-        place(toolPanel, ToolPanelWidth, 560, toolBarGeometry.center().x() - ToolPanelWidth / 2);
+        place(toolPanel, ToolPanelWidth, toolPanelHeight(), toolBarGeometry.center().x() - ToolPanelWidth / 2);
         place(colorPanel, PanelWidth, 640, drawSide);
         if (selectorPanel) {
             const QSize preferred = selectorPanel->sizeHint().expandedTo(QSize(360, 420));
@@ -2054,6 +2184,11 @@ private:
     QPointer<KisIOSTouchBrushPanel> brushContent;
     QPointer<KisIOSTouchCommandList> commandList;
     QPointer<ChipBar> toolVariants;
+    QPointer<QStackedWidget> toolPages;
+    QPointer<KisIOSTouchToolOptions> toolOptions;
+    QPointer<KisIOSTouchTextPanel> textPanel;
+    QPointer<QWidget> completeToolPage;
+    QPointer<QWidget> textPropertiesPage;
     QMenu *interfaceMenu {nullptr};
 
     QPointer<IconButton> galleryButton;

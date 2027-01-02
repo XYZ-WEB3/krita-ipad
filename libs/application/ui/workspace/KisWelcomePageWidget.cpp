@@ -8,11 +8,14 @@
 
 #include "application/ui/workspace/KisWelcomePageWidget.h"
 #include "KisRecentDocumentsModelWrapper.h"
+#include <QDesktopServices>
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
 #include <QMimeData>
 #include <QTemporaryFile>
+#include <QToolButton>
+#include <QUrl>
 
 #include "KisRemoteFileFetcher.h"
 #include "application/ui/orchestration/kis_action.h"
@@ -143,6 +146,13 @@ void KisWelcomePageWidget::setupTouchLayout()
         button->setAutoRaise(false);
         button->setToolButtonStyle(Qt::ToolButtonTextOnly);
     }
+    m_moreButton = new QToolButton(startColumn);
+    m_moreButton->setObjectName(QStringLiteral("touchMoreButton"));
+    m_moreButton->setText(i18nc("Button of the start screen with the settings", "More"));
+    font.setBold(false);
+    m_moreButton->setFont(font);
+    m_moreButton->setPopupMode(QToolButton::InstantPopup);
+    startColumnLayout->insertWidget(startColumnLayout->indexOf(openFileLayout) + 1, m_moreButton);
     helpTitleLabel->hide();
     sourceCodeIcon->hide();
     sourceCodeLink->hide();
@@ -167,6 +177,24 @@ void KisWelcomePageWidget::setMainWindow(KisMainWindow* mainWin)
         connect(newFileLink, SIGNAL(clicked(bool)), this, SLOT(slotNewFileClicked()));
         connect(openFileLink, SIGNAL(clicked(bool)), this, SLOT(slotOpenFileClicked()));
         connect(clearRecentFilesLink, SIGNAL(clicked(bool)), mainWin, SLOT(clearRecentFiles()));
+        if (m_moreButton) {
+            auto *menu = new QMenu(m_moreButton);
+            // The corners outside of the rounded border stay transparent.
+            menu->setWindowFlag(Qt::FramelessWindowHint);
+            menu->setWindowFlag(Qt::NoDropShadowWindowHint);
+            menu->setAttribute(Qt::WA_TranslucentBackground);
+            menu->setStyleSheet(QStringLiteral(
+                "QMenu { background-color: rgb(44, 44, 46); color: white; border: 1px solid rgba(255, 255, 255, 26);"
+                " border-radius: 14px; padding: 6px; }"
+                "QMenu::item { font-size: 16px; padding: 13px 22px; border-radius: 8px; }"
+                "QMenu::item:selected { background-color: rgba(120, 120, 128, 102); }"));
+            menu->addAction(i18nc("Start screen", "Settings…"), mainWin, &KisMainWindow::slotPreferences);
+            menu->addAction(i18nc("Start screen", "About the Application"), mainWin, &KisMainWindow::showAboutApplication);
+            menu->addAction(i18n("Source Code") + QStringLiteral(" \u2197"), this, [] {
+                QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/XYZ-WEB3/krita-ipad")));
+            });
+            m_moreButton->setMenu(menu);
+        }
 
         KisAction *pasteAction = mainWin->viewManager()->actionManager()->actionByName("edit_paste");
         connect(pasteAction, SIGNAL(triggered()), this, SLOT(slotPaste()));
@@ -260,6 +288,7 @@ void KisWelcomePageWidget::slotUpdateThemeColors()
         const QColor pressed = KisPaintingTweaks::blendColors(textColor, backgroundColor, 0.28);
         newFileLink->setStyleSheet(button.arg(QStringLiteral("white"), QStringLiteral("#0a84ff"), QStringLiteral("#0868c9")));
         openFileLink->setStyleSheet(button.arg(textColor.name(), fill.name(), pressed.name()));
+        m_moreButton->setStyleSheet(openFileLink->styleSheet() + QStringLiteral("QToolButton::menu-indicator { image: none; width: 0; }"));
         const QColor card = KisPaintingTweaks::blendColors(textColor, backgroundColor, 0.05);
         recentDocsStackedWidget->setStyleSheet(
             QStringLiteral("QStackedWidget#recentDocsStackedWidget { background: %1; border: 0; border-radius: 22px; }").arg(card.name()));

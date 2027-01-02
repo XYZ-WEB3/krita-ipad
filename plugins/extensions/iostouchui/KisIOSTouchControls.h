@@ -10,6 +10,7 @@
 #include <QAbstractButton>
 #include <QColor>
 #include <QFrame>
+#include <QIcon>
 #include <QPixmap>
 #include <QPointer>
 #include <QScrollArea>
@@ -22,6 +23,7 @@
 class QBoxLayout;
 class QHBoxLayout;
 class QLabel;
+class QLineEdit;
 class QMenu;
 class QVBoxLayout;
 
@@ -180,6 +182,8 @@ public:
     qreal position() const;
     /// Changes the position without emitting a signal.
     void setPosition(qreal position);
+    /// The position from which a horizontal track is filled.
+    void setOrigin(qreal origin);
     void setGlyph(Glyph glyph);
     void setValueText(const QString &text);
     /// Shows a short name and the value below a vertical track.
@@ -214,6 +218,7 @@ private:
     QString m_valueText;
     QString m_caption;
     qreal m_position {0.0};
+    qreal m_origin {0.0};
     qreal m_pressPosition {0.0};
     QPointF m_pressPoint;
     bool m_pressed {false};
@@ -346,6 +351,75 @@ private:
 
     QStringList m_options;
     int m_current {0};
+};
+
+/**
+ * Large cells with an icon and a name. They show a choice, or start commands.
+ * Long rows of cells wrap to the next line.
+ */
+class OptionStrip final : public QWidget
+{
+    Q_OBJECT
+public:
+    struct Option {
+        QString name;
+        QIcon icon;
+        bool checked {false};
+        bool enabled {true};
+        bool visible {true};
+    };
+
+    explicit OptionStrip(const QString &name, QWidget *parent = nullptr);
+
+    /// Changes the cells without emitting a signal.
+    void setOptions(const QList<Option> &options);
+
+    QSize sizeHint() const override;
+    QSize minimumSizeHint() const override;
+
+Q_SIGNALS:
+    void activated(int index);
+
+protected:
+    void paintEvent(QPaintEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+
+private:
+    int columns() const;
+    int rows() const;
+    int cellHeight() const;
+    QRectF cellRect(int position) const;
+    int optionAt(const QPointF &point) const;
+
+    QList<Option> m_options;
+    /// The indexes of the visible options.
+    QList<int> m_visible;
+    int m_pressed {-1};
+};
+
+/// A row with a name, a number that can be typed, and buttons that change it by a step.
+class StepperRow final : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit StepperRow(const QString &name, QWidget *parent = nullptr);
+
+    /// Changes the number without emitting a signal. Typing is not interrupted.
+    void setValueText(const QString &text);
+
+Q_SIGNALS:
+    /// -1 or 1
+    void stepped(int direction);
+    void edited(const QString &text);
+
+protected:
+    void paintEvent(QPaintEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+private:
+    QLineEdit *m_edit;
+    QString m_text;
 };
 
 /// A floating panel with a title. A pinned panel stays open while drawing.

@@ -72,7 +72,11 @@
       </widget>
      </item>
      <item>
-      <widget class="KisSqueezedComboBox" name="cmbPalette"/>
+      <widget class="KisSqueezedComboBox" name="cmbPalette">
+       <property name="accessibleName">
+        <string>Palette</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -111,6 +115,9 @@
    </item>
    <item row="0" column="0">
     <widget class="QComboBox" name="cmbSources">
+     <property name="accessibleName">
+      <string>Take the color from</string>
+     </property>
      <property name="sizePolicy">
       <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
        <horstretch>0</horstretch>
