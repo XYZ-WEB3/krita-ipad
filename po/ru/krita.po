@@ -72828,7 +72828,7 @@ msgstr "Пипетка"
 #, kde-format
 msgctxt "Short caption of a button: remove the selection"
 msgid "Deselect"
-msgstr "Снять"
+msgstr "Сбросить"
 
 #, kde-format
 msgctxt "Short caption of a button: select everything"
@@ -72838,7 +72838,7 @@ msgstr "Всё"
 #, kde-format
 msgctxt "Short caption of a button: invert the selection"
 msgid "Invert"
-msgstr "Обратить"
+msgstr "Инверсия"
 
 #, kde-format
 msgctxt "Short caption of a button: fill the selection"
@@ -72897,8 +72897,17 @@ msgid "Recover the unsaved pictures?"
 msgstr "Восстановить несохранённые рисунки?"
 
 #, kde-format
-msgid "Recover opens the selected pictures and deletes the others. Later keeps them all until the next start."
-msgstr "«Восстановить» откроет отмеченные рисунки, а остальные удалит. «Позже» сохранит их все до следующего запуска."
+msgid "Recover opens the selected pictures. The others stay until the next start."
+msgstr "«Восстановить» откроет отмеченные рисунки. Остальные сохранятся до следующего запуска."
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Delete the unsaved pictures?"
+msgstr "Удалить несохранённые рисунки?"
+
+#, kde-format
+msgid "All pictures of this list will be deleted. This cannot be undone."
+msgstr "Все рисунки из этого списка будут удалены. Отменить это нельзя."
 
 #, kde-format
 msgctxt "Title of the start screen with the pictures of the user"

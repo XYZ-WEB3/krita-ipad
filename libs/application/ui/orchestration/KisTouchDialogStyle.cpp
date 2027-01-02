@@ -69,7 +69,7 @@ public:
     {
         setObjectName(QStringLiteral("touch-dialog-card"));
         // Only a window that does not exist yet can become translucent.
-        if (!dialog->testAttribute(Qt::WA_WState_Created)) {
+        if (dialog->isWindow() && !dialog->testAttribute(Qt::WA_WState_Created)) {
             dialog->setAttribute(Qt::WA_TranslucentBackground);
         }
         dialog->installEventFilter(this);

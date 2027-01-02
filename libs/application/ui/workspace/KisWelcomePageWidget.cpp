@@ -114,7 +114,7 @@ void KisWelcomePageWidget::setupTouchLayout()
     startColumnLayout->setSpacing(12);
     startColumnLayout->setContentsMargins(8, 8, 8, 8);
     startColumnLayout->setStretchFactor(startHeadingLayout, 1);
-    for (QSpacerItem *spacer : {startSectionSpacer, leftBottomSpacer}) {
+    for (QSpacerItem *spacer : {startSectionSpacer, leftBottomSpacer, sourceCodeSpacer}) {
         spacer->changeSize(0, 0, QSizePolicy::Fixed, QSizePolicy::Fixed);
     }
     startColumn->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
@@ -138,6 +138,7 @@ void KisWelcomePageWidget::setupTouchLayout()
     }
     helpTitleLabel->hide();
     sourceCodeIcon->hide();
+    sourceCodeLink->hide();
 }
 
 KisWelcomePageWidget::~KisWelcomePageWidget()

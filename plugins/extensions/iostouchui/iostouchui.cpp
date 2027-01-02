@@ -662,7 +662,9 @@ private:
             } else {
                 hidePanels();
                 activateBrush();
-                showToolName(i18nc("Name of a tool", "Brush"));
+                if (brushIsActive()) {
+                    showToolName(i18nc("Name of a tool", "Brush"));
+                }
             }
             syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
         });
@@ -671,7 +673,9 @@ private:
         smudgeButton = createButton(drawBar, Glyph::Smudge, i18n("Color Smudge"), true, [this] {
             hidePanels();
             activateSmudge();
-            showToolName(i18n("Color Smudge"));
+            if (isSmudge(viewManager->canvasResourceProvider()->currentPreset())) {
+                showToolName(i18n("Color Smudge"));
+            }
             syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
         });
         drawBar->addWidget(smudgeButton);
@@ -1399,7 +1403,11 @@ private:
         leaveEraserMode();
         // A preset that the user picks is the brush, whatever its engine: many
         // wet brushes paint with the engine of the smudge tool.
-        setLastBrush(resource.dynamicCast<KisPaintOpPreset>());
+        const KisPaintOpPresetSP preset = resource.dynamicCast<KisPaintOpPreset>();
+        if (preset && preset->settings() && !preset->settings()->eraserMode()
+            && preset->settings()->paintOpCompositeOp() != COMPOSITE_ERASE) {
+            setLastBrush(preset);
+        }
         KoToolManager::instance()->switchToolRequested(BrushToolId);
         viewManager->paintOpBox()->resourceSelected(resource);
     }
@@ -1414,7 +1422,7 @@ private:
             return;
         }
         if (!lastBrushPreset) {
-            lastBrushPreset = defaultBrush();
+            setLastBrush(defaultBrush());
         }
         if (lastBrushPreset) {
             viewManager->paintOpBox()->resourceSelected(lastBrushPreset);

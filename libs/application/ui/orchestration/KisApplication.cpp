@@ -1261,7 +1261,7 @@ void KisApplication::checkAutosaveFiles()
         if (result == QDialog::Accepted) {
             filesToRecover = d->autosaveDialog->recoverableFiles();
             for (const Krita::Document::KisDocumentAutoSaveFile &autosaveFile : autosaveFiles) {
-                if (!filesToRecover.contains(autosaveFile.fileName)) {
+                if (d->autosaveDialog->deleteAllRequested()) {
                     KisUsageLogger::log(QString("Removing autosave file %1").arg(autosaveFile.path));
                     Krita::Document::KisDocumentAutoSaveFiles::remove(autosaveFile.path);
                 }

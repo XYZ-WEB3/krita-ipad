@@ -80,6 +80,13 @@ struct KisSelectionActionsPanel::Private {
     Behavior behavior = Behavior::FreeFloating;
 
     int sapPinButtonIndex = {-1};
+
+    /// A vertical bar has the handle across its whole width.
+    QSize handleSize() const
+    {
+        return orientation == Orientation::Vertical ? QSize(m_metrics.button.width(), m_metrics.handle.width())
+                                                    : m_metrics.handle;
+    }
 };
 
 
@@ -190,6 +197,7 @@ void KisSelectionActionsPanel::setOrientation(Orientation mode)
 {
     d->orientation = mode;
     Source::setHandleOrientation(d->m_handleWidget, mode);
+    d->m_handleWidget->setFixedSize(d->handleSize());
     recalculateDimensions();
 
     //Recalcute the position of the bar to be inside the canvas
@@ -261,7 +269,7 @@ void KisSelectionActionsPanel::recalculateDimensions()
     if (!d->m_handleWidget) return;
 
     const QSize button = d->m_metrics.button;
-    const QSize handle = d->m_handleWidget->isEnabled() ? d->m_metrics.handle : QSize(0, 0);
+    const QSize handle = d->m_handleWidget->isEnabled() ? d->handleSize() : QSize(0, 0);
     const int count = int(d->m_buttons.size());
     if (d->orientation == Orientation::Horizontal) {
         d->m_innerActionBarHeight = d->m_actionBarHeight = button.height();

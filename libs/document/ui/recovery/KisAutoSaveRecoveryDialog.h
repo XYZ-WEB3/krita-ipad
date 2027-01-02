@@ -27,6 +27,8 @@ public:
         QWidget *parent = 0);
     ~KisAutoSaveRecoveryDialog() override;
     QStringList recoverableFiles();
+    /// Only then the files may be deleted. Files that are not selected stay.
+    bool deleteAllRequested() const;
 
 public Q_SLOTS:
 
@@ -39,6 +41,7 @@ private:
 
     class FileItemModel;
     FileItemModel *m_model;
+    bool m_deleteAllRequested {false};
 };
 
 

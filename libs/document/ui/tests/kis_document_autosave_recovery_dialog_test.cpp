@@ -34,6 +34,7 @@ void KisDocumentAutoSaveRecoveryDialogTest::keepsRecoverableFilesSelectedUntilTh
     dialog.slotDeleteAll();
 
     QVERIFY(dialog.recoverableFiles().isEmpty());
+    QVERIFY(dialog.deleteAllRequested());
 }
 
 void KisDocumentAutoSaveRecoveryDialogTest::togglesRecoverableFilesFromVisibleItems()
@@ -53,6 +54,7 @@ void KisDocumentAutoSaveRecoveryDialogTest::togglesRecoverableFilesFromVisibleIt
     }
 
     QVERIFY(dialog.recoverableFiles().isEmpty());
+    QVERIFY(!dialog.deleteAllRequested());
 }
 
 void KisDocumentAutoSaveRecoveryDialogTest::unsavedPicturesHaveNoTechnicalNames()

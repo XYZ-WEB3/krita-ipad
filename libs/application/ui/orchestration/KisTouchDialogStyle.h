@@ -11,8 +11,9 @@
 
 /**
  * Draws the answers of a dialog as large rounded buttons without icons. The
- * default answer has the accent color. A dialog is a rounded card, and a modal
- * one dims the window behind it. Everything else keeps the base style.
+ * default answer has the accent color. A modal dialog dims the window behind
+ * it. A dialog that is translucent before its window exists, as KoDialog is, is
+ * a rounded card. Everything else keeps the base style.
  */
 class KisTouchDialogStyle : public QProxyStyle
 {

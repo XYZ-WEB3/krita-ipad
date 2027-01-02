@@ -33,6 +33,7 @@
 #include <QHeaderView>
 #include <QPainter>
 #include <QCheckBox>
+#include <QMessageBox>
 #include <QRegularExpression>
 
 
@@ -265,13 +266,22 @@ KisAutoSaveRecoveryDialog::KisAutoSaveRecoveryDialog(
     }
 
     layout->addWidget(m_listView);
-    QLabel *explanation = new QLabel(i18n("Recover opens the selected pictures and deletes the others. Later keeps them all until the next start."));
+    QLabel *explanation = new QLabel(i18n("Recover opens the selected pictures. The others stay until the next start."));
     explanation->setWordWrap(true);
     layout->addWidget(explanation);
     setMainWidget(page);
     
     setAttribute(Qt::WA_DeleteOnClose, false);
-    connect( this, SIGNAL(user1Clicked()), this, SLOT(slotDeleteAll()) );
+    connect(this, &KoDialog::user1Clicked, this, [this] {
+        const auto answer = QMessageBox::warning(this,
+                                                 i18nc("@title:window", "Delete the unsaved pictures?"),
+                                                 i18n("All pictures of this list will be deleted. This cannot be undone."),
+                                                 QMessageBox::Yes | QMessageBox::Cancel,
+                                                 QMessageBox::Cancel);
+        if (answer == QMessageBox::Yes) {
+            slotDeleteAll();
+        }
+    });
 }
 
 KisAutoSaveRecoveryDialog::~KisAutoSaveRecoveryDialog()
@@ -286,7 +296,13 @@ void KisAutoSaveRecoveryDialog::slotDeleteAll()
     foreach(FileItem* fileItem, m_model->m_fileItems) {
         fileItem->checked = false;
     }
+    m_deleteAllRequested = true;
     accept();
+}
+
+bool KisAutoSaveRecoveryDialog::deleteAllRequested() const
+{
+    return m_deleteAllRequested;
 }
 
 QStringList KisAutoSaveRecoveryDialog::recoverableFiles()
