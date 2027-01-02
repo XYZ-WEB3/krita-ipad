@@ -110,6 +110,8 @@ constexpr int WindowControlsWidth = 76;
 const QString CanvasOnlyStartupModeKey = QStringLiteral("iostouchui/canvasOnlyStartupMode");
 const QString LastControlsVisibleKey = QStringLiteral("iostouchui/lastControlsVisible");
 const QString LeftHandedKey = QStringLiteral("iostouchui/leftHanded");
+/// The name of the brush that the brush button returns to after a restart.
+const QString LastBrushKey = QStringLiteral("iostouchui/lastBrush");
 const QString StartupRememberLast = QStringLiteral("remember-last");
 const QString StartupShowControls = QStringLiteral("show-controls");
 const QString StartupHideControls = QStringLiteral("hide-controls");
@@ -823,6 +825,13 @@ private:
         updateSizeSlider(provider->size());
         updateOpacitySlider(provider->opacity());
         updateColorButton(provider->fgColor());
+        // The application can start with the smudge preset of the last session.
+        const QString lastBrush = KisConfig(true).readEntry<QString>(LastBrushKey, QString());
+        if (!lastBrush.isEmpty()) {
+            lastBrushPreset = findPreset([&lastBrush](const QString &name) {
+                return name == lastBrush;
+            });
+        }
         rememberPreset(provider->currentPreset());
         syncToolButtons(provider->currentPreset());
     }
@@ -1388,6 +1397,9 @@ private:
 
         ensureStylusDevice();
         leaveEraserMode();
+        // A preset that the user picks is the brush, whatever its engine: many
+        // wet brushes paint with the engine of the smudge tool.
+        setLastBrush(resource.dynamicCast<KisPaintOpPreset>());
         KoToolManager::instance()->switchToolRequested(BrushToolId);
         viewManager->paintOpBox()->resourceSelected(resource);
     }
@@ -1398,8 +1410,13 @@ private:
         leaveEraserMode();
         KoToolManager::instance()->switchToolRequested(BrushToolId);
 
-        KisPaintOpPresetSP current = viewManager->canvasResourceProvider()->currentPreset();
-        if (current && current->paintOp().id() == QStringLiteral("colorsmudge") && lastBrushPreset) {
+        if (!isSmudge(viewManager->canvasResourceProvider()->currentPreset())) {
+            return;
+        }
+        if (!lastBrushPreset) {
+            lastBrushPreset = defaultBrush();
+        }
+        if (lastBrushPreset) {
             viewManager->paintOpBox()->resourceSelected(lastBrushPreset);
         }
     }
@@ -1420,24 +1437,13 @@ private:
         ensureStylusDevice();
         leaveEraserMode();
 
-        KisPaintOpPresetSP current = viewManager->canvasResourceProvider()->currentPreset();
-        if (current && current->paintOp().id() != QStringLiteral("colorsmudge")) {
-            lastBrushPreset = current;
+        const KisPaintOpPresetSP current = viewManager->canvasResourceProvider()->currentPreset();
+        if (current && !isSmudge(current)) {
+            setLastBrush(current);
         }
 
         if (!smudgePreset) {
-            if (!resourceModel) {
-                resourceModel = new KisResourceModel(ResourceType::PaintOpPresets, this);
-            }
-            for (int row = 0; row < resourceModel->rowCount(); ++row) {
-                KisPaintOpPresetSP candidate = resourceModel
-                    ->resourceForIndex(resourceModel->index(row, 0))
-                    .dynamicCast<KisPaintOpPreset>();
-                if (candidate && candidate->paintOp().id() == QStringLiteral("colorsmudge")) {
-                    smudgePreset = candidate;
-                    break;
-                }
-            }
+            smudgePreset = defaultSmudge();
         }
 
         if (!smudgePreset) {
@@ -1475,11 +1481,88 @@ private:
             return;
         }
 
-        if (preset->paintOp().id() == QStringLiteral("colorsmudge")) {
+        if (isSmudge(preset)) {
             smudgePreset = preset;
         } else if (!eraserAction || !eraserAction->isChecked()) {
-            lastBrushPreset = preset;
+            setLastBrush(preset);
         }
+    }
+
+    void setLastBrush(const KisPaintOpPresetSP &preset)
+    {
+        if (!preset) {
+            return;
+        }
+        if (isSamePreset(preset, smudgePreset)) {
+            smudgePreset.clear();
+        }
+        if (!isSamePreset(preset, lastBrushPreset)) {
+            KisConfig(false).writeEntry(LastBrushKey, preset->name());
+        }
+        lastBrushPreset = preset;
+    }
+
+    KisResourceModel *presetModel()
+    {
+        if (!resourceModel) {
+            resourceModel = new KisResourceModel(ResourceType::PaintOpPresets, this);
+        }
+        return resourceModel;
+    }
+
+    /// Reads the names from the database and loads only the preset that fits.
+    KisPaintOpPresetSP findPreset(const std::function<bool(const QString &)> &fits)
+    {
+        KisResourceModel *model = presetModel();
+        for (int row = 0; row < model->rowCount(); ++row) {
+            const QModelIndex index = model->index(row, 0);
+            if (fits(index.data(Qt::UserRole + KisAbstractResourceModel::Name).toString())) {
+                return model->resourceForIndex(index).dynamicCast<KisPaintOpPreset>();
+            }
+        }
+        return KisPaintOpPresetSP();
+    }
+
+    KisPaintOpPresetSP defaultBrush()
+    {
+        const KisPaintOpPresetSP basic = findPreset([](const QString &name) {
+            return name.contains(QLatin1String("Basic-5 Size"));
+        });
+        if (basic && !isSmudgeEngine(basic)) {
+            return basic;
+        }
+        KisResourceModel *model = presetModel();
+        for (int row = 0; row < model->rowCount(); ++row) {
+            const KisPaintOpPresetSP candidate =
+                model->resourceForIndex(model->index(row, 0)).dynamicCast<KisPaintOpPreset>();
+            if (candidate && candidate->settings() && !isSmudgeEngine(candidate)
+                && !candidate->settings()->eraserMode()
+                && candidate->settings()->paintOpCompositeOp() != COMPOSITE_ERASE) {
+                return candidate;
+            }
+        }
+        return KisPaintOpPresetSP();
+    }
+
+    /// A preset that only moves the paint, or else any that can smudge.
+    KisPaintOpPresetSP defaultSmudge()
+    {
+        KisPaintOpPresetSP fallback;
+        KisResourceModel *model = presetModel();
+        for (int row = 0; row < model->rowCount(); ++row) {
+            const KisPaintOpPresetSP candidate =
+                model->resourceForIndex(model->index(row, 0)).dynamicCast<KisPaintOpPreset>();
+            if (!isSmudge(candidate) || !candidate->settings()) {
+                continue;
+            }
+            if (!candidate->settings()->getBool(QStringLiteral("PressureColorRate"), true)) {
+                return candidate;
+            }
+            if (!fallback) {
+                fallback = candidate;
+            }
+        }
+        return fallback;
     }
 
     bool isErasing() const
@@ -1487,9 +1570,19 @@ private:
         return (eraserAction && eraserAction->isChecked()) || (eraseModeAction && eraseModeAction->isChecked());
     }
 
-    static bool isSmudge(const KisPaintOpPresetSP &preset)
+    static bool isSamePreset(const KisPaintOpPresetSP &first, const KisPaintOpPresetSP &second)
+    {
+        return first && second && (first == second || (first->resourceId() >= 0 && first->resourceId() == second->resourceId()));
+    }
+
+    static bool isSmudgeEngine(const KisPaintOpPresetSP &preset)
     {
         return preset && preset->paintOp().id() == QStringLiteral("colorsmudge");
+    }
+
+    bool isSmudge(const KisPaintOpPresetSP &preset) const
+    {
+        return isSmudgeEngine(preset) && !isSamePreset(preset, lastBrushPreset);
     }
 
     bool brushIsActive() const

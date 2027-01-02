@@ -2903,6 +2903,11 @@ void KisMainWindow::configChanged()
 {
     KisConfig cfg(true);
     QMdiArea::ViewMode viewMode = (QMdiArea::ViewMode)cfg.readEntry<int>("mdi_viewmode", (int)QMdiArea::TabbedView);
+    if (d->documentViewModeBeforeCanvasOnly) {
+        // The tab bar stays hidden until the canvas-only mode ends.
+        d->documentViewModeBeforeCanvasOnly = viewMode;
+        viewMode = QMdiArea::SubWindowView;
+    }
     d->mdiArea->setViewMode(viewMode);
     Q_FOREACH (QMdiSubWindow *subwin, d->mdiArea->subWindowList()) {
         subwin->setOption(QMdiSubWindow::RubberBandMove, cfg.readEntry<int>("mdi_rubberband", cfg.useOpenGL()));
