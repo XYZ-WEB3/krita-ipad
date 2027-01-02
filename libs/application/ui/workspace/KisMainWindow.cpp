@@ -1717,6 +1717,13 @@ void KisMainWindow::setMainWindowLayoutForCurrentMainWidget(int widgetIndex, boo
     else {
         setAutoSaveSettings(d->windowStateConfig, false);
         statusBar()->setVisible(KisConfig(true).showStatusBar());
+        if (qApp->property("kritaTouchInterface").toBool() && windowsLayoutSavingAllowed()) {
+            // The touch start screen has hidden them.
+            menuBar()->show();
+            if (QToolBar *mainToolBar = findChild<QToolBar *>(QStringLiteral("mainToolBar"))) {
+                mainToolBar->show();
+            }
+        }
     }
 
     QList<QAction *> actions = d->dockWidgetMenu->menu()->actions();
@@ -1743,6 +1750,26 @@ void KisMainWindow::adjustLayoutForWelcomePage()
         if (toolbar->objectName() != "mainToolBar") {
             toolbar->hide();
         }
+    }
+    hideBars();
+}
+
+void KisMainWindow::hideBarsOfTouchStartScreen()
+{
+    if (d->widgetStack->currentIndex() == 0) {
+        hideBars();
+    }
+}
+
+void KisMainWindow::hideBars()
+{
+    // The touch start screen has large buttons for the commands that work without a picture.
+    if (!qApp->property("kritaTouchInterface").toBool()) {
+        return;
+    }
+    menuBar()->hide();
+    if (QToolBar *mainToolBar = findChild<QToolBar *>(QStringLiteral("mainToolBar"))) {
+        mainToolBar->hide();
     }
 }
 
@@ -1851,14 +1878,30 @@ void KisMainWindow::showWelcomeScreen(bool show)
 /// Returns false if the user asks for the dialog with all settings.
 static bool createPictureWithTouch(QWidget *parent)
 {
-    const KisConfig cfg(true);
+    KisConfig cfg(true);
     const QScreen *screen = parent->screen();
     const qint64 memoryLimit = qint64(KisImageConfig(true).tilesHardLimit()) * 1024 * 1024;
+    const KoColorSpace *colorSpace =
+        KoColorSpaceRegistry::instance()->colorSpace(cfg.defColorModel(), cfg.defaultColorDepth(), cfg.defColorProfile());
+    if (!colorSpace) {
+        colorSpace = KoColorSpaceRegistry::instance()->rgb8();
+    }
+    const QSize screenSize = (QSizeF(screen->size()) * screen->devicePixelRatio()).toSize();
+    // The first picture of all has the size of the screen.
+    const bool first = cfg.readEntry<int>("imageWidthDef", 0) <= 0;
     QPointer<KisTouchNewPictureDialog> dialog = new KisTouchNewPictureDialog(
-        {QSize(cfg.defImageWidth(), cfg.defImageHeight()), cfg.defImageResolution() * 72.0, cfg.defaultBackgroundOpacity() == 0},
-        (QSizeF(screen->size()) * screen->devicePixelRatio()).toSize(),
+        {first ? screenSize : QSize(cfg.defImageWidth(), cfg.defImageHeight()), cfg.defImageResolution() * 72.0, cfg.defaultBackgroundOpacity() == 0},
+        screenSize,
         memoryLimit,
         parent);
+    QString colorModel = colorSpace->colorModelId().id();
+    if (colorModel.size() > 3 && colorModel.endsWith(QLatin1Char('A'))) {
+        // The transparency goes without saying.
+        colorModel.chop(1);
+    }
+    const int bits = int(8 * colorSpace->pixelSize() / colorSpace->channelCount());
+    dialog->setColorSpace(i18nc("Color model and precision, for example: RGB, 8 bits per channel", "%1, %2 bits per channel", colorModel, bits),
+                          int(colorSpace->pixelSize()));
     const bool accepted = dialog->exec() == QDialog::Accepted;
     if (!dialog) {
         return true;
@@ -1870,11 +1913,6 @@ static bool createPictureWithTouch(QWidget *parent)
         return !allSettings;
     }
 
-    const KoColorSpace *colorSpace =
-        KoColorSpaceRegistry::instance()->colorSpace(cfg.defColorModel(), cfg.defaultColorDepth(), cfg.defColorProfile());
-    if (!colorSpace) {
-        colorSpace = KoColorSpaceRegistry::instance()->rgb8();
-    }
     KoColor background(Qt::white, colorSpace);
     background.setOpacity(picture.transparent ? OPACITY_TRANSPARENT_U8 : OPACITY_OPAQUE_U8);
     const KisConfig::BackgroundStyle style = picture.transparent ? KisConfig::CANVAS_COLOR : KisConfig::RASTER_LAYER;

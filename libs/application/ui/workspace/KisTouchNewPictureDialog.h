@@ -12,8 +12,11 @@
 #include <QSize>
 
 class QAbstractButton;
+class QGridLayout;
+class QHBoxLayout;
 class QLabel;
 class QLineEdit;
+class QScrollArea;
 
 /**
  * Asks for the size and the background of a new picture on a touch screen. The
@@ -37,9 +40,17 @@ public:
      */
     KisTouchNewPictureDialog(const Picture &initial, const QSize &screenSize, qint64 memoryLimit, QWidget *parent = nullptr);
 
+    /// The color space that the picture gets, for the information below the cards.
+    void setColorSpace(const QString &name, int pixelSize);
+
     Picture picture() const;
     /// The user closed the dialog to open the one with all settings.
     bool allSettingsRequested() const;
+
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+protected:
+    void mousePressEvent(QMouseEvent *event) override;
 
 private:
     struct Preset {
@@ -51,9 +62,20 @@ private:
     void addPreset(const QString &id, const QString &name, const QSize &size, qreal pixelsPerInch);
     QLineEdit *createSizeEdit(const QString &id, const QString &name, int value);
     void setSize(const QSize &size);
+    /// Fits the dialog in the window below it, which the user can turn and resize.
+    void fitWindow();
+    const Preset *findPreset(const QSize &size) const;
     void updateState();
 
     QList<Preset> m_presets;
+    QLabel *m_title {nullptr};
+    QHBoxLayout *m_sizeRow {nullptr};
+    QList<QLabel *> m_sizeLabels;
+    QLabel *m_backgroundLabel {nullptr};
+    QGridLayout *m_grid {nullptr};
+    QScrollArea *m_cards {nullptr};
+    QAbstractButton *m_turn {nullptr};
+    QAbstractButton *m_allSettings {nullptr};
     QLineEdit *m_width {nullptr};
     QLineEdit *m_height {nullptr};
     QLabel *m_information {nullptr};
@@ -61,6 +83,8 @@ private:
     QAbstractButton *m_create {nullptr};
     qreal m_pixelsPerInch;
     qint64 m_memoryLimit;
+    QString m_colorSpaceName {QStringLiteral("RGB")};
+    int m_pixelSize {4};
     bool m_allSettingsRequested {false};
 };
 

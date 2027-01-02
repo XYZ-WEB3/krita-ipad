@@ -196,10 +196,8 @@ void KisIOSTouchCommandList::setMenus(const QList<QAction *> &menus)
             collect(menu, {plainText(menu->text())});
         }
     }
-    {
-        QSignalBlocker blocker(m_search);
-        m_search->clear();
-    }
+    // Without blocked signals, which would leave the clear button in the empty field.
+    m_search->clear();
     rebuild();
     m_view->scrollToTop();
 }

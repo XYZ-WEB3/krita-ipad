@@ -101,6 +101,10 @@ KisWelcomePageWidget::KisWelcomePageWidget(QWidget *parent)
 
 #ifdef ENABLE_UPDATERS
     setupUpdater();
+    if (m_touchLayout) {
+        // New versions are installed from a computer.
+        m_chkCheckForUpdates->hide();
+    }
 #endif
 }
 
@@ -129,6 +133,9 @@ void KisWelcomePageWidget::setupTouchLayout()
     startTitleLabel->setFont(font);
     font.setPixelSize(20);
     recentDocumentsLabel->setFont(font);
+    recentDocumentsLabel->setText(i18nc("Heading on the start screen", "Recent Pictures"));
+    labelNoRecentDocs->setFont(font);
+    labelNoRecentDocs->setText(i18nc("Start screen without pictures", "Your pictures will appear here"));
     font.setPixelSize(17);
     for (QToolButton *button : {newFileLink, openFileLink}) {
         font.setBold(button == newFileLink);
@@ -245,6 +252,7 @@ void KisWelcomePageWidget::slotUpdateThemeColors()
     recentDocsStackedWidget->setStyleSheet("QStackedWidget#recentDocsStackedWidget" + frameQss);
 
     if (m_touchLayout) {
+        labelNoRecentDocs->setStyleSheet(QStringLiteral("QWidget{color: %1}").arg(KisPaintingTweaks::blendColors(textColor, backgroundColor, 0.65).name()));
         const QString button = QStringLiteral(
             "QToolButton { color: %1; background: %2; border: 0; border-radius: 14px; padding: 0 22px; min-height: 48px; }"
             "QToolButton:pressed { background: %3; }");
@@ -485,7 +493,7 @@ bool KisWelcomePageWidget::eventFilter(QObject *watched, QEvent *event)
 void KisWelcomePageWidget::showDevVersionHighlight()
 {
     // always flag development version
-    if (isDevelopmentBuild()) {
+    if (isDevelopmentBuild() && !m_touchLayout) {
         devBuildLabel->setText(i18n("DEV BUILD"));
         devBuildIcon->setVisible(true);
         devBuildLabel->setVisible(true);

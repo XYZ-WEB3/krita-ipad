@@ -20,6 +20,7 @@ private Q_SLOTS:
     void initTestCase();
     void answersAreLargeAndHaveNoIcons();
     void defaultAnswerHasTheAccentColor();
+    void focusDoesNotMakeAnotherAnswerTheMainOne();
     void otherButtonsKeepTheirSize();
     void modalDialogIsACardAboveADimmedWindow();
     void windowsThatAreNotModalAreNotDimmed();
@@ -64,6 +65,25 @@ void KisTouchDialogStyleTest::defaultAnswerHasTheAccentColor()
     };
     QCOMPARE(fill(QMessageBox::Save), QColor(10, 132, 255));
     QVERIFY(fill(QMessageBox::Cancel) != QColor(10, 132, 255));
+}
+
+void KisTouchDialogStyleTest::focusDoesNotMakeAnotherAnswerTheMainOne()
+{
+    QMessageBox box(QMessageBox::Warning,
+                    QStringLiteral("Title"),
+                    QStringLiteral("Text"),
+                    QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+    box.setDefaultButton(QMessageBox::Save);
+    box.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&box));
+
+    auto *save = qobject_cast<QPushButton *>(box.button(QMessageBox::Save));
+    auto *discard = qobject_cast<QPushButton *>(box.button(QMessageBox::Discard));
+    discard->setFocus();
+    QVERIFY(save->isDefault());
+    QVERIFY(!discard->isDefault());
+    QVERIFY(save->x() > discard->x());
+    QVERIFY(save->x() > box.button(QMessageBox::Cancel)->x());
 }
 
 void KisTouchDialogStyleTest::otherButtonsKeepTheirSize()

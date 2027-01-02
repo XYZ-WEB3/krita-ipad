@@ -670,11 +670,11 @@ private:
         });
         drawBar->addWidget(brushButton);
 
-        smudgeButton = createButton(drawBar, Glyph::Smudge, i18n("Color Smudge"), true, [this] {
+        smudgeButton = createButton(drawBar, Glyph::Smudge, i18nc("Name of a tool", "Smudge"), true, [this] {
             hidePanels();
             activateSmudge();
             if (isSmudge(viewManager->canvasResourceProvider()->currentPreset())) {
-                showToolName(i18n("Color Smudge"));
+                showToolName(i18nc("Name of a tool", "Smudge"));
             }
             syncToolButtons(viewManager->canvasResourceProvider()->currentPreset());
         });
@@ -909,7 +909,12 @@ private:
         // The menus change with the document, so the list is read every time.
         QList<QAction *> menus {interfaceMenu->menuAction()};
         if (const KisMainWindow *krita = viewManager->mainWindow()) {
-            menus += krita->menuBar()->actions();
+            for (QAction *action : krita->menuBar()->actions()) {
+                // Its commands arrange several windows, which a tablet does not have.
+                if (action->objectName() != QLatin1String("window")) {
+                    menus.append(action);
+                }
+            }
         }
         commandList->setMenus(menus);
     }
@@ -1683,7 +1688,7 @@ private:
         }
 
         const QString fileName = document ? QFileInfo(document->path()).completeBaseName() : QString();
-        titleButton->setLabel(fileName.isEmpty() ? i18nc("Name of a new document", "Untitled") : fileName);
+        titleButton->setLabel((fileName.isEmpty() ? i18nc("Name of a new document", "Untitled") : fileName) + QStringLiteral(" ▾"));
     }
 
     static bool leftHanded()

@@ -24281,7 +24281,7 @@ msgstr "Выходной"
 #: plugins/generators/seexpr/kis_wdg_seexpr.cpp:34
 #, kde-format
 msgid "Untitled"
-msgstr "Безымянный"
+msgstr "Без названия"
 
 #: libs/pigment/resources/KoStopGradient.cpp:369
 #, kde-format
@@ -72809,7 +72809,7 @@ msgstr "Ничего не найдено"
 
 #: plugins/extensions/iostouchui/iostouchui.cpp:844
 msgid "Touch Interface"
-msgstr "Сенсорный интерфейс"
+msgstr "Интерфейс"
 
 #: plugins/extensions/iostouchui/iostouchui.cpp:845
 msgid "Left-Handed Layout"
@@ -72818,7 +72818,7 @@ msgstr "Расположение для левши"
 #: plugins/extensions/iostouchui/iostouchui.cpp:1321
 msgctxt "Name of a new document"
 msgid "Untitled"
-msgstr "Без имени"
+msgstr "Без названия"
 
 #: plugins/extensions/iostouchui/iostouchui.cpp:541
 msgctxt "Tool that picks a color from the image"
@@ -72926,8 +72926,8 @@ msgstr "Высота"
 
 #, kde-format
 msgctxt "Swap the width and the height of the picture"
-msgid "Turn"
-msgstr "Повернуть"
+msgid "Swap"
+msgstr "Поменять местами"
 
 #, kde-format
 msgctxt "Size of a new picture"
@@ -72996,16 +72996,76 @@ msgstr "Отмена"
 
 #, kde-format
 msgctxt "Open the window with templates and color spaces"
-msgid "Templates and Color…"
-msgstr "Шаблоны и цвет…"
+msgid "Templates and Color Profile…"
+msgstr "Шаблоны и цветовой профиль…"
+
+#, kde-format
+msgctxt "Open the window with more settings"
+msgid "More…"
+msgstr "Ещё…"
 
 #, kde-format
 msgid "The width and the height can be from 1 to %1 pixels."
 msgstr "Ширина и высота могут быть от 1 до %1 пикселей."
 
 #, kde-format
-msgid "One layer takes up to %1 of memory."
-msgstr "Один слой займёт до %1 памяти."
+msgctxt "Color space and resolution of a new picture"
+msgid "%1 · %2 pixels per inch"
+msgstr "%1 · %2 точек на дюйм"
+
+#, kde-format
+msgctxt "Color model and precision, for example: RGB, 8 bits per channel"
+msgid "%1, %2 bits per channel"
+msgstr "%1, %2 бит на канал"
+
+#, kde-format
+msgid "Full layers that fit in memory: about %1."
+msgstr "Полных слоёв поместится в память: примерно %1."
+
+#, kde-format
+msgctxt "Heading on the start screen"
+msgid "Recent Pictures"
+msgstr "Последние рисунки"
+
+#, kde-format
+msgctxt "Start screen without pictures"
+msgid "Your pictures will appear here"
+msgstr "Здесь появятся ваши рисунки"
+
+#, kde-format
+msgctxt "Name of a tool"
+msgid "Smudge"
+msgstr "Размазывание"
+
+#, kde-format
+msgctxt "Short name of a layer command"
+msgid "Copy"
+msgstr "Копия"
+
+#, kde-format
+msgctxt "Short name of a layer command"
+msgid "Merge"
+msgstr "Слить"
+
+#, kde-format
+msgctxt "Short name of a layer command"
+msgid "Up"
+msgstr "Выше"
+
+#, kde-format
+msgctxt "Short name of a layer command"
+msgid "Down"
+msgstr "Ниже"
+
+#, kde-format
+msgctxt "Short name of a layer command"
+msgid "More"
+msgstr "Ещё"
+
+#, kde-format
+msgctxt "Short name of a layer command"
+msgid "Delete"
+msgstr "Удалить"
 
 #, kde-format
 msgctxt "Title of the start screen with the pictures of the user"

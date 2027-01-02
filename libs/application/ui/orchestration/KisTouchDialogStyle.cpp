@@ -31,6 +31,12 @@ bool isAnswer(const QWidget *widget)
     return button && !button->menu() && qobject_cast<const QDialogButtonBox *>(button->parentWidget());
 }
 
+QDialogButtonBox::ButtonRole answerRole(const QWidget *answer)
+{
+    const auto *box = qobject_cast<const QDialogButtonBox *>(answer->parentWidget());
+    return box->buttonRole(static_cast<QAbstractButton *>(const_cast<QWidget *>(answer)));
+}
+
 QFont answerFont(const QWidget *widget, bool isDefault)
 {
     QFont font = widget->font();
@@ -164,6 +170,19 @@ void KisTouchDialogStyle::polish(QWidget *widget)
         }
     } else if (widget->inherits("QTipLabel") && !widget->testAttribute(Qt::WA_WState_Created)) {
         widget->setAttribute(Qt::WA_TranslucentBackground);
+    } else if (isAnswer(widget)) {
+        switch (answerRole(widget)) {
+        case QDialogButtonBox::RejectRole:
+        case QDialogButtonBox::DestructiveRole:
+        case QDialogButtonBox::NoRole:
+        case QDialogButtonBox::ResetRole:
+        case QDialogButtonBox::HelpRole:
+            // A tap must not turn such an answer into the main one.
+            static_cast<QPushButton *>(widget)->setAutoDefault(false);
+            break;
+        default:
+            break;
+        }
     }
 }
 
@@ -202,6 +221,13 @@ int KisTouchDialogStyle::styleHint(StyleHint hint,
     }
     if (hint == SH_MessageBox_CenterButtons) {
         return 1;
+    }
+    if (hint == SH_DialogButtonLayout) {
+        // The main answer is the last one.
+        return QDialogButtonBox::MacLayout;
+    }
+    if (hint == SH_UnderlineShortcut) {
+        return 0;
     }
     return QProxyStyle::styleHint(hint, option, widget, returnData);
 }
@@ -253,6 +279,9 @@ void KisTouchDialogStyle::drawControl(ControlElement element,
         painter->drawRoundedRect(QRectF(button->rect).adjusted(1, 1, -1, -1), AnswerRadius, AnswerRadius);
     } else {
         QColor color = isDefault ? QColor(Qt::white) : button->palette.color(QPalette::WindowText);
+        if (!isDefault && answerRole(widget) == QDialogButtonBox::DestructiveRole) {
+            color = color.lightness() > 127 ? QColor(255, 105, 97) : QColor(215, 0, 21);
+        }
         if (!enabled) {
             color.setAlphaF(0.4f);
         }

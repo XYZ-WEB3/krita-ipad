@@ -1375,6 +1375,7 @@ void KisViewManager::switchCanvasOnly(bool toggled)
         if (!d->canvasStateInNormalMode.isEmpty()) {
             main->restoreState(d->canvasStateInNormalMode);
         }
+        main->hideBarsOfTouchStartScreen();
     }
 
     if (useCanvasOffsetCompensation && toggled) {

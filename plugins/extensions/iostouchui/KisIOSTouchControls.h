@@ -139,6 +139,8 @@ public:
     void setGlyph(Glyph glyph);
     /// Shows a text after the glyph.
     void setLabel(const QString &label);
+    /// Shows a small text below the glyph, in the color of the glyph.
+    void setCaption(const QString &caption, const QColor &color = Qt::white);
     /// Limits the width of the label. Longer labels are elided.
     void setMaximumLabelWidth(int width);
     /// Shows a color well in place of the glyph.
@@ -157,6 +159,8 @@ private:
 
     Glyph m_glyph;
     QString m_label;
+    QString m_caption;
+    QColor m_captionColor;
     int m_maximumLabelWidth {QWIDGETSIZE_MAX};
     std::optional<QColor> m_well;
     std::optional<QColor> m_checkedGlyphColor;

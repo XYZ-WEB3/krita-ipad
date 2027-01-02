@@ -70,6 +70,10 @@ KisFloatingMessage::KisFloatingMessage(const QString &message, QWidget *parent, 
     setAttribute(Qt::WA_ShowWithoutActivating);
     if (qApp->property("kritaTouchInterface").toBool()) {
         setAttribute(Qt::WA_TranslucentBackground);
+        QPalette colors = palette();
+        colors.setColor(QPalette::Window, QColor(44, 44, 46));
+        colors.setColor(QPalette::WindowText, Qt::white);
+        setPalette(colors);
     }
 
     m_messageLabel = new QLabel(message, this);

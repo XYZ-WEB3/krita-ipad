@@ -105,6 +105,8 @@ public:
      *  make sure to switch this first to make sure everything can communicate to the MDI area correctly
      */
     void showWelcomeScreen(bool show);
+    /// Does nothing when a picture is shown, or without a touch interface.
+    void hideBarsOfTouchStartScreen();
 
     /**
      * Saves the document, asking for a filename if necessary.
@@ -483,6 +485,7 @@ private:
 
     void setMainWindowLayoutForCurrentMainWidget(int widgetIndex, bool widgetIndexChanged);
     void adjustLayoutForWelcomePage();
+    void hideBars();
     void applyActionIconOverridesFromLocalXML();
 
 private:

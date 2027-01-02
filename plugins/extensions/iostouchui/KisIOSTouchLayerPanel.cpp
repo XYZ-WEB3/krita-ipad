@@ -239,8 +239,9 @@ KisIOSTouchLayerPanel::KisIOSTouchLayerPanel(KisViewManager *viewManager, QWidge
 
     auto *buttons = new QHBoxLayout;
     buttons->setSpacing(0);
-    const auto addButton = [this, buttons](Glyph glyph, const QString &name, auto function) {
+    const auto addButton = [this, buttons](Glyph glyph, const QString &name, const QString &caption, auto function) {
         auto *button = new IconButton(glyph, name, this);
+        button->setCaption(caption);
         connect(button, &QAbstractButton::clicked, this, function);
         if (buttons->count() > 0) {
             buttons->addStretch(1);
@@ -248,32 +249,35 @@ KisIOSTouchLayerPanel::KisIOSTouchLayerPanel(KisViewManager *viewManager, QWidge
         buttons->addWidget(button);
         return button;
     };
-    m_duplicate = addButton(Glyph::Duplicate, i18n("Duplicate Layer"), [this] {
+    m_duplicate = addButton(Glyph::Duplicate, i18n("Duplicate Layer"), i18nc("Short name of a layer command", "Copy"), [this] {
         if (nodeManager()) {
             nodeManager()->duplicateActiveNode();
         }
     });
-    m_merge = addButton(Glyph::MergeDown, i18n("Merge with Layer Below"), [this] {
+    m_merge = addButton(Glyph::MergeDown, i18n("Merge with Layer Below"), i18nc("Short name of a layer command", "Merge"), [this] {
         triggerAction(QStringLiteral("merge_layer"));
     });
-    m_up = addButton(Glyph::MoveUp, i18n("Move Layer Up"), [this] {
+    m_up = addButton(Glyph::MoveUp, i18n("Move Layer Up"), i18nc("Short name of a layer command", "Up"), [this] {
         if (nodeManager()) {
             nodeManager()->raiseNode();
         }
     });
-    m_down = addButton(Glyph::MoveDown, i18n("Move Layer Down"), [this] {
+    m_down = addButton(Glyph::MoveDown, i18n("Move Layer Down"), i18nc("Short name of a layer command", "Down"), [this] {
         if (nodeManager()) {
             nodeManager()->lowerNode();
         }
     });
-    m_delete = addButton(Glyph::Delete, i18n("Delete Layer"), [this] {
+    m_more = addButton(Glyph::More, i18n("Layer Commands"), i18nc("Short name of a layer command", "More"), [this] {
+        showMenu();
+    });
+    // At the end, away from the arrows that are tapped many times.
+    const QString deleteCaption = i18nc("Short name of a layer command", "Delete");
+    m_delete = addButton(Glyph::Delete, i18n("Delete Layer"), deleteCaption, [this] {
         if (nodeManager()) {
             nodeManager()->removeNode();
         }
     });
-    m_more = addButton(Glyph::More, i18n("Layer Commands"), [this] {
-        showMenu();
-    });
+    m_delete->setCaption(deleteCaption, QColor(255, 105, 97));
     layout->addLayout(buttons);
 
     connect(m_list, &QTreeView::clicked, this, &KisIOSTouchLayerPanel::slotRowClicked);

@@ -318,6 +318,14 @@ void IconButton::setLabel(const QString &label)
     }
 }
 
+void IconButton::setCaption(const QString &caption, const QColor &color)
+{
+    m_caption = caption;
+    m_captionColor = color;
+    updateGeometry();
+    update();
+}
+
 void IconButton::setMaximumLabelWidth(int width)
 {
     if (m_maximumLabelWidth != width) {
@@ -350,6 +358,10 @@ int IconButton::labelWidth() const
 
 QSize IconButton::sizeHint() const
 {
+    if (!m_caption.isEmpty()) {
+        const QFontMetrics metrics(KisIOSTouch::font(this, 11));
+        return QSize(qMax(TouchTarget, metrics.horizontalAdvance(m_caption) + 6), TouchTarget + 8);
+    }
     if (m_label.isEmpty()) {
         return QSize(TouchTarget, TouchTarget);
     }
@@ -373,8 +385,9 @@ void IconButton::paintEvent(QPaintEvent *)
         painter.setBrush(isDown() ? QColor(220, 220, 224) : Colors::text());
         painter.drawRoundedRect(rect(), height() / 2.0, height() / 2.0);
     } else if (isDown() || highlighted) {
+        const qreal radius = m_caption.isEmpty() ? height() / 2.0 : 12;
         painter.setBrush(Colors::strongFill());
-        painter.drawRoundedRect(rect(), height() / 2.0, height() / 2.0);
+        painter.drawRoundedRect(rect(), radius, radius);
     }
 
     if (m_well) {
@@ -394,6 +407,17 @@ void IconButton::paintEvent(QPaintEvent *)
     }
     if (!isEnabled()) {
         color.setAlphaF(0.32);
+    }
+
+    if (!m_caption.isEmpty()) {
+        color = m_captionColor;
+        color.setAlphaF(isEnabled() ? 1.0 : 0.32);
+        painter.drawPixmap(QPointF((width() - GlyphExtent) / 2.0, 6),
+                           glyphPixmap(m_glyph, color, GlyphExtent, devicePixelRatioF()));
+        painter.setPen(color);
+        painter.setFont(KisIOSTouch::font(this, 11));
+        painter.drawText(rect().adjusted(0, 6 + GlyphExtent, 0, -3), Qt::AlignCenter, m_caption);
+        return;
     }
 
     int textLeft = 14;
@@ -1138,7 +1162,7 @@ void prepareMenu(QMenu *menu)
         "  border-radius: 14px;"
         "  padding: 6px;"
         "}"
-        "QMenu::item { padding: 12px 22px; border-radius: 8px; }"
+        "QMenu::item { font-size: 16px; padding: 13px 22px; border-radius: 8px; }"
         "QMenu::item:selected { background-color: rgba(120, 120, 128, 102); }"
         "QMenu::item:disabled { color: rgba(235, 235, 245, 76); }"
         "QMenu::separator { height: 1px; background: rgba(255, 255, 255, 26); margin: 4px 12px; }"));
