@@ -1254,7 +1254,9 @@ void KisApplication::checkAutosaveFiles()
             // hide the splashscreen to see the dialog
             hideSplashScreen();
         }
-        d->autosaveDialog = new KisAutoSaveRecoveryDialog(autosaveFiles, activeWindow());
+        // No window is active yet while the application starts.
+        QWidget *parent = activeWindow() ? activeWindow() : d->mainWindow.data();
+        d->autosaveDialog = new KisAutoSaveRecoveryDialog(autosaveFiles, parent);
         QDialog::DialogCode result = (QDialog::DialogCode) d->autosaveDialog->exec();
 
         QStringList filesToRecover;
