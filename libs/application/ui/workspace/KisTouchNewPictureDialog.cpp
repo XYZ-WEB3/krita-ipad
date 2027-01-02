@@ -75,9 +75,9 @@ class SizeCard final : public QAbstractButton
 public:
     SizeCard(const QString &name, const QSize &size, QWidget *parent)
         : QAbstractButton(parent)
+        , m_name(name)
         , m_size(size)
     {
-        setText(name);
         setAccessibleName(name + QStringLiteral(", ") + sizeText(size));
         setCheckable(true);
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -107,13 +107,15 @@ protected:
         const QFont nameFont = sizedFont(this, 15, QFont::DemiBold);
         painter.setFont(nameFont);
         painter.setPen(color);
-        painter.drawText(name, Qt::AlignCenter, QFontMetrics(nameFont).elidedText(text(), Qt::ElideRight, name.width()));
+        painter.drawText(name, Qt::AlignCenter, QFontMetrics(nameFont).elidedText(m_name, Qt::ElideRight, name.width()));
         painter.setFont(sizedFont(this, 13));
         painter.setPen(withOpacity(color, 0.65));
         painter.drawText(name.translated(0, 20), Qt::AlignCenter, sizeText(m_size));
     }
 
 private:
+    // Not the text of the button, where KDE would mark a shortcut with "&".
+    QString m_name;
     QSize m_size;
 };
 
@@ -125,15 +127,16 @@ public:
 
     Pill(const QString &text, Sample sample, QWidget *parent)
         : QAbstractButton(parent)
+        , m_label(text)
         , m_sample(sample)
     {
-        setText(text);
+        setAccessibleName(text);
         setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     }
 
     QSize sizeHint() const override
     {
-        const int text = QFontMetrics(sizedFont(this, 15, QFont::Medium)).horizontalAdvance(this->text());
+        const int text = QFontMetrics(sizedFont(this, 15, QFont::Medium)).horizontalAdvance(m_label);
         return QSize(text + 32 + sampleWidth(), ControlHeight);
     }
 
@@ -157,7 +160,7 @@ protected:
 
         painter.setFont(sizedFont(this, 15, QFont::Medium));
         painter.setPen(palette().color(QPalette::WindowText));
-        painter.drawText(rect().adjusted(16 + sampleWidth(), 0, -16, 0), Qt::AlignCenter, text());
+        painter.drawText(rect().adjusted(16 + sampleWidth(), 0, -16, 0), Qt::AlignCenter, m_label);
     }
 
 private:
@@ -166,6 +169,7 @@ private:
         return m_sample == NoSample ? 0 : 28;
     }
 
+    QString m_label;
     Sample m_sample;
 };
 

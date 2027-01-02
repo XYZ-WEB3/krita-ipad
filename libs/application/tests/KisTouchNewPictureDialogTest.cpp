@@ -40,6 +40,9 @@ void KisTouchNewPictureDialogTest::offersTheLastPicture()
     QVERIFY(dialog.picture().transparent);
     QVERIFY(find(dialog, "size-a4")->isChecked());
     QVERIFY(!find(dialog, "size-square")->isChecked());
+    // KDE adds shortcut marks to the texts of buttons, which the cards would show.
+    QVERIFY(find(dialog, "size-a4")->text().isEmpty());
+    QVERIFY(!find(dialog, "size-a4")->accessibleName().isEmpty());
 }
 
 void KisTouchNewPictureDialogTest::cardSetsSizeAndResolution()
