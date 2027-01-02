@@ -72870,6 +72870,10 @@ msgid "Unsaved picture"
 msgstr "Несохранённый рисунок"
 
 #, kde-format
+msgid "This size is too large for smooth work on this device. Choose fewer pixels, or expect delays and gigabytes of temporary files."
+msgstr "Такой размер слишком велик для плавной работы на этом устройстве. Уменьшите число пикселей, иначе возможны задержки и гигабайты временных файлов."
+
+#, kde-format
 msgctxt "Open the pictures that were not saved"
 msgid "Recover"
 msgstr "Восстановить"

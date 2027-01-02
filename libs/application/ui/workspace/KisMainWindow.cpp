@@ -1141,6 +1141,11 @@ bool KisMainWindow::openDocumentInternal(const QString &path, OpenFlags flags)
 
     KisPart::instance()->addDocument(newdoc);
 
+    if (flags & RecoveryFile) {
+        // Removed when the recovered document is saved or discarded.
+        newdoc->setProperty("recoveredFrom", path);
+    }
+
     // Try to determine whether this was an unnamed autosave
     if (flags & RecoveryFile &&
             (   path.startsWith(QDir::tempPath())

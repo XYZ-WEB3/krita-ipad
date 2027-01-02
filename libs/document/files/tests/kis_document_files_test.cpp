@@ -63,6 +63,7 @@ private Q_SLOTS:
     void generatesAdjacentAndFallbackAutoSaveNames();
     void usesDefaultAutoSaveLocations();
     void discoversAndRemovesRecoveryFiles();
+    void privateDirectoryAlsoOffersNamedDocuments();
     void removesEveryAutoSaveForADocument();
 };
 
@@ -230,6 +231,18 @@ void KisDocumentFilesTest::usesDefaultAutoSaveLocations()
     QVERIFY(!QFileInfo::exists(autoSavePath));
 }
 
+void KisDocumentFilesTest::privateDirectoryAlsoOffersNamedDocuments()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    writeFile(directory.filePath(QStringLiteral(".sketch.kra-autosave.kra")), QByteArrayLiteral("named"));
+    writeFile(directory.filePath(QStringLiteral("librepaint-2-second-autosave.kra")), QByteArrayLiteral("unnamed"));
+    writeFile(directory.filePath(QStringLiteral("sketch.kra~")), QByteArrayLiteral("backup"));
+
+    QCOMPARE(KisDocumentAutoSaveFiles::recoverableFiles(directory.path(), false).size(), 1);
+    QCOMPARE(KisDocumentAutoSaveFiles::recoverableFiles(directory.path(), true).size(), 2);
+}
+
 void KisDocumentFilesTest::discoversAndRemovesRecoveryFiles()
 {
     QTemporaryDir directory;
@@ -248,7 +261,7 @@ void KisDocumentFilesTest::discoversAndRemovesRecoveryFiles()
     QVERIFY(!KisDocumentAutoSaveFiles::isUsable(empty));
 
     const QList<KisDocumentAutoSaveFile> files =
-        KisDocumentAutoSaveFiles::recoverableFiles(directory.path());
+        KisDocumentAutoSaveFiles::recoverableFiles(directory.path(), false);
     QCOMPARE(files.size(), 2);
 
     QStringList names;

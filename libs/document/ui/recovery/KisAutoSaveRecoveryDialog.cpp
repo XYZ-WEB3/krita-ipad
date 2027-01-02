@@ -46,7 +46,18 @@ constexpr int RowWidth = 560;
 QString pictureTitle(const QString &fileName)
 {
     static const QRegularExpression unnamed(QStringLiteral("^\\.?(librepaint|krita)-\\d+-.+-autosave\\.kra$"));
-    return unnamed.match(fileName).hasMatch() ? i18n("Unsaved picture") : fileName;
+    if (unnamed.match(fileName).hasMatch()) {
+        return i18n("Unsaved picture");
+    }
+    QString title = fileName;
+    if (title.startsWith(QLatin1Char('.'))) {
+        title.remove(0, 1);
+    }
+    const QString suffix = QStringLiteral("-autosave.kra");
+    if (title.endsWith(suffix)) {
+        title.chop(suffix.size());
+    }
+    return title;
 }
 }
 

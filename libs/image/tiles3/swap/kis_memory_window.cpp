@@ -80,6 +80,9 @@ bool KisMemoryWindow::adjustWindow(const KisChunkData &requestedChunk,
          requestedChunk.m_end <= adjustingWindow->chunk.m_end))
     {
         m_file.unmap(adjustingWindow->window);
+        // A failure below, for example on a full disk, must not leave a
+        // pointer to the unmapped memory.
+        adjustingWindow->window = nullptr;
 
         quint64 windowSize = adjustingWindow->defaultSize;
         if(requestedChunk.size() > windowSize) {

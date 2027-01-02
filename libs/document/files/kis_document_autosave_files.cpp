@@ -119,7 +119,17 @@ QString KisDocumentAutoSaveFiles::filePath(const QString &documentPath,
         .arg(targetDirectory, prefix, fileInfo.fileName());
 }
 
-QList<KisDocumentAutoSaveFile> KisDocumentAutoSaveFiles::recoverableFiles(const QString &recoveryDirectory)
+bool KisDocumentAutoSaveFiles::directoryIsPrivate()
+{
+#ifdef Q_OS_IOS
+    return true;
+#else
+    return false;
+#endif
+}
+
+QList<KisDocumentAutoSaveFile> KisDocumentAutoSaveFiles::recoverableFiles(const QString &recoveryDirectory,
+                                                                          bool withNamedDocuments)
 {
     const QDir targetDirectory(recoveryDirectory.isEmpty() ? directory() : recoveryDirectory);
     // The krita- names are those of LibrePaint 1.0.3.
@@ -129,6 +139,11 @@ QList<KisDocumentAutoSaveFile> KisDocumentAutoSaveFiles::recoverableFiles(const 
     fileNames += targetDirectory.entryList(
         {QStringLiteral("librepaint-*-*-autosave.kra"), QStringLiteral("krita-*-*-autosave.kra")},
         QDir::Files);
+    if (withNamedDocuments) {
+        fileNames = targetDirectory.entryList({QStringLiteral("*-autosave.kra"), QStringLiteral(".*-autosave.kra")},
+                                              QDir::Files | QDir::Hidden);
+        fileNames.removeDuplicates();
+    }
 
     QList<KisDocumentAutoSaveFile> result;
     result.reserve(fileNames.size());

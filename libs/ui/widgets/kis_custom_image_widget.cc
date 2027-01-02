@@ -35,6 +35,7 @@
 #include <KoColorModelStandardIds.h>
 
 #include <kis_image.h>
+#include <kis_image_config.h>
 #include <kis_group_layer.h>
 #include <kis_paint_layer.h>
 #include <kis_paint_device.h>
@@ -548,5 +549,13 @@ void KisCustomImageWidget::changeDocumentInfoLabel()
                          cs->name(),
                          bitSize,
                          KFormat().formatByteSize(layerSize));
+
+    // A few layers and their preview must fit, or the tiles go to the storage.
+    const qint64 memoryLimit = qint64(KisImageConfig(true).tilesHardLimit()) * 1024 * 1024;
+    if (layerSize * 3 > memoryLimit) {
+        text = QStringLiteral("<b>%1</b><br>%2").arg(
+            i18n("This size is too large for smooth work on this device. Choose fewer pixels, or expect delays and gigabytes of temporary files."),
+            text.toHtmlEscaped());
+    }
     lblDocumentInfo->setText(text);
 }

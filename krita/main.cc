@@ -101,6 +101,7 @@
 #include "KisIOSPencilInteraction.h"
 #include "KisIOSEditingGestures.h"
 #include "KisIOSPredictedTouches.h"
+#include "KisStorageCleanup.h"
 #endif
 
 #ifdef Q_OS_ANDROID
@@ -1099,6 +1100,15 @@ if (!qEnvironmentVariableIsEmpty("KRITA_OPENGL_DEBUG")) {
         + QStringLiteral("/librepaint-autosave");
     if (autosavePath.isEmpty() || !QDir().mkpath(autosavePath)) {
         qWarning() << "Could not initialize the iOS autosave directory:" << autosavePath;
+    }
+
+    // The system can end the application at any time, which leaves its swap
+    // file and unfinished exports behind. The tile store has not started yet.
+    const qint64 freedBytes =
+        KisStorageCleanup::removeStaleTemporaryFiles(QDir::tempPath(), 7, QDateTime::currentDateTime())
+        + KisStorageCleanup::limitBackupFiles(autosavePath, 512LL * 1024 * 1024);
+    if (freedBytes > 0) {
+        qInfo() << "Removed files of earlier runs, bytes:" << freedBytes;
     }
 
     // Persist the safe iPad ceiling if an older build stored a larger value.

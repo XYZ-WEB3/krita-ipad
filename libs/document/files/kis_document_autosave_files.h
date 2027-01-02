@@ -39,7 +39,12 @@ public:
                             const QString &documentObjectName,
                             bool hidden);
 
-    static QList<KisDocumentAutoSaveFile> recoverableFiles(const QString &recoveryDirectory = QString());
+    /// Where the directory belongs to the application alone, it also holds the
+    /// autosaves of named documents.
+    static bool directoryIsPrivate();
+
+    static QList<KisDocumentAutoSaveFile> recoverableFiles(const QString &recoveryDirectory = QString(),
+                                                           bool withNamedDocuments = directoryIsPrivate());
     static bool isUsable(const QString &filePath);
     static bool remove(const QString &filePath);
 

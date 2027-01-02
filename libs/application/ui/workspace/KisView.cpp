@@ -608,6 +608,10 @@ bool KisView::queryClose()
             Krita::Document::KisDocumentAutoSaveFiles::removeForDocument(
                 document()->localFilePath(), document()->isRecovered(), document()->objectName(),
                 KisConfig(true).readEntry<bool>("autosavefileshidden"));
+            const QString recoveredFrom = document()->property("recoveredFrom").toString();
+            if (!recoveredFrom.isEmpty()) {
+                Krita::Document::KisDocumentAutoSaveFiles::remove(recoveredFrom);
+            }
             document()->setModified(false);   // Now when queryClose() is called by closeEvent it won't do anything.
             break;
         }

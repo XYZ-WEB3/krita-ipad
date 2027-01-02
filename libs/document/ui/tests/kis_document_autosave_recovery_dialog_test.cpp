@@ -58,7 +58,7 @@ void KisDocumentAutoSaveRecoveryDialogTest::togglesRecoverableFilesFromVisibleIt
 void KisDocumentAutoSaveRecoveryDialogTest::unsavedPicturesHaveNoTechnicalNames()
 {
     const QString technicalName = QStringLiteral(".librepaint-565-document_0-autosave.kra");
-    KisAutoSaveRecoveryDialog dialog({{technicalName, {}, {}, {}}, {QStringLiteral("portrait.kra-autosave.kra"), {}, {}, {}}});
+    KisAutoSaveRecoveryDialog dialog({{technicalName, {}, {}, {}}, {QStringLiteral(".portrait.kra-autosave.kra"), {}, {}, {}}});
     dialog.show();
 
     QTRY_COMPARE_WITH_TIMEOUT(dialog.findChildren<QCheckBox *>().size(), 2, 1000);
@@ -67,7 +67,7 @@ void KisDocumentAutoSaveRecoveryDialogTest::unsavedPicturesHaveNoTechnicalNames(
         texts.append(label->text());
     }
     QVERIFY(!texts.contains(technicalName));
-    QVERIFY(texts.contains(QStringLiteral("portrait.kra-autosave.kra")));
+    QVERIFY(texts.contains(QStringLiteral("portrait.kra")));
     QVERIFY(dialog.recoverableFiles().contains(technicalName));
 }
 

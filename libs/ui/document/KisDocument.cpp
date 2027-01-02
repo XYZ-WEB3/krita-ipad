@@ -1060,6 +1060,11 @@ void KisDocument::slotCompleteSavingDocument(const KritaUtils::ExportFileJob &jo
             wasRecovered,
             objectName(),
             KisConfig(true).readEntry<bool>("autosavefileshidden"));
+        const QString recoveredFrom = property("recoveredFrom").toString();
+        if (!recoveredFrom.isEmpty() && recoveredFrom != job.filePath) {
+            Krita::Document::KisDocumentAutoSaveFiles::remove(recoveredFrom);
+            setProperty("recoveredFrom", QVariant());
+        }
     }
 
     d->ioPresentation->notifySaveSucceeded(job.filePath);
