@@ -85,9 +85,7 @@
 #include <files/kis_document_autosave_files.h>
 #include <recovery/KisAutoSaveRecoveryDialog.h>
 #include "application/ui/orchestration/KisPart.h"
-#ifdef Q_OS_IOS
 #include "application/ui/orchestration/KisTouchDialogStyle.h"
-#endif
 #include "application/ui/workspace/kis_splash_screen.h"
 #include "application/kis_config.h"
 #include "kis_config_notifier.h"
