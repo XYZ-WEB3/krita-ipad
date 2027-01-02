@@ -127,6 +127,7 @@
 #include "toolbox/KoToolBoxFactory.h"
 #include <KoDockRegistry.h>
 #include <KoPluginLoader.h>
+#include <KoColor.h>
 #include <KoColorSpaceEngine.h>
 #include <KisResourceModel.h>
 #include <KisResourceLoaderRegistry.h>
@@ -142,6 +143,8 @@
 #endif
 
 #include "application/kis_config.h"
+#include "application/ui/workspace/KisTouchNewPictureDialog.h"
+#include <kis_image_config.h>
 #include "application/ui/orchestration/KisApplication.h"
 #include "application/ui/orchestration/kis_action_manager.h"
 #include "canvas/kis_canvas_resource_provider.h"
@@ -1845,8 +1848,57 @@ void KisMainWindow::showWelcomeScreen(bool show)
     }
 }
 
+/// Returns false if the user asks for the dialog with all settings.
+static bool createPictureWithTouch(QWidget *parent)
+{
+    const KisConfig cfg(true);
+    const QScreen *screen = parent->screen();
+    const qint64 memoryLimit = qint64(KisImageConfig(true).tilesHardLimit()) * 1024 * 1024;
+    QPointer<KisTouchNewPictureDialog> dialog = new KisTouchNewPictureDialog(
+        {QSize(cfg.defImageWidth(), cfg.defImageHeight()), cfg.defImageResolution() * 72.0, cfg.defaultBackgroundOpacity() == 0},
+        (QSizeF(screen->size()) * screen->devicePixelRatio()).toSize(),
+        memoryLimit,
+        parent);
+    const bool accepted = dialog->exec() == QDialog::Accepted;
+    if (!dialog) {
+        return true;
+    }
+    const KisTouchNewPictureDialog::Picture picture = dialog->picture();
+    const bool allSettings = dialog->allSettingsRequested();
+    delete dialog;
+    if (!accepted) {
+        return !allSettings;
+    }
+
+    const KoColorSpace *colorSpace =
+        KoColorSpaceRegistry::instance()->colorSpace(cfg.defColorModel(), cfg.defaultColorDepth(), cfg.defColorProfile());
+    if (!colorSpace) {
+        colorSpace = KoColorSpaceRegistry::instance()->rgb8();
+    }
+    KoColor background(Qt::white, colorSpace);
+    background.setOpacity(picture.transparent ? OPACITY_TRANSPARENT_U8 : OPACITY_OPAQUE_U8);
+    const KisConfig::BackgroundStyle style = picture.transparent ? KisConfig::CANVAS_COLOR : KisConfig::RASTER_LAYER;
+
+    KisDocument *document = KisPart::instance()->createDocument();
+    if (!document->newImage(i18n("Unnamed"), picture.size.width(), picture.size.height(), colorSpace, background, style,
+                            cfg.numDefaultLayers(), QString(), picture.pixelsPerInch / 72.0)) {
+        delete document;
+        return true;
+    }
+    KisConfig changedConfig(false);
+    changedConfig.setDefaultBackgroundOpacity(background.opacityU8());
+    changedConfig.setDefaultBackgroundColor(Qt::white);
+    changedConfig.setDefaultBackgroundStyle(style);
+    document->setModified(false);
+    KisPart::instance()->startCustomDocument(document);
+    return true;
+}
+
 void KisMainWindow::slotFileNew()
 {
+    if (qApp->property("kritaTouchInterface").toBool() && createPictureWithTouch(this)) {
+        return;
+    }
     KisDlgCreateNewDocument* dlg = new KisDlgCreateNewDocument(this);
     dlg->exec();
     dlg->deleteLater();

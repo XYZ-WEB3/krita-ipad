@@ -72910,6 +72910,104 @@ msgid "All pictures of this list will be deleted. This cannot be undone."
 msgstr "Все рисунки из этого списка будут удалены. Отменить это нельзя."
 
 #, kde-format
+msgctxt "Title of the window that creates a picture"
+msgid "New Picture"
+msgstr "Новый рисунок"
+
+#, kde-format
+msgctxt "Size of a picture"
+msgid "Width"
+msgstr "Ширина"
+
+#, kde-format
+msgctxt "Size of a picture"
+msgid "Height"
+msgstr "Высота"
+
+#, kde-format
+msgctxt "Swap the width and the height of the picture"
+msgid "Turn"
+msgstr "Повернуть"
+
+#, kde-format
+msgctxt "Size of a new picture"
+msgid "Screen"
+msgstr "Экран"
+
+#, kde-format
+msgctxt "Size of a new picture"
+msgid "Square"
+msgstr "Квадрат"
+
+#, kde-format
+msgctxt "Size of a new picture"
+msgid "A4 Sheet"
+msgstr "Лист A4"
+
+#, kde-format
+msgctxt "Size of a new picture"
+msgid "A3 Sheet"
+msgstr "Лист A3"
+
+#, kde-format
+msgctxt "Size of a new picture"
+msgid "Postcard"
+msgstr "Открытка"
+
+#, kde-format
+msgctxt "Size of a new picture"
+msgid "Full HD"
+msgstr "Full HD"
+
+#, kde-format
+msgctxt "Size of a new picture"
+msgid "4K Video"
+msgstr "Видео 4K"
+
+#, kde-format
+msgctxt "Size of a new picture"
+msgid "Phone Story"
+msgstr "Сторис"
+
+#, kde-format
+msgctxt "Background of a new picture"
+msgid "Background"
+msgstr "Фон"
+
+#, kde-format
+msgctxt "Background of a new picture"
+msgid "White"
+msgstr "Белый"
+
+#, kde-format
+msgctxt "Background of a new picture"
+msgid "Transparent"
+msgstr "Прозрачный"
+
+#, kde-format
+msgctxt "Create a new picture"
+msgid "Create"
+msgstr "Создать"
+
+#, kde-format
+msgctxt "Close the window without a new picture"
+msgid "Cancel"
+msgstr "Отмена"
+
+#, kde-format
+msgctxt "Open the window with templates and color spaces"
+msgid "Templates and Color…"
+msgstr "Шаблоны и цвет…"
+
+#, kde-format
+msgid "The width and the height can be from 1 to %1 pixels."
+msgstr "Ширина и высота могут быть от 1 до %1 пикселей."
+
+#, kde-format
+msgid "One layer takes up to %1 of memory."
+msgstr "Один слой займёт до %1 памяти."
+
+#, kde-format
 msgctxt "Title of the start screen with the pictures of the user"
 msgid "Gallery"
 msgstr "Галерея"

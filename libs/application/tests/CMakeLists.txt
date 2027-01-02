@@ -14,6 +14,16 @@ kis_add_test(
 )
 
 kis_add_test(
+    KisTouchNewPictureDialogTest.cpp
+    ../ui/workspace/KisTouchNewPictureDialog.cpp
+    TEST_NAME KisTouchNewPictureDialogTest
+    LINK_LIBRARIES
+        KF${KF_MAJOR}::I18n
+        Qt${QT_MAJOR_VERSION}::Test
+        Qt${QT_MAJOR_VERSION}::Widgets
+)
+
+kis_add_test(
     KisSnapConfigContractTest.cpp
     TEST_NAME KisSnapConfigContractTest
     LINK_LIBRARIES

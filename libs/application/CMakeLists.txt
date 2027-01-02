@@ -148,6 +148,8 @@ set(kritaapplicationui_LIB_SRCS
     ui/workspace/KisTemplateGroup.cpp
     ui/workspace/KisTemplateGroup.h
     ui/workspace/KisTemplateTree.cpp
+    ui/workspace/KisTouchNewPictureDialog.cpp
+    ui/workspace/KisTouchNewPictureDialog.h
     ui/workspace/KisTemplateTree.h
     ui/workspace/KisTemplates.cpp
     ui/workspace/KisTemplates.h
