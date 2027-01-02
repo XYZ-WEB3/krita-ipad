@@ -13372,7 +13372,7 @@ msgstr "Сценарии"
 #: krita/krita5.xmlgui:385 plugins/tools/svgtexttool/svgtexttool.xmlgui:33
 #, kde-format
 msgid "Setti&ngs"
-msgstr "&Настройка"
+msgstr "&Настройки"
 
 #: krita/krita5.xmlgui:416 libs/widgetutils/xmlgui/khelpmenu.cpp:133
 #: libs/widgetutils/xmlgui/ui_standards.xmlgui:177
@@ -42768,7 +42768,7 @@ msgstr "&Закладки"
 #: libs/widgetutils/xmlgui/ui_standards.xmlgui:148
 #, kde-format
 msgid "&Settings"
-msgstr "&Настройка"
+msgstr "&Настройки"
 
 #: libs/widgetutils/xmlgui/ui_standards.xmlgui:194
 #, kde-format
@@ -73001,8 +73001,8 @@ msgstr "Шаблоны и цветовой профиль…"
 
 #, kde-format
 msgctxt "Open the window with more settings"
-msgid "More…"
-msgstr "Ещё…"
+msgid "Settings…"
+msgstr "Параметры…"
 
 #, kde-format
 msgid "The width and the height can be from 1 to %1 pixels."
@@ -73019,8 +73019,12 @@ msgid "%1, %2 bits per channel"
 msgstr "%1, %2 бит на канал"
 
 #, kde-format
-msgid "Full layers that fit in memory: about %1."
-msgstr "Полных слоёв поместится в память: примерно %1."
+msgid "There is enough memory for more than 100 layers."
+msgstr "Памяти хватит больше чем на 100 слоёв."
+
+#, kde-format
+msgid "There is enough memory for this many layers: %1."
+msgstr "Слоёв, на которые хватит памяти: %1."
 
 #, kde-format
 msgctxt "Heading on the start screen"

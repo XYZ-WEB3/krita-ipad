@@ -137,7 +137,7 @@ void KisFloatingMessage::showMessage()
 
     QRect geom = determineMetrics(fontMetrics().horizontalAdvance('x'));
     setGeometry(geom);
-    setWindowOpacity(OSD_WINDOW_OPACITY);
+    setWindowOpacity(testAttribute(Qt::WA_TranslucentBackground) ? 1.0 : OSD_WINDOW_OPACITY);
 
     QRect rect(QPoint(), geom.size());
     rect.adjust(m_m, m_m, -m_m, -m_m);
@@ -281,7 +281,7 @@ void KisFloatingMessage::removeMessage()
 
 void KisFloatingMessage::updateOpacity(int value)
 {
-    setWindowOpacity(OSD_WINDOW_OPACITY / 10.0 * (10 - value));
+    setWindowOpacity((testAttribute(Qt::WA_TranslucentBackground) ? 1.0 : OSD_WINDOW_OPACITY) / 10.0 * (10 - value));
 }
 
 void KisFloatingMessage::widgetDeleted()

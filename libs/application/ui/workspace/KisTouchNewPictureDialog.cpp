@@ -380,7 +380,7 @@ void KisTouchNewPictureDialog::fitWindow()
 
     const QString arrows = QStringLiteral("⇄");
     static_cast<Pill *>(m_turn)->setLabel(narrow ? arrows : arrows + QLatin1Char(' ') + m_turn->accessibleName());
-    static_cast<Pill *>(m_allSettings)->setLabel(windowWidth < WideWindow ? i18nc("Open the window with more settings", "More…") : m_allSettings->accessibleName());
+    static_cast<Pill *>(m_allSettings)->setLabel(windowWidth < WideWindow ? i18nc("Open the window with more settings", "Settings…") : m_allSettings->accessibleName());
     // Room for the warning, so that the dialog does not change its size.
     m_information->setFixedHeight((narrow ? 7 : windowWidth < WideWindow ? 5 : 4) * (QFontMetrics(m_information->font()).lineSpacing() + 1));
 
@@ -394,7 +394,11 @@ void KisTouchNewPictureDialog::fitWindow()
     };
     int height = neededHeight();
     if (height > available.height()) {
-        m_cards->setFixedHeight(qMax(CardHeight, cardsHeight - (height - available.height())));
+        // Half of a card at the edge shows that there are more.
+        constexpr int Row = CardHeight + CardSpacing;
+        const int room = cardsHeight - (height - available.height());
+        const int wholeRows = (room - CardHeight / 2) / Row;
+        m_cards->setFixedHeight(qMax(CardHeight, wholeRows > 0 ? wholeRows * Row + CardHeight / 2 : room));
         height = neededHeight();
         QScroller::grabGesture(m_cards->viewport(), QScroller::LeftMouseButtonGesture);
     } else {
@@ -473,8 +477,10 @@ void KisTouchNewPictureDialog::updateState()
     }
 
     const qint64 layer = qint64(size.width()) * size.height() * m_pixelSize;
+    const qint64 layers = m_memoryLimit / layer;
     QString text = i18nc("Color space and resolution of a new picture", "%1 · %2 pixels per inch", m_colorSpaceName, qRound(m_pixelsPerInch))
-        + QLatin1Char('\n') + i18n("Full layers that fit in memory: about %1.", qMax<qint64>(1, m_memoryLimit / layer));
+        + QLatin1Char('\n') + (layers > 100 ? i18n("There is enough memory for more than 100 layers.")
+                                          : i18n("There is enough memory for this many layers: %1.", qMax<qint64>(1, layers)));
     if (layer * 3 > m_memoryLimit) {
         text += QLatin1Char(' ')
             + i18n("This size is too large for smooth work on this device. Choose fewer pixels, or expect delays and gigabytes of temporary files.");

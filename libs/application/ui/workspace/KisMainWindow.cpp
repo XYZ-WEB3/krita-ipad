@@ -1889,8 +1889,13 @@ static bool createPictureWithTouch(QWidget *parent)
     const QSize screenSize = (QSizeF(screen->size()) * screen->devicePixelRatio()).toSize();
     // The first picture of all has the size of the screen.
     const bool first = cfg.readEntry<int>("imageWidthDef", 0) <= 0;
+    qreal pixelsPerInch = cfg.defImageResolution() * 72.0;
+    if (pixelsPerInch < 36.0 || pixelsPerInch > 1200.0) {
+        // Older versions could remember a resolution that no picture needs.
+        pixelsPerInch = 300.0;
+    }
     QPointer<KisTouchNewPictureDialog> dialog = new KisTouchNewPictureDialog(
-        {first ? screenSize : QSize(cfg.defImageWidth(), cfg.defImageHeight()), cfg.defImageResolution() * 72.0, cfg.defaultBackgroundOpacity() == 0},
+        {first ? screenSize : QSize(cfg.defImageWidth(), cfg.defImageHeight()), pixelsPerInch, cfg.defaultBackgroundOpacity() == 0},
         screenSize,
         memoryLimit,
         parent);
